@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "flushcorpus-mass-seed1": 0.07537123999999999
+  },
+  "done": 4500,
+  "last_error": null,
+  "marker": 310,
+  "stop_reason": null,
+  "total": 4500,
+  "updated_at": "2026-08-07T20:14:57.094878+00:00"
+}

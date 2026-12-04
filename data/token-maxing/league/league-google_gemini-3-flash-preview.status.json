@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "google/gemini-3-flash-preview": 1.3275660000000025
+  },
+  "done": 750,
+  "last_error": null,
+  "marker": 565,
+  "stop_reason": null,
+  "total": 750,
+  "updated_at": "2026-08-07T21:02:53.675985+00:00"
+}

@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "openai/gpt-oss-120b": 0.09330255399999991
+  },
+  "done": 150,
+  "last_error": null,
+  "marker": 150,
+  "stop_reason": null,
+  "total": 750,
+  "updated_at": "2026-08-07T22:25:27.271862+00:00"
+}

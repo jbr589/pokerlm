@@ -1,0 +1,31 @@
+# Raw sources and large derived data — never versioned
+# (see docs/0-the-data.md to obtain and regenerate them)
+data/acpc/
+
+# Generic data / model artefacts
+*.jsonl
+!tests/fixtures/*.jsonl
+!data/token-maxing/**/*.jsonl
+*.pt
+
+# Reference checkpoint (exported weights) and its training logs: published
+# as a release asset, never versioned (see `export-weights`)
+checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# Local API secrets — never committed
+.env
+.env.*
+!.env.example
+
+# Local per-MACHINE counters (never a run),
+# e.g. `data/token-maxing/anthropic-spend.local.json` (pokerlm/llm/spendlog.py)
+*.local.json
+
+# Local per-machine Make settings (read by `-include local.mk` in the Makefile)
+local.mk

@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "mistralai/mistral-small-3.2-24b-instruct": 0.16050395599999984
+  },
+  "done": 750,
+  "last_error": "LLMUnavailableError: mistralai/mistral-small-3.2-24b-instruct: {'message': 'Provider timed out after 5540ms', 'code': 504}",
+  "marker": 503,
+  "stop_reason": null,
+  "total": 750,
+  "updated_at": "2026-08-07T20:44:35.749735+00:00"
+}

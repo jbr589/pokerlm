@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "moonshotai/kimi-k2.5": 1.0219484400000003
+  },
+  "done": 29,
+  "last_error": null,
+  "marker": 30,
+  "stop_reason": "cap_usd",
+  "total": 750,
+  "updated_at": "2026-08-07T20:51:53.169528+00:00"
+}

@@ -1,0 +1,8 @@
+{
+  "batch_size": 15,
+  "model": "deepseek-v4-flash",
+  "prompt_template": "Tu proposes des situations de poker Texas Hold'em postflop pour un corpus d'entra\u00eenement. Pour CHAQUE situation demand\u00e9e, choisis des cartes concr\u00e8tes (main du h\u00e9ros + board) qui correspondent \u00e0 la street et \u00e0 la cible impos\u00e9es. R\u00e9ponds STRICTEMENT en JSON : un tableau JSON, rien avant, rien apr\u00e8s, rien d'autre que le tableau (pas de bloc markdown ```). Chaque \u00e9l\u00e9ment du tableau est un objet avec exactement ces cl\u00e9s : \"hero\" (liste de 2 cartes, format rang+couleur ex. \"Ah\", \"Td\" \u2014 rangs 2-9,T,J,Q,K,A, couleurs c,d,h,s), \"board\" (liste de cartes, m\u00eame format, le nombre exact attendu pour la street), \"label\" (ta propre estimation parmi \"flush_made\", \"flush_draw\", \"backdoor\", \"none\" \u2014 un avis, pas une v\u00e9rit\u00e9, il sera v\u00e9rifi\u00e9 ind\u00e9pendamment), \"note\" (5 mots maximum, jamais une phrase compl\u00e8te \u2014 chaque mot compte, le budget de sortie est partag\u00e9 entre toutes les situations du lot). Ne r\u00e9p\u00e8te jamais une carte entre la main et le board. Varie les rangs et les couleurs d'une situation \u00e0 l'autre.",
+  "run_id": "flushcorpus-ext-seed2",
+  "seed": 2,
+  "target_situations": 5000
+}

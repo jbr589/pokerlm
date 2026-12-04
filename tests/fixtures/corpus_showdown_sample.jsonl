@@ -1,0 +1,13 @@
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB Ac Ad [PREFLOP] c c [FLOP] Kh Qd 2c x c [TURN] 9s x c [RIVER] 5h x x [SHOWDOWN] [WIN]", "src": "corpus_showdown_fixture.phhs", "hand_id": "1", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] SB 7h 2s [PREFLOP] c c [FLOP] Kh Qd 2c x c [TURN] 9s x c [RIVER] 5h x x [SHOWDOWN] [LOSE]", "src": "corpus_showdown_fixture.phhs", "hand_id": "1", "seat": 1}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB 2c 3d [PREFLOP] c c [FLOP] As Ks Qs x c [TURN] Js x c [RIVER] Ts x x [SHOWDOWN] [SPLIT]", "src": "corpus_showdown_fixture.phhs", "hand_id": "2", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] SB 4h 5c [PREFLOP] c c [FLOP] As Ks Qs x c [TURN] Js x c [RIVER] Ts x x [SHOWDOWN] [SPLIT]", "src": "corpus_showdown_fixture.phhs", "hand_id": "2", "seat": 1}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB 9c 9d [PREFLOP] c c [FLOP] 2h 3h 4h x x [TURN] 5h x x [RIVER] 6h x x [SHOWDOWN] [WIN]", "src": "corpus_showdown_fixture.phhs", "hand_id": "3", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB 8h 3c [PREFLOP] r 3 f [SHOWDOWN] [LOSE]", "src": "corpus_showdown_fixture.phhs", "hand_id": "4", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] SB Kd Qh [PREFLOP] r 3 f [SHOWDOWN] [WIN]", "src": "corpus_showdown_fixture.phhs", "hand_id": "4", "seat": 1}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB Ah 5d [PREFLOP] c c [FLOP] 5h 2s 2c x c [TURN] 8d x c [RIVER] 8c b 2 f [SHOWDOWN] [WIN]", "src": "corpus_showdown_fixture.phhs", "hand_id": "5", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] SB 9h 9d [PREFLOP] c c [FLOP] 5h 2s 2c x c [TURN] 8d x c [RIVER] 8c b 2 f [SHOWDOWN] [LOSE]", "src": "corpus_showdown_fixture.phhs", "hand_id": "5", "seat": 1}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB Th Td [PREFLOP] c c [FLOP] 2h 3h 4h x x [SHOWDOWN] [WIN]", "src": "corpus_showdown_fixture.phhs", "hand_id": "6", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] SB 5h 5d [PREFLOP] c r 3 x c [FLOP] 2h 3h 4h x x [SHOWDOWN] [LOSE]", "src": "corpus_showdown_fixture.phhs", "hand_id": "6", "seat": 1}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] BB Kc Kd [PREFLOP] c c [FLOP] 2c 4d 9h x c [TURN] Jc x c [RIVER] 6s x x [SHOWDOWN] [LOSE]", "src": "corpus_showdown_fixture.phhs", "hand_id": "7", "seat": 0}
+{"text": "[NLH] [CASH] [200BB] [HU] [HERO] SB 3h 8s [PREFLOP] c c [FLOP] 2c 4d 9h x c [TURN] Jc x c [RIVER] 6s x x [SHOWDOWN] [WIN]", "src": "corpus_showdown_fixture.phhs", "hand_id": "7", "seat": 1}

@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install 'uv==0.11.30'
+      - name: Build the C evaluator
+        run: make -C eval libpokereval.so
+      - name: Install the locked environment (torch on the CPU index)
+        run: uv sync --locked --extra test --extra llm --python "${{ matrix.python }}"
+      - name: Fail unless the C evaluator tests really run
+        run: |
+          set -euo pipefail
+          uv run python -c "import sys; from pokerlm import eval7_c; sys.exit(0 if eval7_c.is_available() else 'libpokereval.so was not built or does not load')"
+          out="$(uv run pytest tests/test_eval7_c.py -q -rs)"
+          printf '%s\n' "$out"
+          if printf '%s\n' "$out" | grep -qiE 'skipped|no tests ran'; then
+            echo "::error::the C evaluator tests were skipped"
+            exit 1
+          fi
+      - name: Tests and replay of the documentation (without the checkpoint, the corpus and a GPU)
+        run: uv run make check-ci

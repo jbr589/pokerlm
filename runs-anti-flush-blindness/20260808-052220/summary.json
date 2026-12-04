@@ -1,0 +1,17 @@
+{
+  "n_params": 2738304,
+  "steps": 88850,
+  "start_step": 0,
+  "tokens_seen": 59966536,
+  "elapsed_s": 825.7504043579102,
+  "device": "cuda",
+  "best_val_loss_sampled": 1.2505961179733276,
+  "out_dir": "runs-anti-daltonisme/20260808-052220",
+  "aux_active": true,
+  "aux_positions_total": 7527526,
+  "aux_loss_final": 0.00012093318946426734,
+  "avg_tokens_per_hand": 21.103073263888888,
+  "baseline_unigram_nats": 3.911619080293326,
+  "final_val_loss": 1.2590646876223828,
+  "beats_baseline": true
+}

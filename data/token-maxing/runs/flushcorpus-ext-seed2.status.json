@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "flushcorpus-ext-seed2": 0.01004276
+  },
+  "done": 5000,
+  "last_error": null,
+  "marker": 41,
+  "stop_reason": null,
+  "total": 5000,
+  "updated_at": "2026-08-08T01:06:12.937019+00:00"
+}

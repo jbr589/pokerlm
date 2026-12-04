@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pokerlm"
+version = "0.1.0"
+description = "A small poker language model (transformer written from scratch) with its data pipeline, probes and an interactive table"
+requires-python = ">=3.11"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Joffray Braga" }]
+dependencies = [
+    "torch",
+    "tokenizers",
+    "numpy",
+]
+
+[project.optional-dependencies]
+# Test suite (`make check`, `make check-ci`).
+test = ["pytest"]
+# League and flush-corpus commands that call remote LLM APIs
+# (`python -m pokerlm league`, `flush-corpus`, `llm-preflight`).
+llm = ["anthropic"]
+
+[project.urls]
+Homepage = "https://github.com/jbr589/pokerlm"
+Repository = "https://github.com/jbr589/pokerlm"
+Issues = "https://github.com/jbr589/pokerlm/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pokerlm"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/pokerlm", "/tests", "/docs/atlas.html", "/docs/9-playing-against-the-model.md", "/Makefile", "/CHANGELOG.md", "/eval/*.c", "/eval/*.h", "/eval/Makefile", "/eval/README.md", "/eval/EXTENDING.md"]
+
+# torch is resolved on the CPU-only index so that `uv sync` / CI never pull the
+# CUDA wheels (several GB). For a GPU, install the matching wheel yourself.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[tool.pytest.ini_options]
+# A bare `pytest` does not add the repository root to `sys.path`; this keeps
+# `pytest tests/` working without an editable install.
+pythonpath = ["."]

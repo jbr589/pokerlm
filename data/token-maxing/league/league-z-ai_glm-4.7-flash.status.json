@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "z-ai/glm-4.7-flash": 0.15793544000000082
+  },
+  "done": 750,
+  "last_error": null,
+  "marker": 646,
+  "stop_reason": null,
+  "total": 750,
+  "updated_at": "2026-08-07T22:24:18.080077+00:00"
+}

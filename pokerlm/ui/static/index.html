@@ -1,0 +1,24 @@
+<!--
+  Shell of the PokerLM page. `pokerlm/ui/page.py::render_page()` replaces
+  its four markers (see the docstring of that Python module for the detail
+  of each — they are not reproduced here as is, to avoid a string
+  substitution finding them twice, once in this comment and once at their
+  real use).
+
+  No outgoing network request, no CDN: the produced file must render
+  entirely over `file://`, without a server.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PokerLM — table</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<!--__BODY__-->
+<script>window.__BOOTSTRAP__ = /*__BOOTSTRAP__*/;</script>
+<script>/*__SCRIPT__*/</script>
+</body>
+</html>

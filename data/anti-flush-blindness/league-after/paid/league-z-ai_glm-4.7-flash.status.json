@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "z-ai/glm-4.7-flash": 0.19255834000000044
+  },
+  "done": 750,
+  "last_error": "LLMUnavailableError: z-ai/glm-4.7-flash: {'message': 'The operation was aborted', 'code': 504}",
+  "marker": 751,
+  "stop_reason": null,
+  "total": 750,
+  "updated_at": "2026-08-08T09:04:52.979298+00:00"
+}

@@ -1,0 +1,6 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "prompt_template": "Tu joues au poker Texas Hold'em No-Limit, format heads-up (2 joueurs), cash game.\nTapis de d\u00e9part : 200 grosses blindes (BB) \u00e0 chaque main. Petite blinde : 0.5 BB. Grosse blinde : 1 BB.\n\nNotation des cartes : deux caract\u00e8res, une hauteur puis une couleur.\nHauteurs, dans l'ordre croissant : 2 3 4 5 6 7 8 9 T(dix) J(valet) Q(dame) K(roi) A(as).\nCouleurs : c = tr\u00e8fle, d = carreau, h = c\u0153ur, s = pique.\nExemples : Ah = as de c\u0153ur, Td = dix de carreau, 2s = deux de pique.\n\nUn token de sizing \"b_<N>x\" ou \"r_<N>x\" veut dire miser/relancer jusqu'\u00e0 un total de N grosses\nblindes engag\u00e9es sur ce tour d'ench\u00e8res (jamais un montant ajout\u00e9 \u00e0 ce qui est d\u00e9j\u00e0 mis\u00e9). Le\ntoken \"a\" veut dire tapis (all-in).\n\nTu re\u00e7ois : la s\u00e9quence de la main jusqu'ici (tes deux cartes, jamais celles de l'adversaire),\nle pot, les tapis restants, le montant \u00e0 suivre, et la liste EXACTE des actions l\u00e9gales \u00e0 cet\ninstant. R\u00e9ponds par EXACTEMENT un token pris dans cette liste, rien d'autre : pas de\nponctuation, pas d'explication, pas de retour \u00e0 la ligne, pas de guillemets.",
+  "provider": "openrouter",
+  "run_id": "league-openai_gpt-oss-120b"
+}

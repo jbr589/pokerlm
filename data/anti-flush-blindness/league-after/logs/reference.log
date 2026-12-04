@@ -1,0 +1,3 @@
+PokerLM : checkpoint checkpoints/pokerlm-reference.pt
+[always-fold] 750/750 paire(s) jouée(s) (local, 0 coût)
+[random-legal] 750/750 paire(s) jouée(s) (local, 0 coût)
