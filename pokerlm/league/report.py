@@ -36,6 +36,14 @@ draws). The seed (`BOOTSTRAP_SEED`) is a CONSTANT of this module —
 this is what guarantees that a repeated `--report` call on the same
 logs returns a byte-identical output (requirement of the PURE mode).
 
+# The Claude bench matrix (`--report <dir> --matrix`)
+
+The second half of this module (from "Claude bench: matrix report") reads the
+journals of the Claude bench campaign and prints the player x opponent matrix
+with the pre-registered paired comparisons; its conventions are written there.
+The whole module — and the `pokerlm.league.run` import chain behind `--report` —
+stays free of `torch` and of any network client.
+
 # Honesty of the ranking — overlapping CIs ⇒ "inconclusive"
 
 `compare_ranked` compares each model with its immediate neighbour in the
@@ -48,12 +56,17 @@ CIs overlap.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import math
+import tomllib
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from statistics import NormalDist
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import numpy as np
 
+from .bench import journal_files, read_journal
+from .campaign import OPPONENTS, PRIMARY_COMPARISONS, SIZES, ConfigError
 from .match import ORIENTATION_DIRECT, ORIENTATION_MIRROR, STATUS_ABORTED
 
 #: Number of bootstrap draws — ">= 10,000" required for a stable CI.
@@ -210,6 +223,25 @@ def bb_per_100(pair_scores: List[float], n_hands: int) -> Optional[float]:
     return 100.0 * sum(pair_scores) / n_hands
 
 
+def bootstrap_bb100_samples(
+    pair_scores: List[float],
+    *,
+    resamples: int = BOOTSTRAP_RESAMPLES,
+    seed: int = BOOTSTRAP_SEED,
+) -> Optional[np.ndarray]:
+    """The `resamples` bootstrap draws of the BB/100 of `pair_scores` (resampling
+    PAIRS with replacement, fixed seed) — `None` if fewer than 2 pairs."""
+    n_pairs = len(pair_scores)
+    if n_pairs < 2:
+        return None
+    pairs_array = np.asarray(pair_scores, dtype=np.float64)
+    n_hands = 2 * n_pairs  # a pair = 2 hands, see the module docstring §
+    rng = np.random.default_rng(seed)
+    indices = rng.integers(0, n_pairs, size=(resamples, n_pairs))
+    resampled_sums = pairs_array[indices].sum(axis=1)
+    return 100.0 * resampled_sums / n_hands
+
+
 def bootstrap_ci_95(
     pair_scores: List[float],
     *,
@@ -221,16 +253,9 @@ def bootstrap_ci_95(
     point makes no sense). Fixed seed (module docstring §): two
     calls on the same list return the SAME interval, byte for byte once
     formatted."""
-    n_pairs = len(pair_scores)
-    if n_pairs < 2:
+    bb100_samples = bootstrap_bb100_samples(pair_scores, resamples=resamples, seed=seed)
+    if bb100_samples is None:
         return None, None
-
-    pairs_array = np.asarray(pair_scores, dtype=np.float64)
-    n_hands = 2 * n_pairs  # a pair = 2 hands, see the module docstring §
-    rng = np.random.default_rng(seed)
-    indices = rng.integers(0, n_pairs, size=(resamples, n_pairs))
-    resampled_sums = pairs_array[indices].sum(axis=1)
-    bb100_samples = 100.0 * resampled_sums / n_hands
     ci_low = float(np.percentile(bb100_samples, _CI_LOW_PCT))
     ci_high = float(np.percentile(bb100_samples, _CI_HIGH_PCT))
     return ci_low, ci_high
@@ -367,6 +392,502 @@ def format_report_table(reports: List[ModelReport]) -> str:
     return "\n".join(lines)
 
 
+# ── Claude bench: matrix report and pre-registered statistics (`--report --matrix`) ──
+#
+# PURE like the rest of this module: only reads the journals, imports neither
+# `torch` nor a network client. The conventions, all of them deterministic:
+#
+# - Layout: the journals of `bench.journal_files` (directly under the directory
+#   and under its `vs-<opponent>/` sub-directories), every fragment of a cell
+#   read. A row's opponent is its `opponent` field, else the `vs-<opponent>`
+#   directory, else `pokerlm` (the free controls played by `--play-witnesses`
+#   log neither). A row's player is its `model`.
+# - The LAST line of an idempotency key is its state (a resumed `aborted` key is
+#   superseded by its replay), except that an `ok` line is never replaced by an
+#   `aborted` one — two fragments of a cell need no particular file order.
+# - A seed is SCORED for a player when both orientations are `ok`; the pair score
+#   is `direct.net_bb_llm_seat0 + mirror.net_bb_llm_seat1`. A seed with an
+#   `aborted` last line is EXCLUDED (never kept as a fabricated zero, unlike the
+#   legacy ranking above) and counted; so is a seed with a missing orientation.
+# - The pokerlm row is the exact opposite of the free-control rows: the game is
+#   zero-sum, so its pair scores are those of `always-fold` / `random-legal`
+#   against pokerlm, negated.
+# - Paired comparisons use the seeds scored in BOTH cells, i.e. exclude every seed
+#   that has an `aborted` line in either; the exclusion count is published.
+# - Two-sided bootstrap p: `2 * (min(draws <= 0, draws >= 0) + 1) / (B + 1)`,
+#   capped at 1, over the same fixed-seed bootstrap draws as the CI.
+# - Holm over the primary comparisons of `[analysis]`; one that cannot be
+#   computed counts as p = 1 (the family size stays the number registered).
+# - Minimum detectable difference = (z(1 - alpha / 2) + z(power)) * SE of the
+#   comparison's BB/100, with the SE observed on its pair differences.
+
+#: Players that are not Claude models: the free controls, and pokerlm.
+POKERLM = "pokerlm"
+WITNESSES: Tuple[str, ...] = ("always-fold", "random-legal")
+
+#: Power assumed by the minimum detectable difference.
+MDE_POWER = 0.80
+
+VERDICT_CONCLUSIVE = "conclusive"
+VERDICT_INCONCLUSIVE = "inconclusive gap"
+VERDICT_NA = "n/a"
+
+_SIZE_RANK = {size: rank for rank, size in enumerate(SIZES)}
+
+
+@dataclass(frozen=True)
+class AnalysisConfig:
+    """The part of the campaign configuration the report needs: `models` as
+    `(id, size)` in configuration order, the registered primary comparisons and
+    alpha. Validated against the closed vocabularies; anything else in the file
+    is not this module's business."""
+
+    models: Tuple[Tuple[str, str], ...]
+    primary: Tuple[str, ...]
+    alpha: float
+
+    def model_of_size(self, size: str) -> Optional[str]:
+        for model_id, model_size in self.models:
+            if model_size == size:
+                return model_id
+        return None
+
+
+def load_analysis_config(text: str) -> AnalysisConfig:
+    """Parses the campaign TOML leniently (only `[[models]]` id/size and
+    `[analysis]`); a value outside its closed vocabulary raises `ConfigError`."""
+    try:
+        cfg = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(f"config: not valid TOML: {exc}") from exc
+    models = cfg.get("models")
+    if not isinstance(models, list) or not models:
+        raise ConfigError("config: at least one [[models]] table is required")
+    parsed: List[Tuple[str, str]] = []
+    for index, model in enumerate(models):
+        model_id = model.get("id") if isinstance(model, dict) else None
+        size = model.get("size") if isinstance(model, dict) else None
+        if not isinstance(model_id, str) or not model_id:
+            raise ConfigError(f"config: [[models]] #{index}: `id` must be a non-empty string (got {model_id!r})")
+        if size not in SIZES:
+            raise ConfigError(f"config: model {model_id!r}: unknown size {size!r} (expected among {list(SIZES)})")
+        parsed.append((model_id, size))
+    analysis = cfg.get("analysis")
+    if not isinstance(analysis, dict):
+        raise ConfigError("config: missing [analysis] table")
+    primary = analysis.get("primary")
+    if not isinstance(primary, list) or not primary:
+        raise ConfigError("config: [analysis].primary must be a non-empty list")
+    for item in primary:
+        if item not in PRIMARY_COMPARISONS:
+            raise ConfigError(
+                f"config: [analysis].primary: unknown comparison {item!r} (expected among {list(PRIMARY_COMPARISONS)})"
+            )
+    alpha = analysis.get("alpha")
+    if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not 0 < alpha < 1:
+        raise ConfigError(f"config: [analysis].alpha must be in (0, 1) (got {alpha!r})")
+    return AnalysisConfig(models=tuple(parsed), primary=tuple(primary), alpha=float(alpha))
+
+
+@dataclass
+class Cell:
+    """One (player, opponent) cell of the matrix."""
+
+    player: str
+    opponent: str
+    scores: Dict[int, float] = field(default_factory=dict)  # seed -> pair score of the player (SCORED seeds)
+    aborted_seeds: Set[int] = field(default_factory=set)
+    seen_seeds: Set[int] = field(default_factory=set)
+    aborted_lines: int = 0  # last-state lines with status `aborted`
+    answered_calls: int = 0
+    off_format_calls: int = 0  # answers that were not a legal token (`off_format` or `fallback`)
+    fallback_calls: int = 0
+    n_calls: int = 0
+    cost_usd: float = 0.0  # every line, superseded `aborted` ones included: it was really spent
+    latency_total_s: float = 0.0
+
+    def pair_scores(self) -> List[float]:
+        return [self.scores[seed] for seed in sorted(self.scores)]
+
+    @property
+    def unscored(self) -> int:
+        """Seeds seen but neither scored nor `aborted` (a missing orientation)."""
+        return len(self.seen_seeds - set(self.scores) - self.aborted_seeds)
+
+
+def _num(value: object) -> Optional[float]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
+
+
+def load_cells(directory: Path) -> Tuple[Dict[Tuple[str, str], Cell], Dict[str, int]]:
+    """Reads every journal of a campaign directory into cells keyed by
+    `(player, opponent)`. Returns the cells and the counts of lines set aside
+    (`{reason: count}`): an unknown `opponent` is set aside, never cast."""
+    rows_by_cell: Dict[Tuple[str, str], List[dict]] = {}
+    skipped: Dict[str, int] = {}
+    for path in journal_files(directory):
+        hint = path.parent.name[len("vs-"):] if path.parent.name.startswith("vs-") else None
+        for _number, row in read_journal(path):
+            if row is None:
+                continue
+            key, model, seed, orientation = (
+                row.get("idempotency_key"), row.get("model"), row.get("seed"), row.get("orientation"),
+            )
+            if not (isinstance(key, str) and isinstance(model, str) and model
+                    and isinstance(seed, int) and not isinstance(seed, bool)
+                    and orientation in (ORIENTATION_DIRECT, ORIENTATION_MIRROR)):
+                continue  # not a deal line (ledger, summary, ...)
+            opponent = row.get("opponent", hint if hint is not None else POKERLM)
+            if opponent not in OPPONENTS:
+                reason = f"unknown opponent {opponent!r}"
+                skipped[reason] = skipped.get(reason, 0) + 1
+                continue
+            rows_by_cell.setdefault((model, opponent), []).append(row)
+
+    cells: Dict[Tuple[str, str], Cell] = {}
+    for (model, opponent), rows in sorted(rows_by_cell.items()):
+        cell = Cell(player=model, opponent=opponent)
+        last: Dict[str, dict] = {}
+        for row in rows:
+            cell.cost_usd += _num(row.get("cost_usd")) or 0.0
+            for call in row.get("calls") or []:
+                if not isinstance(call, dict):
+                    continue
+                cell.n_calls += 1
+                cell.latency_total_s += _num(call.get("latency_s")) or 0.0
+                outcome = call.get("outcome")
+                if outcome != "error":
+                    cell.answered_calls += 1
+                if outcome in ("off_format", "fallback"):
+                    cell.off_format_calls += 1
+                if outcome == "fallback":
+                    cell.fallback_calls += 1
+            previous = last.get(row["idempotency_key"])
+            if previous is not None and previous.get("status") == "ok" and row.get("status") == STATUS_ABORTED:
+                continue  # an `ok` line is never replaced by an `aborted` one
+            last[row["idempotency_key"]] = row
+        by_seed: Dict[int, Dict[str, dict]] = {}
+        for row in last.values():
+            by_seed.setdefault(row["seed"], {})[row["orientation"]] = row
+            if row.get("status") == STATUS_ABORTED:
+                cell.aborted_lines += 1
+        for seed in sorted(by_seed):
+            orientations = by_seed[seed]
+            cell.seen_seeds.add(seed)
+            if any(r.get("status") == STATUS_ABORTED for r in orientations.values()):
+                cell.aborted_seeds.add(seed)
+                continue
+            direct, mirror = orientations.get(ORIENTATION_DIRECT), orientations.get(ORIENTATION_MIRROR)
+            if direct is None or mirror is None or direct.get("status") != "ok" or mirror.get("status") != "ok":
+                continue
+            first, second = _num(direct.get("net_bb_llm_seat0")), _num(mirror.get("net_bb_llm_seat1"))
+            if first is None or second is None:
+                continue
+            cell.scores[seed] = first + second
+        cells[(model, opponent)] = cell
+    return cells, skipped
+
+
+def derive_pokerlm_cells(cells: Dict[Tuple[str, str], Cell]) -> Dict[Tuple[str, str], Cell]:
+    """The pokerlm row: `(pokerlm, witness)` is the exact opposite of
+    `(witness, pokerlm)` (zero-sum game), same seeds, same aborted seeds."""
+    derived: Dict[Tuple[str, str], Cell] = {}
+    for witness in WITNESSES:
+        source = cells.get((witness, POKERLM))
+        if source is None:
+            continue
+        derived[(POKERLM, witness)] = Cell(
+            player=POKERLM,
+            opponent=witness,
+            scores={seed: -score for seed, score in source.scores.items()},
+            aborted_seeds=set(source.aborted_seeds),
+            seen_seeds=set(source.seen_seeds),
+            aborted_lines=source.aborted_lines,
+        )
+    return derived
+
+
+# ── Statistics ────────────────────────────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class Stat:
+    """BB/100 of a list of pair scores (or of pair differences) with its
+    bootstrap CI, two-sided p, observed standard error and minimum detectable
+    difference. Everything past `bb_per_100` is `None` below 2 pairs."""
+
+    n_pairs: int
+    bb_per_100: Optional[float]
+    ci_low: Optional[float]
+    ci_high: Optional[float]
+    p: Optional[float]
+    se: Optional[float]
+    mde: Optional[float]
+
+    @property
+    def verdict(self) -> str:
+        if self.ci_low is None or self.ci_high is None:
+            return VERDICT_NA
+        return VERDICT_CONCLUSIVE if (self.ci_low > 0 or self.ci_high < 0) else VERDICT_INCONCLUSIVE
+
+
+_EMPTY_STAT = Stat(0, None, None, None, None, None, None)
+
+
+def _sample_sd(values: Sequence[float]) -> float:
+    mean = sum(values) / len(values)
+    return math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1))
+
+
+def compute_stat(scores: List[float], *, alpha: float) -> Stat:
+    n = len(scores)
+    if n == 0:
+        return _EMPTY_STAT
+    value = bb_per_100(scores, 2 * n)
+    samples = bootstrap_bb100_samples(scores)
+    if samples is None:
+        return Stat(n, value, None, None, None, None, None)
+    ci_low = float(np.percentile(samples, _CI_LOW_PCT))
+    ci_high = float(np.percentile(samples, _CI_HIGH_PCT))
+    below = int((samples <= 0.0).sum())
+    above = int((samples >= 0.0).sum())
+    p = min(1.0, 2.0 * (min(below, above) + 1) / (len(samples) + 1))
+    # BB/100 = 50 * mean pair score (a pair is 2 hands).
+    se = 50.0 * _sample_sd(scores) / math.sqrt(n)
+    normal = NormalDist()
+    mde = (normal.inv_cdf(1.0 - alpha / 2.0) + normal.inv_cdf(MDE_POWER)) * se
+    return Stat(n, value, ci_low, ci_high, p, se, mde)
+
+
+def holm_adjust(p_values: Sequence[Optional[float]]) -> List[Optional[float]]:
+    """Holm step-down adjusted p-values. A `None` (comparison that could not be
+    computed) ranks as p = 1 and stays `None`; the family size stays `len(p_values)`."""
+    m = len(p_values)
+    order = sorted(range(m), key=lambda i: (p_values[i] is None, p_values[i] if p_values[i] is not None else 0.0, i))
+    adjusted: List[Optional[float]] = [None] * m
+    running = 0.0
+    for rank, index in enumerate(order):
+        p = p_values[index]
+        if p is None:
+            break
+        running = max(running, min(1.0, (m - rank) * p))
+        adjusted[index] = running
+    return adjusted
+
+
+@dataclass(frozen=True)
+class Comparison:
+    id: str
+    description: str
+    primary: bool
+    stat: Stat
+    excluded_aborted: int
+    not_common: int
+    holm_p: Optional[float] = None
+    holm_reject: Optional[bool] = None
+
+
+def _single(description: str, cell: Optional[Cell], alpha: float) -> Comparison:
+    """One cell against 0."""
+    if cell is None:
+        return Comparison("", description, False, _EMPTY_STAT, 0, 0)
+    return Comparison("", description, False, compute_stat(cell.pair_scores(), alpha=alpha),
+                      len(cell.aborted_seeds), cell.unscored)
+
+
+def _paired(description: str, a: Optional[Cell], b: Optional[Cell], alpha: float) -> Comparison:
+    """`a - b` per pair on the seeds scored in both cells (so never a seed that
+    has an `aborted` line in either)."""
+    if a is None or b is None:
+        return Comparison("", description, False, _EMPTY_STAT, 0, 0)
+    common = sorted(set(a.scores) & set(b.scores))
+    excluded = a.aborted_seeds | b.aborted_seeds
+    not_common = (a.seen_seeds | b.seen_seeds) - excluded - set(common)
+    diffs = [a.scores[seed] - b.scores[seed] for seed in common]
+    return Comparison("", description, False, compute_stat(diffs, alpha=alpha), len(excluded), len(not_common))
+
+
+def _labelled(comparison: Comparison, comp_id: str, primary: bool, holm_p: Optional[float] = None,
+              alpha: float = 0.0) -> Comparison:
+    return Comparison(comp_id, comparison.description, primary, comparison.stat, comparison.excluded_aborted,
+                      comparison.not_common, holm_p=holm_p,
+                      holm_reject=None if (holm_p is None or not primary) else holm_p < alpha)
+
+
+def build_comparisons(cells: Dict[Tuple[str, str], Cell], config: AnalysisConfig) -> List[Comparison]:
+    """The registered primary comparisons (Holm-adjusted together) then the
+    exploratory ones (no correction)."""
+    alpha = config.alpha
+    small, medium, large = (config.model_of_size(s) for s in ("small", "medium", "large"))
+
+    def cell(player: Optional[str], opponent: str) -> Optional[Cell]:
+        return None if player is None else cells.get((player, opponent))
+
+    primary_defs = {
+        "C1": lambda: _single(f"{large} vs pokerlm, net BB/100 different from 0", cell(large, POKERLM), alpha),
+        "C2": lambda: _paired(f"{large} minus {small}, each vs pokerlm", cell(large, POKERLM), cell(small, POKERLM), alpha),
+        "C3": lambda: _paired(f"{large} vs pokerlm minus {large} vs always-fold",
+                              cell(large, POKERLM), cell(large, "always-fold"), alpha),
+        "C4": lambda: _single("pokerlm minus always-fold, head to head (read on the free control)",
+                              cells.get((POKERLM, "always-fold")), alpha),
+    }
+    primary = [(comp_id, primary_defs[comp_id]()) for comp_id in config.primary]
+    adjusted = holm_adjust([c.stat.p for _id, c in primary])
+    results = [_labelled(c, comp_id, True, holm_p, alpha) for (comp_id, c), holm_p in zip(primary, adjusted)]
+
+    # Exploratory: every size gap against each opponent (the C2 gap excepted),
+    # the "vs pokerlm minus vs always-fold" gap of the sizes C3 does not cover,
+    # and pokerlm against random-legal.
+    sized = sorted((m for m in config.models if m[1] in ("small", "medium", "large")),
+                   key=lambda m: (_SIZE_RANK[m[1]], m[0]))
+    exploratory: List[Comparison] = []
+    for opponent in OPPONENTS:
+        for i, (low_id, _low_size) in enumerate(sized):
+            for high_id, _high_size in sized[i + 1:]:
+                if opponent == POKERLM and high_id == large and low_id == small:
+                    continue  # that one is C2
+                exploratory.append(_paired(f"{high_id} minus {low_id}, each vs {opponent}",
+                                           cells.get((high_id, opponent)), cells.get((low_id, opponent)), alpha))
+    for model_id, _size in sized:
+        if model_id == large:
+            continue  # that one is C3
+        exploratory.append(_paired(f"{model_id} vs pokerlm minus {model_id} vs always-fold",
+                                   cells.get((model_id, POKERLM)), cells.get((model_id, "always-fold")), alpha))
+    exploratory.append(_single("pokerlm vs random-legal, net BB/100 different from 0",
+                               cells.get((POKERLM, "random-legal")), alpha))
+    shown = [c for c in exploratory if c.stat.n_pairs > 0]  # silent when there is no data at all
+    results.extend(_labelled(c, f"E{i}", False) for i, c in enumerate(shown, start=1))
+    return results
+
+
+# ── Formatting ────────────────────────────────────────────────────────────────
+
+
+def _num_text(value: Optional[float], digits: int = 2, signed: bool = False) -> str:
+    if value is None:
+        return "n/a"
+    text = f"{value:+.{digits}f}" if signed else f"{value:.{digits}f}"
+    if float(text) == 0.0:  # never a negative zero
+        text = f"{0.0:+.{digits}f}" if signed else f"{0.0:.{digits}f}"
+    return text
+
+
+def _ci_text(stat: Stat) -> str:
+    if stat.ci_low is None or stat.ci_high is None:
+        return "n/a"
+    return f"[{_num_text(stat.ci_low, signed=True)}, {_num_text(stat.ci_high, signed=True)}]"
+
+
+def _rate(numerator: int, denominator: int) -> str:
+    return f"{100.0 * numerator / denominator:.1f}%" if denominator else "n/a"
+
+
+def _row(cells_text: Sequence[str]) -> str:
+    return "| " + " | ".join(cells_text) + " |"
+
+
+def _players(cells: Dict[Tuple[str, str], Cell], config: AnalysisConfig) -> List[Tuple[str, str]]:
+    """Row order, as `(label, player)`: the configured models, the other models
+    of the journals, the free controls, pokerlm."""
+    configured = [model_id for model_id, _size in config.models]
+    sizes = dict(config.models)
+    extra = sorted({player for (player, _o) in cells} - set(configured) - set(WITNESSES) - {POKERLM})
+    players = [(f"{m} ({sizes[m]})" if m in sizes else m, m) for m in configured + extra]
+    players += [(w, w) for w in WITNESSES] + [(POKERLM, POKERLM)]
+    return players
+
+
+def format_matrix_report(directory: Path, config: AnalysisConfig) -> str:
+    """The text printed by `--report <dir> --matrix` (module section above).
+    Byte-for-byte deterministic: no clock, no unsorted dict order, fixed bootstrap seed."""
+    cells, skipped = load_cells(Path(directory))
+    cells.update(derive_pokerlm_cells(cells))
+    alpha = config.alpha
+    stats = {key: compute_stat(cell.pair_scores(), alpha=alpha) for key, cell in sorted(cells.items())}
+    players = _players(cells, config)
+
+    out: List[str] = [
+        "Claude bench report - matrix",
+        "",
+        "Unit: the duplicate pair (2 hands). BB/100 = 100 * sum of pair scores / (2 * pairs). 95% CI: bootstrap "
+        f"over pairs ({BOOTSTRAP_RESAMPLES} resamples, fixed seed {BOOTSTRAP_SEED}).",
+        "The pokerlm row is the opposite of the free-control rows (zero-sum game).",
+        "",
+        "## Net BB/100 of the row player against the column opponent",
+        "",
+        _row(["Player"] + [f"vs {o}" for o in OPPONENTS]),
+        "|---|" + "---|" * len(OPPONENTS),
+    ]
+    for label, player in players:
+        texts = []
+        for opponent in OPPONENTS:
+            stat = stats.get((player, opponent))
+            texts.append("n/a" if stat is None else f"{_num_text(stat.bb_per_100)} {_ci_text(stat)}")
+        out.append(_row([label] + texts))
+
+    out += [
+        "",
+        "## Cells",
+        "",
+        _row(["Player", "Opponent", "Pairs", "Hands", "BB/100", "95% CI", "Verdict vs 0", "Off-format", "Fallback",
+              "Aborted lines", "Aborted seeds", "Unscored seeds", "Cost USD", "Duration min"]),
+        "|---|---|---:|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for _label, player in players:
+        for opponent in OPPONENTS:
+            cell, stat = cells.get((player, opponent)), stats.get((player, opponent))
+            if cell is None or stat is None:
+                continue
+            out.append(_row([
+                player, opponent, str(stat.n_pairs), str(2 * stat.n_pairs), _num_text(stat.bb_per_100), _ci_text(stat),
+                stat.verdict, _rate(cell.off_format_calls, cell.answered_calls),
+                _rate(cell.fallback_calls, cell.answered_calls), str(cell.aborted_lines), str(len(cell.aborted_seeds)),
+                str(cell.unscored), f"{cell.cost_usd:.4f}",
+                f"{cell.latency_total_s / 60.0:.1f}" if cell.n_calls else "n/a",
+            ]))
+
+    comparisons = build_comparisons(cells, config)
+
+    def comparison_row(c: Comparison) -> str:
+        cols = [c.id, c.description, str(c.stat.n_pairs), str(c.excluded_aborted), str(c.not_common),
+                _num_text(c.stat.bb_per_100, signed=True), _ci_text(c.stat), _num_text(c.stat.p, 4)]
+        if c.primary:
+            cols += [_num_text(c.holm_p, 4), "n/a" if c.holm_reject is None else ("yes" if c.holm_reject else "no")]
+        cols += [_num_text(c.stat.se), _num_text(c.stat.mde), c.stat.verdict]
+        return _row(cols)
+
+    out += [
+        "",
+        "## Primary comparisons (pre-registered, Holm-corrected together)",
+        "",
+        "Paired differences on the seeds scored in both cells; every seed with an aborted line in a compared cell is "
+        "excluded and counted. MDE: minimum detectable difference at the registered alpha with "
+        f"{MDE_POWER:.0%} power, from the observed standard error. A gap is conclusive only if its 95% CI excludes 0.",
+        "",
+        _row(["Id", "Comparison", "Pairs", "Excluded (aborted)", "Not common", "Diff BB/100", "95% CI", "p", "Holm p",
+              f"Holm at alpha {config.alpha:g}", "SE", "MDE", "Verdict"]),
+        "|---|---|---:|---:|---:|---:|---|---:|---:|---|---:|---:|---|",
+    ]
+    out += [comparison_row(c) for c in comparisons if c.primary]
+    exploratory_rows = [c for c in comparisons if not c.primary]
+    out += ["", "## Exploratory comparisons (no multiplicity correction)", ""]
+    if exploratory_rows:
+        out += [
+            _row(["Id", "Comparison", "Pairs", "Excluded (aborted)", "Not common", "Diff BB/100", "95% CI", "p", "SE",
+                  "MDE", "Verdict"]),
+            "|---|---|---:|---:|---:|---:|---|---:|---:|---:|---|",
+        ]
+        out += [comparison_row(c) for c in exploratory_rows]
+    else:
+        out.append("(none: no cell to compare)")
+    if skipped:
+        out += ["", "## Lines set aside", ""]
+        out += [f"- {reason}: {count}" for reason, count in sorted(skipped.items())]
+    return "\n".join(out)
+
+
 __all__ = [
     "BOOTSTRAP_RESAMPLES",
     "BOOTSTRAP_SEED",
@@ -375,9 +896,21 @@ __all__ = [
     "load_costs_by_model",
     "pair_scores_for_model",
     "bb_per_100",
+    "bootstrap_bb100_samples",
     "bootstrap_ci_95",
     "build_model_report",
     "build_report",
     "compare_ranked",
     "format_report_table",
+    "AnalysisConfig",
+    "Cell",
+    "Comparison",
+    "Stat",
+    "build_comparisons",
+    "compute_stat",
+    "derive_pokerlm_cells",
+    "format_matrix_report",
+    "holm_adjust",
+    "load_analysis_config",
+    "load_cells",
 ]

@@ -1,0 +1,131 @@
+# Campaign configuration of the "Claude bench": Claude models of three sizes plus
+# one anchor cell, each playing duplicate poker pairs against pokerlm and against
+# two reference opponents. Read by `python -m pokerlm league --config <this file>`.
+#
+# Every closed-vocabulary value (size, provider, primary comparison) is validated
+# at load time by `pokerlm.league.campaign`; a value outside its table makes the
+# run exit with code 2.
+
+[campaign]
+# Seeds are `seed_base .. seed_base + pairs - 1`, identical for every cell, and
+# never extended after the confidence intervals have been read.
+seed_base = 1000
+pairs = 750
+
+# SHA-256 of the reference pokerlm checkpoint. A run that has pokerlm in a seat
+# refuses to start unless `--checkpoint` hashes to exactly this value. Only the
+# hash is ever written to a journal, never a path.
+checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+
+# The prompt of `pokerlm/league/prompt.py` is frozen (it is the prompt of the
+# earlier league measurement); the label names it, its SHA-256 is recorded in
+# every `meta.json`. Reference hashes at the time of writing:
+#   sha256(SYSTEM_PROMPT)               ef0388fb17f84a8a4c1cff2b1ce8262ab475d7d867e69ade21c9ece82923c9fd
+#   sha256(pokerlm/league/prompt.py)    f57036862bac07167fe1096c2d1014337f5affb4753f04b41917cc17262cfe2a
+prompt_label = "league-v1"
+
+# Sampling. pokerlm samples at 0.8 (as in the earlier measurement). The API
+# temperature of the Claude models is RECORDED here (1.0, the API default) and
+# NEVER sent: the bench sends neither `temperature`, nor `thinking`, nor an
+# effort level, so each model runs on its own defaults, listed per model below.
+pokerlm_temperature = 0.8
+api_temperature_default = 1.0
+
+# --- Measured bounds (offline, no network) --------------------------------------
+# Method: pokerlm.league.prompt.render_user_prompt was run on hands played locally
+# by four stand-in policies (uniform random; always the smallest raise, which makes
+# the longest betting wars; always call; a mixture) over 20 000 hands each, plus
+# 60 000 hands of a small-raise-biased random policy.
+#
+# max_tokens = 16. The only legal answers are the tokens of the engine's
+# vocabulary; the longest offered token is 6 characters (e.g. `r_200x`), hence at
+# most 6 tokens even at one token per character. 16 leaves more than 2x slack and
+# is the league's historical default. NOTE: it leaves NO room for reasoning
+# tokens, which count against max_tokens: see `default_thinking` of each model.
+max_tokens = 16
+
+# decisions_max_per_deal = 48. Most decisions one seat took in one hand: 17 (a
+# raise war); mean 2 to 15 depending on the policy. Taken as 24 (+40 %), doubled
+# because every decision may cost a second call (format-reminder retry).
+decisions_max_per_deal = 48
+
+# input_tokens_max_per_call = 1800. Longest prompt rendered: 2407 characters
+# (system prompt + format reminder + user turn). The August measurement of the
+# same prompt gave 910 tokens for 2092 characters, i.e. 2.30 characters per token
+# (system prompt alone 2.53, user turn alone 2.10 on the earlier tokenizer).
+# Bound = 2407 / 2.0 (below the worst measured ratio) * 1.35 (newer tokenizers
+# produce at most about 30 % more tokens, rounded up) + 100 framing = about 1725,
+# rounded up to 1800. It is an upper bound for the spend reservation, never a
+# forecast.
+input_tokens_max_per_call = 1800
+
+# --- Transport and safety --------------------------------------------------------
+# One call can hang for at most call_timeout_s * (client_max_retries + 1) seconds.
+call_timeout_s = 60
+client_max_retries = 3
+# This many consecutive pairs aborted by the provider stop the run (exit code 3).
+circuit_breaker_k = 5
+
+# --- Models ----------------------------------------------------------------------
+# Prices are USD per million tokens, read on the vendor pricing page and model
+# table on the date in `priced_on`. Optional per-model fields, set only after the
+# pilot: `cell_cap_usd` (spending cap of one cell) and `reservation_pair_usd`
+# (what the ledger reserves before a pair; the measured upper bound is used when
+# absent).
+#
+# `default_thinking` / `default_effort` are what the model does when the request
+# carries neither; the bench never sends either.
+
+# Generation choice (2026-12-07): the three sizes are the Claude models that run
+# WITHOUT thinking when the request carries no `thinking` parameter. The newer
+# generation (Haiku 5.5, Sonnet 5.5, Opus 5.5) runs adaptive thinking by default,
+# and Opus 5.5 cannot disable it at all; measuring it would need a thinking
+# setting and a larger max_tokens, i.e. a different protocol. The small model is
+# also the model of the August league measurement (`data/token-maxing/`), so the
+# small cell doubles as the anchor cell: same id, same prompt, same seeds.
+
+[[models]]
+id = "claude-haiku-4-5"
+size = "small"
+provider = "anthropic"
+input_usd_per_mtok = 1.0
+output_usd_per_mtok = 5.0
+priced_on = "2026-12-07"
+source_note = "vendor pricing page, retrieved 2026-12-07"
+default_thinking = "off (no thinking unless the request enables it)"
+default_effort = "none (the parameter is rejected by this model)"
+# Set after the pilot (2026-12-07): most expensive pair seen 0.0067 USD.
+reservation_pair_usd = 0.012
+cell_cap_usd = 6.0
+
+# The medium size (claude-sonnet-4-6) was dropped after the pilot (2026-12-07):
+# without thinking it wrote its analysis in the visible answer ("Let me analyze
+# this hand: ..."), so 45 % of its calls were off-format and 18 of its 49
+# decisions were played by the fallback, not by the model. It is used by none of
+# the four primary comparisons. Pilot figures: data/claude-bench/pilot/.
+
+[[models]]
+id = "claude-opus-4-8"
+size = "large"
+provider = "anthropic"
+input_usd_per_mtok = 5.0
+output_usd_per_mtok = 25.0
+priced_on = "2026-12-07"
+source_note = "vendor pricing page, retrieved 2026-12-07"
+default_thinking = "off (adaptive thinking runs only when the request sets it; with thinking off the model may write reasoning into its visible answer, which the pilot's off-format threshold measures)"
+default_effort = "high"
+# Set after the pilot (2026-12-07): most expensive pair seen 0.0438 USD; the
+# projected cost of the cell against pokerlm is about 21 USD (26 with 25 % margin).
+reservation_pair_usd = 0.07
+cell_cap_usd = 30.0
+
+# --- Pre-registered analysis ----------------------------------------------------
+[analysis]
+# The four primary comparisons, corrected together with Holm; everything else is
+# exploratory.
+#   C1  large model against pokerlm, net BB/100 different from 0
+#   C2  large minus small model, each against pokerlm
+#   C3  large model against pokerlm minus the same model against always-fold
+#   C4  pokerlm minus always-fold, head to head
+primary = ["C1", "C2", "C3", "C4"]
+alpha = 0.05

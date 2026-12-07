@@ -61,7 +61,6 @@ from dataclasses import dataclass
 from typing import Any, List, Mapping, Optional, Protocol, Tuple
 
 from pokerlm.table.engine import Engine
-from pokerlm.ui.agent import PrefixTooLongError
 
 from .agents import LLMUnavailableError
 
@@ -90,10 +89,15 @@ ORIENTATION_DIRECT = "direct"
 ORIENTATION_MIRROR = "mirror"
 ORIENTATIONS: Tuple[str, ...] = (ORIENTATION_DIRECT, ORIENTATION_MIRROR)
 
-#: The only TWO exceptions that abort a deal — see the module
-#: docstring §. Any other exception raised by an `Agent.decide` propagates as
-#: is: it would be a wiring bug, not a network hazard to absorb.
-_ABORTING_EXCEPTIONS = (PrefixTooLongError, LLMUnavailableError)
+def _aborting_exceptions() -> Tuple[type, ...]:
+    """The only TWO exceptions that abort a deal — see the module docstring §.
+    Any other exception raised by an `Agent.decide` propagates as is: it would
+    be a wiring bug, not a network hazard to absorb. `PrefixTooLongError` lives
+    in `pokerlm.ui.agent` (which imports `torch`): imported here at the first
+    deal, so that the pure modes of the league never load `torch`."""
+    from pokerlm.ui.agent import PrefixTooLongError
+
+    return (PrefixTooLongError, LLMUnavailableError)
 
 
 class Agent(Protocol):
@@ -190,7 +194,7 @@ def play_deal(
                 fallback_count += stats.fallbacks
             steps += 1
             assert steps < MAX_ACTIONS_PER_HAND, "suspicious betting loop"
-    except _ABORTING_EXCEPTIONS as exc:
+    except _aborting_exceptions() as exc:
         status = STATUS_ABORTED
         abort_reason = f"{exc.__class__.__name__}: {exc}"
 

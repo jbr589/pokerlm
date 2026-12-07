@@ -30,7 +30,7 @@ import warnings
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Mapping, Optional, Set
+from typing import List, Mapping, Optional, Set
 
 _RESPONSE_EXCERPT_MAX_CHARS = 500
 
@@ -58,6 +58,7 @@ class RunLogPaths:
     jsonl: Path
     status: Path
     manifest: Path
+    meta: Path
 
 
 class RunLog:
@@ -77,11 +78,30 @@ class RunLog:
             jsonl=self._dir / f"{run_id}.jsonl",
             status=self._dir / f"{run_id}.status.json",
             manifest=self._dir / f"{run_id}.manifest.json",
+            meta=self._dir / f"{run_id}.meta.json",
         )
         # Mode "a": never truncated on reopening — this is what guarantees
         # that resumption loses no line already written.
         self._fh = open(self._paths.jsonl, "a", encoding="utf-8")
+        self._tail_checked = False
         self._marker = 0
+
+    def _heal_torn_tail(self) -> None:
+        """A process killed mid-write can leave a last line without its newline:
+        end it now, so that the next appended line does not fuse with it (the
+        torn fragment alone is then skipped as an invalid line, the new row
+        stays readable)."""
+        self._tail_checked = True
+        size = self._paths.jsonl.stat().st_size
+        if size == 0:
+            return
+        with open(self._paths.jsonl, "rb") as probe:
+            probe.seek(size - 1)
+            last = probe.read(1)
+        if last != b"\n":
+            self._fh.write("\n")
+            self._fh.flush()
+            os.fsync(self._fh.fileno())
 
     @property
     def paths(self) -> RunLogPaths:
@@ -126,21 +146,19 @@ class RunLog:
         }
         if extra:
             entry.update(dict(extra))
+        if not self._tail_checked:  # heal before the FIRST append of this instance
+            self._heal_torn_tail()
         self._fh.write(json.dumps(entry, sort_keys=True) + "\n")
         self._fh.flush()
         os.fsync(self._fh.fileno())
 
-    def already_done(self) -> Set[str]:
-        """Re-reads `<run_id>.jsonl` from the start and returns the set of
-        `idempotency_key` already logged. An empty line is silently ignored
-        (normal end of file); a non-empty line that is invalid JSON (cut in
-        the middle of a `write`) is ignored with a `RuntimeWarning` — never
-        fatal. Does not depend on this instance's write handle: always
-        re-reads the file on disk, so it works equally well right after a
-        crash and on a fresh instance."""
-        keys: Set[str] = set()
+    def read_rows(self) -> List[dict]:
+        """Every parseable line of `<run_id>.jsonl`, in file order (a
+        truncated or invalid line is skipped with a `RuntimeWarning`, like
+        `already_done`). Always re-reads the file on disk."""
+        rows: List[dict] = []
         if not self._paths.jsonl.exists():
-            return keys
+            return rows
         with open(self._paths.jsonl, "r", encoding="utf-8") as fh:
             for line_no, raw_line in enumerate(fh, start=1):
                 line = raw_line.strip()
@@ -153,13 +171,34 @@ class RunLog:
                         f"{self._paths.jsonl}:{line_no}: truncated/invalid JSONL line ignored "
                         "(resumption after an interruption) — the data it described will be replayed.",
                         RuntimeWarning,
-                        stacklevel=2,
+                        stacklevel=3,
                     )
                     continue
-                key = entry.get("idempotency_key")
-                if isinstance(key, str) and key:
-                    keys.add(key)
-        return keys
+                if isinstance(entry, dict):
+                    rows.append(entry)
+        return rows
+
+    def already_done(self, *, replay_aborted: bool = False) -> Set[str]:
+        """Re-reads `<run_id>.jsonl` from the start and returns the set of
+        `idempotency_key` already logged. An empty line is silently ignored
+        (normal end of file); a non-empty line that is invalid JSON (cut in
+        the middle of a `write`) is ignored with a `RuntimeWarning` — never
+        fatal. Does not depend on this instance's write handle: always
+        re-reads the file on disk, so it works equally well right after a
+        crash and on a fresh instance.
+
+        `replay_aborted=True` (the bench, additive and off by default): a key
+        whose LAST line has `status == "aborted"` is NOT returned, so that a
+        resumption replays it instead of treating it as done — the last line
+        of a key is its current state."""
+        last: dict = {}
+        for entry in self.read_rows():
+            key = entry.get("idempotency_key")
+            if isinstance(key, str) and key:
+                last[key] = entry
+        if replay_aborted:
+            return {key for key, entry in last.items() if entry.get("status") != "aborted"}
+        return set(last)
 
     def write_status(
         self,
@@ -186,6 +225,12 @@ class RunLog:
             "marker": self._marker,
         }
         _atomic_write_json(self._paths.status, status)
+
+    def write_meta(self, meta: Mapping[str, object]) -> None:
+        """Rewrites `<run_id>.meta.json` atomically — the bench's summary of a
+        cell, always recomputed by the caller from the whole journal (never
+        from process-local counters)."""
+        _atomic_write_json(self._paths.meta, dict(meta))
 
     def read_status(self) -> Optional[dict]:
         """Re-reads `<run_id>.status.json` if it exists — useful to a

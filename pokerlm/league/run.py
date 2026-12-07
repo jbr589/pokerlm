@@ -35,17 +35,25 @@ include them in the ranking (`_run_witnesses`). A mode separate from
 games. Logged in the same format as the network run (`idempotency_key =
 "{model}|{seed}|{orientation}"`, `net_bb_llm_seat0/1`), with `model` set to
 `"always-fold"` or `"random-legal"` — a vocabulary that never collides
-with `pokerlm.llm.pricing.MODEL_IDS`.
+with `pokerlm.llm.pricing.MODEL_IDS`. Every line also carries `opponent`
+(`"pokerlm"`) and `actions` (`[[seat, token], ...]` of both seats), like a bench
+row, so that `--verify-journals` replays it.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import sys
+import time
+import tomllib
+from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
-from pokerlm.llm.budget import BudgetTracker
+from pokerlm import __version__ as PACKAGE_VERSION
+from pokerlm.llm.budget import BudgetTracker, cost_usd
 from pokerlm.llm.client import (
     REASONING_OFF_EXTRA_BODY,
     AnthropicClient,
@@ -53,11 +61,25 @@ from pokerlm.llm.client import (
     make_openrouter_client,
 )
 from pokerlm.llm.keys import default_env_path, load_dotenv
-from pokerlm.llm.pricing import ANTHROPIC_MODEL_ID, DEEPSEEK_MODEL_ID, MODEL_IDS, get_pricing
+from pokerlm.llm.pricing import ANTHROPIC_MODEL_ID, DEEPSEEK_MODEL_ID, MODEL_IDS, ModelPricing, get_pricing
 from pokerlm.llm.runlog import RunLog
 from pokerlm.llm.spendlog import record_anthropic_spend
 
-from .agents import AlwaysFoldAgent, LLMAgent, PokerLMAgent, RandomLegalAgent
+from . import bench
+from .agents import AlwaysFoldAgent, LLMAgent, LLMUnavailableError, PokerLMAgent, RandomLegalAgent
+from .campaign import (
+    OPPONENTS,
+    ConfigError,
+    Ledger,
+    cell_id,
+    code_sha256,
+    file_sha256,
+    model_by_id,
+    pair_key as ledger_pair_key,
+    pair_reservation_usd,
+    summarise_rows,
+    validate_config,
+)
 from .match import (
     ORIENTATION_DIRECT,
     ORIENTATION_MIRROR,
@@ -108,12 +130,25 @@ def _record_usage_for_provider(
     return cost
 
 
-def _make_client(model_id: str):
-    """Builds the model's client. `reasoning_off=True` as soon as `model_id`
-    is in `REASONING_OFF_EXTRA_BODY` (single registry, see
-    `pokerlm/llm/client.py`) — never a second list duplicated
-    here. `openai/gpt-oss-120b` is not in it: it is recovered through
-    `--max-tokens` alone."""
+def _make_client(model):
+    """Builds the model's client. `model` is a model id (legacy league) or a
+    `[[models]]` entry of a campaign config (a dict, which also carries the
+    campaign's `call_timeout_s` / `client_max_retries`).
+
+    Legacy: `reasoning_off=True` as soon as `model_id` is in
+    `REASONING_OFF_EXTRA_BODY` (single registry, see `pokerlm/llm/client.py`) —
+    never a second list duplicated here. `openai/gpt-oss-120b` is not in it: it
+    is recovered through `--max-tokens` alone.
+
+    Campaign: Anthropic only, built with the explicit timeout and retries, and
+    with neither `thinking` nor effort (see `AnthropicClient`)."""
+    if isinstance(model, dict):
+        return AnthropicClient(
+            model=model["id"],
+            timeout=model["call_timeout_s"],
+            max_retries=model["client_max_retries"],
+        )
+    model_id = model
     provider = _provider_for_model(model_id)
     reasoning_off = model_id in REASONING_OFF_EXTRA_BODY
     if provider == "deepseek":
@@ -133,18 +168,23 @@ def add_league_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--deals",
         type=int,
-        default=DEFAULT_DEALS,
-        help=f"number of duplicate PAIRS per model (2 hands/pair) — default: {DEFAULT_DEALS}",
+        default=None,
+        help=f"number of duplicate PAIRS per model (2 hands/pair) — default: {DEFAULT_DEALS} "
+        "(with --config: [campaign].pairs)",
     )
     parser.add_argument(
         "--seed-base",
         type=int,
-        default=DEFAULT_SEED_BASE,
-        help=f"first seed of the common, frozen list of seeds — default: {DEFAULT_SEED_BASE}",
+        default=None,
+        help=f"first seed of the common, frozen list of seeds — default: {DEFAULT_SEED_BASE} "
+        "(with --config: [campaign].seed_base)",
     )
-    parser.add_argument("--cap-usd-deepseek", type=float, default=DEFAULT_CAP_USD_DEEPSEEK)
-    parser.add_argument("--cap-usd-openrouter", type=float, default=DEFAULT_CAP_USD_OPENROUTER)
-    parser.add_argument("--cap-usd-anthropic", type=float, default=DEFAULT_CAP_USD_ANTHROPIC)
+    parser.add_argument("--cap-usd-deepseek", type=float, default=None,
+                        help=f"per-process cap, legacy league only — default: {DEFAULT_CAP_USD_DEEPSEEK}")
+    parser.add_argument("--cap-usd-openrouter", type=float, default=None,
+                        help=f"per-process cap, legacy league only — default: {DEFAULT_CAP_USD_OPENROUTER}")
+    parser.add_argument("--cap-usd-anthropic", type=float, default=None,
+                        help=f"per-process cap, legacy league only — default: {DEFAULT_CAP_USD_ANTHROPIC}")
     parser.add_argument(
         "--out",
         type=str,
@@ -186,12 +226,92 @@ def add_league_arguments(parser: argparse.ArgumentParser) -> None:
         "the ranking (see pokerlm.league.report)",
     )
     parser.add_argument(
+        "--matrix",
+        action="store_true",
+        help="with --report and --config: the Claude bench matrix report (player x opponent BB/100, paired "
+        "comparisons, Holm-corrected primary comparisons); still PURE",
+    )
+    parser.add_argument(
+        "--verify-journals",
+        type=str,
+        default=None,
+        metavar="DIR",
+        help="replays every journal line under DIR on the engine from its logged actions (no agent, no API, no "
+        "checkpoint) and prints the OK/KO counts; exit 1 if any KO",
+    )
+    parser.add_argument(
         "--play-witnesses",
         action="store_true",
         help="plays the free controls (always-fold, random-legal) against PokerLM LOCALLY "
         "(zero network, zero cost), on the same --seed-base/--deals as the network run — "
         "mode separate from --report",
     )
+    bench_group = parser.add_argument_group(
+        "campaign mode (Claude bench)",
+        "Everything below needs --config. Without it the league behaves exactly as before.",
+    )
+    bench_group.add_argument(
+        "--config",
+        type=str,
+        default=None,
+        metavar="TOML",
+        help="campaign configuration (models, prices, caps, frozen parameters); enables the campaign mode",
+    )
+    bench_group.add_argument(
+        "--opponent",
+        choices=OPPONENTS,
+        default=None,
+        help="seat facing the LLM: pokerlm (default), always-fold or random-legal; cells are written "
+        "under <out>/vs-<opponent>/",
+    )
+    bench_group.add_argument(
+        "--ledger",
+        type=str,
+        default=None,
+        metavar="JSONL",
+        help="cumulative spend ledger shared by every process, resumption and cell of the campaign "
+        "(required with --config unless --estimate)",
+    )
+    bench_group.add_argument(
+        "--budget-usd",
+        type=float,
+        default=None,
+        help="CAMPAIGN spending cap in USD, checked against the ledger before every pair",
+    )
+    bench_group.add_argument(
+        "--stop-at",
+        type=str,
+        default=None,
+        metavar="ISO8601",
+        help="stop cleanly between two pairs once this instant has passed; must carry a UTC offset "
+        "(e.g. 2030-01-01T22:30:00+01:00)",
+    )
+    bench_group.add_argument(
+        "--estimate",
+        action="store_true",
+        help="print the per-cell cost upper bounds as JSON and exit (no client, no torch, no network)",
+    )
+    bench_group.add_argument(
+        "--from-pilot",
+        type=str,
+        default=None,
+        metavar="DIR",
+        help="with --estimate: add the projection read from the meta.json files of a pilot run under DIR",
+    )
+
+
+def _apply_legacy_defaults(args: argparse.Namespace) -> None:
+    """The options whose parser default is `None` (so that the campaign mode can
+    tell "not given" from "given") take their historical league default here."""
+    for name, default in (
+        ("deals", DEFAULT_DEALS),
+        ("seed_base", DEFAULT_SEED_BASE),
+        ("cap_usd_deepseek", DEFAULT_CAP_USD_DEEPSEEK),
+        ("cap_usd_openrouter", DEFAULT_CAP_USD_OPENROUTER),
+        ("cap_usd_anthropic", DEFAULT_CAP_USD_ANTHROPIC),
+    ):
+        if getattr(args, name, None) is None:
+            setattr(args, name, default)
 
 
 def _run_report(args: argparse.Namespace) -> int:
@@ -201,12 +321,45 @@ def _run_report(args: argparse.Namespace) -> int:
     from .report import build_report, format_report_table
 
     report_dir = Path(args.report)
+    if getattr(args, "matrix", False):
+        return _run_matrix_report(args, report_dir)
     if not report_dir.is_dir():
         print(f"(directory missing: {report_dir})")
         return 0
     report = build_report(report_dir)
     print(format_report_table(report))
     return 0
+
+
+def _run_matrix_report(args: argparse.Namespace, report_dir: Path) -> int:
+    """`--report DIR --matrix` — PURE like `--report`: reads the journals and the
+    campaign configuration, prints the matrix and the pre-registered comparisons."""
+    from .bench import journal_files
+    from .report import format_matrix_report, load_analysis_config
+
+    if getattr(args, "config", None) is None:
+        return _fail("--matrix needs --config (the registered models, sizes and primary comparisons)")
+    try:
+        config = load_analysis_config(Path(args.config).read_text(encoding="utf-8"))
+    except (OSError, ConfigError) as exc:
+        return _fail(f"--config: {exc}")
+    if not report_dir.is_dir() or not journal_files(report_dir):
+        return _fail(f"--report: no journal found under {report_dir}")
+    print(format_matrix_report(report_dir, config))
+    return 0
+
+
+def _run_verify_journals(args: argparse.Namespace) -> int:
+    """`--verify-journals DIR` — replays every line on the engine (no agent, no
+    API, no checkpoint); exit 1 if one line does not replay."""
+    from .bench import format_verify, journal_files, verify_journals
+
+    verify_dir = Path(args.verify_journals)
+    if not verify_dir.is_dir() or not journal_files(verify_dir):
+        return _fail(f"--verify-journals: no journal found under {verify_dir}")
+    result = verify_journals(verify_dir)
+    print(format_verify(result))
+    return 1 if result.ko else 0
 
 
 def _make_witness_agent(name: str, seed: int):
@@ -220,6 +373,7 @@ def _make_witness_agent(name: str, seed: int):
 def _run_witnesses(args: argparse.Namespace) -> int:
     """`--play-witnesses` — see the module docstring §. Zero network, zero
     cost: only `torch` (PokerLM) is loaded."""
+    _apply_legacy_defaults(args)
     if args.deals < 1:
         print(f"pokerlm league: --deals must be >= 1 (got {args.deals})", file=sys.stderr)
         return 2
@@ -269,6 +423,9 @@ def _run_witnesses(args: argparse.Namespace) -> int:
                     extra={
                         "seed": deal.seed,
                         "orientation": deal.orientation,
+                        # Same fields as a bench row, so `--verify-journals` replays
+                        # the line and the head-to-head comparison is auditable.
+                        "opponent": "pokerlm",
                         "status": deal.status,
                         "abort_reason": deal.abort_reason,
                         "net_bb_llm_seat0": None if aborted else deal.net_bb[0],
@@ -276,6 +433,7 @@ def _run_witnesses(args: argparse.Namespace) -> int:
                         "illegal_response_count": 0,
                         "retry_count": 0,
                         "fallback_count": 0,
+                        "actions": [[entry.seat, entry.token] for entry in deal.action_log],
                     },
                 )
             played += 1
@@ -300,13 +458,50 @@ def _run_witnesses(args: argparse.Namespace) -> int:
     return 0
 
 
-def run(args: argparse.Namespace) -> int:
-    """Subcommand `python -m pokerlm league`."""
+def run(
+    args: argparse.Namespace,
+    *,
+    client_factory: Callable = _make_client,
+    clock: Callable[[], float] = time.time,
+) -> int:
+    """Subcommand `python -m pokerlm league`.
+
+    `client_factory(model)` builds the client of a model (the model id in the
+    legacy league, its `[[models]]` entry in the campaign mode) and `clock()`
+    returns epoch seconds (read for `--stop-at` only): the two seams the tests
+    inject, so that nothing ever touches a network or the wall clock."""
+    if getattr(args, "verify_journals", None) is not None:
+        return _run_verify_journals(args)
+
+    if getattr(args, "matrix", False) and args.report is None:
+        return _fail("--matrix needs --report <dir>")
+
     if args.report is not None:
         return _run_report(args)
 
     if args.play_witnesses:
         return _run_witnesses(args)
+
+    if getattr(args, "config", None) is not None:
+        return _run_campaign(args, client_factory, clock)
+
+    campaign_only = [
+        flag
+        for flag, value in (
+            ("--opponent", getattr(args, "opponent", None)),
+            ("--ledger", getattr(args, "ledger", None)),
+            ("--budget-usd", getattr(args, "budget_usd", None)),
+            ("--stop-at", getattr(args, "stop_at", None)),
+            ("--estimate", getattr(args, "estimate", False) or None),
+            ("--from-pilot", getattr(args, "from_pilot", None)),
+        )
+        if value is not None
+    ]
+    if campaign_only:
+        print(f"pokerlm league: {', '.join(campaign_only)} need(s) --config", file=sys.stderr)
+        return 2
+
+    _apply_legacy_defaults(args)
 
     load_dotenv(Path(args.env_path))
 
@@ -363,7 +558,7 @@ def run(args: argparse.Namespace) -> int:
             continue
 
         try:
-            client = _make_client(model_id)
+            client = client_factory(model_id)
         except ValueError as exc:
             print(f"[{model_id}] {exc}", file=sys.stderr)
             run_log.close()
@@ -447,6 +642,396 @@ def run(args: argparse.Namespace) -> int:
         print(f"[{model_id}] {played}/{len(seeds)} pair(s) played, {cost_this_model:.4f} USD{suffix}")
 
     return exit_code
+
+
+# ── Campaign mode (`--config`) ─────────────────────────────────────────────────
+
+#: Slack of the spend comparisons: a float sum such as 0.4 + 0.2 must not trip a
+#: cap of 0.6.
+_EPS = 1e-9
+
+
+class PairCapExceeded(LLMUnavailableError):
+    """Raised by the spend callback when a call's real cost pushes the pair past
+    a cap its reservation did not cover. It aborts the deal like any
+    unavailability (`pokerlm.league.match` absorbs `LLMUnavailableError`), and
+    the cell then stops with `stop_reason="cap_usd"`."""
+
+
+class _PairGuard:
+    """Per-pair spend watcher fed by the `on_usage` callback."""
+
+    def __init__(self, campaign_cap: Optional[float], cell_cap: Optional[float]) -> None:
+        self.campaign_cap = campaign_cap
+        self.cell_cap = cell_cap
+        self.base_campaign = 0.0
+        self.base_cell = 0.0
+        self.cost = 0.0
+        self.cap_hit = False
+
+    def begin(self, state) -> None:
+        self.base_campaign = state.campaign_spent
+        self.base_cell = state.cell_spent
+        self.cost = 0.0
+        self.cap_hit = False
+
+    def exceeded(self) -> bool:
+        if self.campaign_cap is not None and self.base_campaign + self.cost > self.campaign_cap + _EPS:
+            return True
+        return self.cell_cap is not None and self.base_cell + self.cost > self.cell_cap + _EPS
+
+
+def _fail(message: str) -> int:
+    print(f"pokerlm league: {message}", file=sys.stderr)
+    return 2
+
+
+def _abort_reason(deal, calls: List[dict], cap_hit: bool) -> Optional[str]:
+    """The abort reason that is journaled: a short closed token, never the
+    provider's message (which may echo request details)."""
+    if deal.status != STATUS_ABORTED:
+        return None
+    if cap_hit:
+        return "cap_usd"
+    reason = deal.abort_reason or ""
+    if reason.startswith("PrefixTooLongError"):
+        return "prefix_too_long"
+    if reason.startswith("LLMUnavailableError"):
+        status = calls[-1].get("http_status") if calls else None
+        return f"provider_error http_{status}" if status else "provider_error"
+    return "aborted"
+
+
+def _make_opponent(opponent: str, seed: int, orientation: str, pokerlm_agent):
+    if opponent == "pokerlm":
+        return pokerlm_agent
+    if opponent == WITNESS_ALWAYS_FOLD:
+        return AlwaysFoldAgent()
+    # `random-legal`: one generator per DEAL, seeded by (seed, orientation).
+    return RandomLegalAgent(2 * seed + (0 if orientation == ORIENTATION_DIRECT else 1))
+
+
+def _cell_meta(*, cfg, model_cfg, opponent, args_seed_base, seeds, summary, stop_reason, ckpt_sha, prompt_sha, code_sha, run_id):
+    campaign = cfg["campaign"]
+    return {
+        "run_id": run_id,
+        "model": model_cfg["id"],
+        "opponent": opponent,
+        "cell": cell_id(model_cfg["id"], opponent),
+        "size": model_cfg["size"],
+        "provider": model_cfg["provider"],
+        "returned_models": summary["returned_models"],
+        "input_usd_per_mtok": float(model_cfg["input_usd_per_mtok"]),
+        "output_usd_per_mtok": float(model_cfg["output_usd_per_mtok"]),
+        "priced_on": model_cfg["priced_on"],
+        "source_note": model_cfg["source_note"],
+        "default_thinking": model_cfg["default_thinking"],
+        "default_effort": model_cfg["default_effort"],
+        "checkpoint_sha256": ckpt_sha if opponent == "pokerlm" else None,
+        "prompt_sha256": prompt_sha,
+        "prompt_label": campaign["prompt_label"],
+        "package_version": PACKAGE_VERSION,
+        "code_sha256": code_sha,
+        "seed_base": args_seed_base,
+        "pairs_planned": len(seeds),
+        "max_tokens": campaign["max_tokens"],
+        "api_temperature_default": campaign["api_temperature_default"],
+        "pokerlm_temperature": campaign["pokerlm_temperature"] if opponent == "pokerlm" else None,
+        "pairs": summary["pairs"],
+        "pairs_ok": summary["pairs_ok"],
+        "lines": summary["lines"],
+        "aborted_lines": summary["aborted_lines"],
+        "calls": summary["calls"],
+        "answered_calls": summary["answered_calls"],
+        "error_calls": summary["error_calls"],
+        "off_format_calls": summary["off_format_calls"],
+        "usage": summary["usage"],
+        "cost_usd": summary["cost_usd"],
+        "latency_total_s": summary["latency_total_s"],
+        "latency_p50_s": summary["latency_p50_s"],
+        "latency_p95_s": summary["latency_p95_s"],
+        "rate_limit_429": summary["rate_limit_429"],
+        "stop_reason": stop_reason,
+    }
+
+
+def _run_campaign(args: argparse.Namespace, client_factory: Callable, clock: Callable[[], float]) -> int:
+    """The campaign mode (`--config`) — see `pokerlm.league.campaign` for the
+    ledger and the configuration. Everything is validated BEFORE any client,
+    checkpoint or journal is touched."""
+    load_dotenv(Path(args.env_path))
+
+    for flag in ("cap_usd_deepseek", "cap_usd_openrouter", "cap_usd_anthropic"):
+        if getattr(args, flag, None) is not None:
+            return _fail("--cap-usd-* cannot be combined with --config: the one spending cap is --budget-usd")
+
+    try:
+        cfg = validate_config(tomllib.loads(Path(args.config).read_text(encoding="utf-8")))
+    except (OSError, tomllib.TOMLDecodeError, ConfigError) as exc:
+        return _fail(f"--config: {exc}")
+    campaign = cfg["campaign"]
+
+    opponent = getattr(args, "opponent", None) or "pokerlm"
+    if opponent not in OPPONENTS:
+        return _fail(f"unknown --opponent {opponent!r} (expected among {list(OPPONENTS)})")
+    pairs = args.deals if args.deals is not None else campaign["pairs"]
+    seed_base = args.seed_base if args.seed_base is not None else campaign["seed_base"]
+    if pairs < 1:
+        return _fail(f"--deals must be >= 1 (got {pairs})")
+
+    if getattr(args, "estimate", False):
+        if getattr(args, "from_pilot", None):
+            result = bench.estimate_from_pilot(cfg, Path(args.from_pilot), pairs)
+        else:
+            result = bench.estimate(cfg, pairs)
+        print(json.dumps(result, sort_keys=True, indent=2))
+        return 0
+    if getattr(args, "from_pilot", None):
+        return _fail("--from-pilot needs --estimate")
+
+    config_ids = [m["id"] for m in cfg["models"]]
+    model_ids = [m.strip() for m in args.models.split(",") if m.strip()] if args.models else list(config_ids)
+    unknown = [m for m in model_ids if m not in config_ids]
+    if unknown:
+        return _fail(f"unknown model(s) {unknown}: not in the campaign config (expected among {config_ids})")
+
+    deadline: Optional[float] = None
+    if args.stop_at is not None:
+        try:
+            stop_at = datetime.fromisoformat(args.stop_at)
+        except ValueError:
+            return _fail(f"--stop-at {args.stop_at!r} is not an ISO-8601 instant")
+        if stop_at.tzinfo is None:
+            return _fail(f"--stop-at {args.stop_at!r} has no UTC offset (write e.g. 2030-01-01T22:30:00+01:00)")
+        deadline = stop_at.timestamp()
+
+    campaign_cap = getattr(args, "budget_usd", None)
+    if campaign_cap is not None and not campaign_cap > 0:
+        return _fail(f"--budget-usd must be > 0 (got {campaign_cap})")
+    if getattr(args, "ledger", None) is None:
+        return _fail("--ledger is required with --config (the cumulative spend ledger)")
+    if campaign_cap is None:
+        return _fail("--budget-usd is required with --config (the campaign spending cap); --estimate alone needs none")
+
+    ckpt_sha: Optional[str] = None
+    pokerlm_model = None
+    if opponent == "pokerlm":
+        if args.checkpoint is None:
+            return _fail("--checkpoint is required when pokerlm plays (no fallback to untrained weights or to runs/)")
+        ckpt_path = Path(args.checkpoint)
+        if ckpt_path.is_dir():
+            return _fail("--checkpoint is a directory: it expects the .pt file itself")
+        if not ckpt_path.is_file():
+            return _fail("--checkpoint does not name an existing file")
+        ckpt_sha = file_sha256(ckpt_path)
+        if ckpt_sha != campaign["checkpoint_sha256"]:
+            return _fail(
+                f"--checkpoint SHA-256 {ckpt_sha[:12]}… differs from [campaign].checkpoint_sha256 "
+                f"{campaign['checkpoint_sha256'][:12]}…"
+            )
+
+    out_dir = Path(args.out)
+    cell_dir = out_dir / f"vs-{opponent}"
+    if not args.resume:
+        for model_id in model_ids:
+            existing = cell_dir / f"{args.run_id}-{model_id.replace('/', '_')}.jsonl"
+            if existing.exists() and existing.stat().st_size > 0:
+                return _fail(f"a journal already exists for {model_id} under this --run-id: use --resume, or another --run-id/--out")
+
+    if opponent == "pokerlm":
+        from pokerlm.sample import resolve_model  # deferred import: torch only here
+
+        pokerlm_model, _origin = resolve_model(str(ckpt_path), seed_base, "cpu")
+        print(f"PokerLM : checkpoint sha256 {ckpt_sha[:12]}…", flush=True)
+
+    ledger = Ledger(Path(args.ledger))
+    seeds = [seed_base + i for i in range(pairs)]
+    prompt_sha = hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest()
+    code_sha = code_sha256()
+
+    for model_id in model_ids:
+        model_cfg = model_by_id(cfg, model_id)
+        stop_reason, code = _run_cell(
+            args=args, cfg=cfg, model_cfg=model_cfg, opponent=opponent, seeds=seeds, seed_base=seed_base,
+            pokerlm_model=pokerlm_model, ledger=ledger, deadline=deadline, clock=clock,
+            client_factory=client_factory, campaign_cap=campaign_cap, ckpt_sha=ckpt_sha,
+            prompt_sha=prompt_sha, code_sha=code_sha, cell_dir=cell_dir,
+        )
+        if stop_reason == "provider_error":
+            print(f"pokerlm league: circuit breaker tripped on {model_id}: stopping the whole run", file=sys.stderr)
+            return 3
+        if code:
+            return code
+    return 0
+
+
+def _run_cell(*, args, cfg, model_cfg, opponent, seeds, seed_base, pokerlm_model, ledger, deadline, clock,
+              client_factory, campaign_cap, ckpt_sha, prompt_sha, code_sha, cell_dir):
+    """Plays one cell (a model against an opponent) pair by pair. Returns
+    `(stop_reason, exit_code)`. Per pair, in this order: skip it if its keys are
+    already done; stop if the deadline passed; pass the ledger gate (reserve);
+    play the deals not yet journaled, journaling each as it ends; settle the
+    ledger with the cost really journaled; refresh `status`/`meta` from the whole
+    journal; apply the circuit breaker."""
+    campaign = cfg["campaign"]
+    model_id = model_cfg["id"]
+    cell = cell_id(model_id, opponent)
+    cell_cap = model_cfg.get("cell_cap_usd")
+    reservation = pair_reservation_usd(campaign, model_cfg)
+    pricing = ModelPricing(float(model_cfg["input_usd_per_mtok"]), float(model_cfg["output_usd_per_mtok"]))
+    run_id = f"{args.run_id}-{model_id.replace('/', '_')}"
+
+    run_log = RunLog(cell_dir, run_id)
+    try:
+        run_log.write_manifest(SYSTEM_PROMPT, model=model_id, provider=model_cfg["provider"], opponent=opponent)
+        journal: List[dict] = run_log.read_rows()
+        done_keys = run_log.already_done(replay_aborted=True) if args.resume else set()
+
+        # A previous process that died mid-pair left reservations without settlement:
+        # settle them at what the journal says those pairs cost.
+        # Only the pairs of THIS run: the open reservation of another fragment of the
+        # same cell (or of the pilot) may belong to a live process.
+        cost_by_pair: Dict[str, float] = {}
+        for row in journal:
+            key_of_pair = ledger_pair_key(run_id, model_id, row["seed"], opponent)
+            cost_by_pair[key_of_pair] = cost_by_pair.get(key_of_pair, 0.0) + float(row.get("cost_usd", 0.0))
+        ledger.settle_orphans(cell, cost_by_pair, [ledger_pair_key(run_id, model_id, seed, opponent) for seed in seeds])
+
+        try:
+            client = client_factory({**model_cfg, "call_timeout_s": campaign["call_timeout_s"],
+                                     "client_max_retries": campaign["client_max_retries"]})
+        except (ValueError, ImportError) as exc:
+            print(f"[{model_id}] {exc}", file=sys.stderr)
+            return None, 1
+
+        guard = _PairGuard(campaign_cap, cell_cap)
+
+        def _on_usage(usage: dict) -> None:
+            guard.cost += cost_usd(usage, pricing)
+            if guard.exceeded():
+                guard.cap_hit = True
+                raise PairCapExceeded("the pair's real cost passed a spending cap")
+
+        llm_agent = LLMAgent(client, model_id, max_tokens=campaign["max_tokens"], on_usage=_on_usage, record_calls=True)
+        pokerlm_agent = (
+            PokerLMAgent(pokerlm_model, device="cpu", temperature=campaign["pokerlm_temperature"])
+            if opponent == "pokerlm"
+            else None
+        )
+
+        stop_reason: Optional[str] = None
+        last_error: Optional[str] = None
+        consecutive_provider_aborts = 0
+
+        def _write_outputs(final_reason: Optional[str]) -> None:
+            summary = summarise_rows(journal)
+            run_log.write_status(
+                done=summary["pairs_ok"], total=len(seeds),
+                cost_usd_by_key={model_id: summary["cost_usd"]}, stop_reason=final_reason, last_error=last_error,
+            )
+            run_log.write_meta(_cell_meta(
+                cfg=cfg, model_cfg=model_cfg, opponent=opponent, args_seed_base=seed_base, seeds=seeds,
+                summary=summary, stop_reason=final_reason, ckpt_sha=ckpt_sha, prompt_sha=prompt_sha,
+                code_sha=code_sha, run_id=run_id,
+            ))
+
+        model_mismatch_warned = False
+
+        def _journal_deal(key: str, deal, calls: List[dict], cap_hit: bool) -> dict:
+            nonlocal model_mismatch_warned
+            for call in calls:
+                call["cost_usd"] = cost_usd(call["usage"], pricing)
+                returned = call.get("model")
+                if returned and returned != model_id and not model_mismatch_warned:
+                    model_mismatch_warned = True  # once per run
+                    print(f"[{model_id}] WARN the provider answered with model {returned!r}, not the requested "
+                          f"{model_id!r} (recorded per call in the journal; the run continues)", file=sys.stderr)
+            usage = {k: sum(int(c["usage"].get(k, 0) or 0) for c in calls)
+                     for k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")}
+            cost = float(sum((c["cost_usd"] for c in calls), 0.0))
+            aborted = deal.status == STATUS_ABORTED
+            reason = _abort_reason(deal, calls, cap_hit)
+            extra = {
+                "seed": deal.seed,
+                "orientation": deal.orientation,
+                "opponent": opponent,
+                "status": deal.status,
+                "abort_reason": reason,
+                "net_bb_llm_seat0": None if aborted else deal.net_bb[0],
+                "net_bb_llm_seat1": None if aborted else deal.net_bb[1],
+                "illegal_response_count": deal.illegal_response_count,
+                "retry_count": deal.retry_count,
+                "fallback_count": deal.fallback_count,
+                "actions": [[entry.seat, entry.token] for entry in deal.action_log],
+                "calls": calls,
+            }
+            run_log.record(key, model=model_id, prompt=SYSTEM_PROMPT, response_text=deal.status,
+                           usage=usage, cost_usd=cost, extra=extra)
+            row = {"idempotency_key": key, "model": model_id, "usage": usage, "cost_usd": cost, **extra}
+            journal.append(row)
+            return row
+
+        for seed in seeds:
+            direct_key = f"{model_id}|{seed}|{ORIENTATION_DIRECT}"
+            mirror_key = f"{model_id}|{seed}|{ORIENTATION_MIRROR}"
+            todo = [(o, k) for o, k in ((ORIENTATION_DIRECT, direct_key), (ORIENTATION_MIRROR, mirror_key))
+                    if k not in done_keys]
+            if not todo:
+                continue
+            if deadline is not None and clock() >= deadline:
+                stop_reason = "deadline"
+                break
+            pair_key = ledger_pair_key(run_id, model_id, seed, opponent)
+            admitted, state = ledger.try_reserve(
+                cell, pair_key, reservation, campaign_cap_usd=campaign_cap, cell_cap_usd=cell_cap)
+            if not admitted:
+                stop_reason = "cap_usd"
+                break
+            guard.begin(state)
+            written: List[dict] = []
+            try:
+                for orientation, key in todo:
+                    if guard.cap_hit:  # the pair stopped on a cap: its remaining deals are journaled, not played
+                        from .match import DealResult
+
+                        skipped = DealResult(seed=seed, orientation=orientation, hole_cards=[], board=[], action_log=[],
+                                             net_bb=[0.0, 0.0], winner_seat=None, went_to_showdown=False, cpn_lines=[],
+                                             status=STATUS_ABORTED, abort_reason="not played")
+                        written.append(_journal_deal(key, skipped, [], True))
+                        continue
+                    llm_agent.drain_calls()
+                    opp = _make_opponent(opponent, seed, orientation, pokerlm_agent)
+                    seats = {0: llm_agent, 1: opp} if orientation == ORIENTATION_DIRECT else {0: opp, 1: llm_agent}
+                    deal = play_deal(seed, seats, orientation=orientation)
+                    written.append(_journal_deal(key, deal, llm_agent.drain_calls(), guard.cap_hit))
+            except BaseException:
+                ledger.settle(cell, pair_key, sum((r["cost_usd"] for r in written), 0.0))
+                raise
+            ledger.settle(cell, pair_key, float(sum((r["cost_usd"] for r in written), 0.0)))
+
+            reasons = [r["abort_reason"] for r in written if r["status"] == STATUS_ABORTED]
+            if reasons:
+                last_error = reasons[-1]
+            if guard.cap_hit:
+                stop_reason = "cap_usd"
+            elif any(str(reason).startswith("provider_error") for reason in reasons):
+                consecutive_provider_aborts += 1
+                if consecutive_provider_aborts >= campaign["circuit_breaker_k"]:
+                    stop_reason = "provider_error"
+            else:
+                consecutive_provider_aborts = 0
+            _write_outputs(None if stop_reason is None else stop_reason)
+            if stop_reason is not None:
+                break
+
+        final_reason = stop_reason or "completed"
+        _write_outputs(final_reason)
+        summary = summarise_rows(journal)
+        print(f"[{model_id}] vs {opponent}: {summary['pairs']}/{len(seeds)} pair(s) journaled, "
+              f"{summary['cost_usd']:.4f} USD — {final_reason}")
+        return stop_reason, 0
+    finally:
+        run_log.close()
 
 
 __all__ = [

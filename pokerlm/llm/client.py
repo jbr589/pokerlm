@@ -42,7 +42,7 @@ import random
 import time
 import urllib.error
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional
 
 from .keys import get_key
@@ -67,13 +67,19 @@ class Completion:
     `cache_read_input_tokens` (0 for fields with no equivalent at the
     provider — never a missing key). `raw_error` is `None` on success;
     filled in on failure, in which case `text` is `""` and `usage` is zero
-    everywhere — but the object is always returned, never an exception."""
+    everywhere — but the object is always returned, never an exception.
+
+    `stop_reason` and `block_types` are optional, additive diagnostics (the
+    Anthropic stop reason, and the type of each content block of the response
+    in order, e.g. `["thinking", "text"]`); other providers leave them empty."""
 
     text: str
     usage: Dict[str, int]
     model: str
     latency_s: float
     raw_error: Optional[str] = None
+    stop_reason: Optional[str] = None
+    block_types: List[str] = field(default_factory=list)
 
 
 def _empty_usage() -> Dict[str, int]:
@@ -322,7 +328,13 @@ class AnthropicClient:
         api_key_env_var: str = "ANTHROPIC_API_KEY",
         cache_system: bool = False,
         sdk_client=None,
+        timeout: Optional[float] = None,
+        max_retries: Optional[int] = None,
     ) -> None:
+        """`timeout` (seconds, per attempt) and `max_retries` are handed to the
+        SDK client **explicitly** when given (the SDK defaults are a 600 s read
+        timeout and 2 retries: a hung call would outlive any deadline). `None`
+        keeps the SDK default. Ignored when `sdk_client` is injected."""
         self._model = model
         self._cache_system = cache_system
         if sdk_client is not None:
@@ -342,7 +354,12 @@ class AnthropicClient:
                     "`pip install 'pokerlm[llm]'` (or `uv sync --extra llm`)"
                 ) from exc
 
-            self._client = Anthropic(api_key=api_key)
+            sdk_kwargs: Dict[str, object] = {"api_key": api_key}
+            if timeout is not None:
+                sdk_kwargs["timeout"] = timeout
+            if max_retries is not None:
+                sdk_kwargs["max_retries"] = max_retries
+            self._client = Anthropic(**sdk_kwargs)
 
     @property
     def model(self) -> str:
@@ -376,9 +393,10 @@ class AnthropicClient:
             )
 
         latency = time.monotonic() - started
-        text = "".join(
-            getattr(block, "text", "") for block in getattr(response, "content", []) if getattr(block, "type", None) == "text"
-        )
+        blocks = list(getattr(response, "content", None) or [])
+        text = "".join(getattr(block, "text", "") for block in blocks if getattr(block, "type", None) == "text")
+        block_types = [str(getattr(block, "type", "")) for block in blocks]
+        stop_reason = getattr(response, "stop_reason", None)
         usage_obj = getattr(response, "usage", None)
         usage = {
             "input_tokens": getattr(usage_obj, "input_tokens", 0) or 0,
@@ -389,6 +407,7 @@ class AnthropicClient:
         return Completion(
             text=text, usage=usage, model=str(getattr(response, "model", None) or self._model),
             latency_s=latency, raw_error=None,
+            stop_reason=str(stop_reason) if stop_reason is not None else None, block_types=block_types,
         )
 
     def count_tokens(self, prompt_system: str, prompt_user: str) -> int:

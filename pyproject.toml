@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pokerlm"
-version = "0.1.0"
+version = "0.1.1"
 description = "A small poker language model (transformer written from scratch) with its data pipeline, probes and an interactive table"
 requires-python = ">=3.11"
 readme = "README.md"

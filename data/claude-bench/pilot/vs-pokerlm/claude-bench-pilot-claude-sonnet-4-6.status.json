@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "claude-sonnet-4-6": 0.254703
+  },
+  "done": 10,
+  "last_error": null,
+  "marker": 11,
+  "stop_reason": "completed",
+  "total": 10,
+  "updated_at": "2026-12-07T08:51:35.391018+00:00"
+}

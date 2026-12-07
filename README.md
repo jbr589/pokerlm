@@ -21,9 +21,11 @@ Concrete result, obtained and verified on this repository (reference checkpoint 
 | Hand-strength probe (Spearman rho, 169 preflop hands) | **+0.9100**, p ≈ 1e-65 | 0 = no structure |
 | Embedding cosine, cards of the same rank | **+0.933** | against +0.393 for two arbitrary cards |
 
-The first figure says the model clearly learned a structure of the game; the third says, just as honestly, that it
-plays **worse** than an agent that always folds. Both are true at the same time, and chapter 7 explains why this is
-not a contradiction.
+The first figure says the model clearly learned a structure of the game; the third says, just as honestly, that on a
+bench of 52 handwritten situations it names the expected kind of action less often (14/52) than an agent that always
+folds would (16/52). That is a score on situations, not a duel: played head to head on duplicated deals, PokerLM beats
+an agent that always folds by +70.60 BB/100 [+69.30, +71.80] (see "How do Claude models fare against PokerLM?"
+below). Both are true at the same time, and chapter 7 explains why this is not a contradiction.
 
 ## Install
 
@@ -83,6 +85,28 @@ Plus a self-contained HTML atlas, [`docs/atlas.html`](https://github.com/jbr589/
 - `pokerlm/checkdocs.py`: the gate that replays every `console` block of `docs/*.md`.
 - `eval/`: the C 7-card hand evaluator (see below).
 
+## How do Claude models fare against PokerLM?
+
+`python -m pokerlm league` plays language models against PokerLM on duplicated deals (the same deal twice, seats
+swapped, so the luck of the cards cancels inside the pair). The same protocol was run in December 2026 with two Claude
+models, `claude-haiku-4-5` and `claude-opus-4-8`, without any reasoning setting and on the frozen league prompt,
+against PokerLM and against two free opponents: 750 duplicate pairs (1,500 hands) per cell. Net BB/100 of the row
+player, with its 95 % bootstrap interval:
+
+| Player | vs PokerLM | vs an agent that always folds |
+|---|---|---|
+| `claude-haiku-4-5` | -26.83 [-79.70, +27.07] | +55.50 [+53.20, +57.90] |
+| `claude-opus-4-8` | +3.40 [-55.37, +61.23] | +65.40 [+63.50, +67.10] |
+| PokerLM | n/a | +70.60 [+69.30, +71.80] |
+
+Against PokerLM, neither Claude model is distinguishable from break-even, and the two are not distinguishable from each
+other: "inconclusive" means the sample cannot tell (the smallest gap it can resolve is about 83 BB/100 for Opus vs
+break-even and about 104 for the gap between the two models), not that they are equal. Of the four comparisons registered before the campaign, only PokerLM beating the always-fold agent holds
+after the Holm correction. This remains a bench against a weak opponent, with one prompt and one configuration, not a
+measure of strength at poker.
+[`data/claude-bench/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/claude-bench/RESULTS.md) has the
+protocol, the full matrix, the limits and the commands that reproduce every figure without any key.
+
 ## The C evaluator
 
 Some measurements (showdown correctness, the flush corpus) rely on a 7-card evaluator written in C under `eval/`,
@@ -141,14 +165,20 @@ The raw corpus (the PHH Dataset archive, about 20 GB; the 2009 subset used here 
 not in this repository; chapter 0 explains how to regenerate the training files.
 
 The reports and logs under `data/token-maxing/` (a league of remote language models against PokerLM and two free
-witnesses, a flush-targeted situation corpus) and `data/anti-flush-blindness/` are outputs of the commands recorded in
+witnesses, a flush-targeted situation corpus), `data/claude-bench/` (the Claude models above) and
+`data/anti-flush-blindness/` are outputs of the commands recorded in
 their reports, with the exceptions stated there: some logs (for instance `data/token-maxing/PILOT-league.md`) come from a
 harness that is not versioned, as the report itself says. The language models' answers are third-party generated text.
 
 ## Limitations
 
-- The model is a **weak poker player**: `bench_easy` 14/52, below the "always fold" baseline (16/52). The league
-  ranking measures how much a weak opponent can be exploited, not strength at poker in general.
+- The model is a **weak poker player**: `bench_easy` 14/52, below the "always fold" baseline (16/52) on that bench of
+  situations (not a duel: head to head, it beats an agent that always folds). The league ranking and the Claude bench
+  measure how much a weak opponent can be exploited, not strength at poker in general.
+- The Claude bench is one prompt, one configuration and one run of 750 pairs per cell: the detectable gap
+  (80 % power) is about 83 BB/100 for Opus vs break-even and about 104 for the gap between the two models; a smaller gap
+  can easily go unnoticed, and the absence of a significant result does not prove equality. An API model is not
+  deterministic, so a new run will not match its lines to the byte.
 - It was trained on heads-up no-limit cash hands only; other formats are out of its vocabulary or untested.
 - The reference checkpoint was trained once, on one machine (a consumer GPU); there is no seed-to-seed variance study.
 - The playable table is a laboratory instrument bound to `127.0.0.1`, not a production server.
@@ -167,7 +197,9 @@ reproducible.
 - The corpus category table `_CATEGORY_CLASS_COUNTS` in `pokerlm/flushcorpus/label.py`, and the `category` field it
   fills.
 - Recorded data, never rewritten: everything under `data/token-maxing/league/` and `data/token-maxing/runs/`,
-  `data/token-maxing/flush-corpus.jsonl`, everything under `data/anti-flush-blindness/league-after/` (manifests and
+  `data/token-maxing/flush-corpus.jsonl`, the journals, manifests and ledger of `data/claude-bench/` (the manifests
+  hold the frozen French prompt; the language models' answers in the journals are third-party generated text),
+  everything under `data/anti-flush-blindness/league-after/` (manifests and
   logs; the logs are recorded command output, whose first three lines are French), and
   the `out_dir` of the recorded `summary.json` files, which holds the former directory name (explained in
   `data/anti-flush-blindness/REPORT-training.md`).

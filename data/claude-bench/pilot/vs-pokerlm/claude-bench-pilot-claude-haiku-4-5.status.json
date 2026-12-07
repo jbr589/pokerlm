@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "claude-haiku-4-5": 0.03946
+  },
+  "done": 10,
+  "last_error": null,
+  "marker": 11,
+  "stop_reason": "completed",
+  "total": 10,
+  "updated_at": "2026-12-07T08:50:57.565050+00:00"
+}

@@ -1,0 +1,6 @@
+{
+  "model": "random-legal",
+  "prompt_template": "",
+  "provider": "local",
+  "run_id": "claude-bench-witness-random-legal"
+}

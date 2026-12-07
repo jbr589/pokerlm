@@ -1,0 +1,6 @@
+{
+  "model": "always-fold",
+  "prompt_template": "",
+  "provider": "local",
+  "run_id": "claude-bench-witness-always-fold"
+}

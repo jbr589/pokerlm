@@ -109,7 +109,8 @@ never led it.
 
 It has to be said before anyone opens the page: this model loses. Chapter 7
 measured it on 52 hand-written situations (`bench_easy`) — **14/52**, **worse**
-than an agent that systematically folds (**16/52**). Chapter 8 showed,
+than an agent that systematically folds (**16/52**) on that bench of 52 situations, not in a duel: head to head, the
+model beats an always-fold agent by +70.60 BB/100 (see `data/claude-bench/RESULTS.md`). Chapter 8 showed,
 separately, that the model is structurally blind to the suit of the cards: it
 relates its cards to the board on ranks (pairing, straight), never on suit, at
 comparable equity.
@@ -399,7 +400,7 @@ playing.
 | Structure of a hand | Two CPN views, one per seat, sharing history and board — never a "global" view |
 | The judge | `validate_hand`, never rewritten here — 5,000 self-played hands, 10,000/10,000 views accepted |
 | The "brain" panel | Raw distribution, before the mask: illegal entries greyed out, `_*p` marked "never seen in training" — almost zero mass, visible to the eye |
-| The verdict | `bench_easy` 14/52, worse than a systematic fold (16/52), blind to flushes — an instrument, not an opponent |
+| The verdict | `bench_easy` 14/52, worse than a systematic fold (16/52) on that bench of situations, not in a duel (head to head it beats an always-fold agent by +70.60 BB/100, see `data/claude-bench/RESULTS.md`), blind to flushes — an instrument, not an opponent |
 | `--self-check` | Model against model, headless, deterministic to the byte — 40/40 valid views on `--hands 20 --seed 0` |
 | Transport | SSE (server → page) + JSON `POST` (page → server), stdlib, `ThreadingHTTPServer` — never `HTTPServer` (deadlock), never WebSocket (no server implementation in the stdlib) |
 | Scope | `127.0.0.1` locked, non-local `--host` refused — `http.server` remains dev-only, never a production server |
