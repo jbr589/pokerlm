@@ -1,0 +1,14 @@
+{
+ "arms": {
+  "E": {
+   "flops": 1104423763968,
+   "wall_seconds": 12.2
+  },
+  "F": {
+   "flops": 1456557133824,
+   "wall_seconds": 29.0
+  }
+ },
+ "e_sha256": "ac6a392e17bc7bd4e31cad63c1568b61ac81ff6d3f07971f9707a7061b94c5e8",
+ "preregistration_sha256": "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3"
+}

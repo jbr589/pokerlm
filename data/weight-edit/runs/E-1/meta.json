@@ -1,0 +1,26 @@
+{
+ "arm": "E",
+ "calibration_sha256": "a190f2baa714f535963a90ebd22da2182bfea404182aeb79701873b0d7051bff",
+ "cap_flops": 2417791795200,
+ "checkpoint_sha256": "18a1ded27c89e1e69ee8ae77d84f7ef1777222a982b131a6711460a381830785",
+ "config": {
+  "lam": 0.1,
+  "rank": 32
+ },
+ "corpus_sequences_sha256": "c315a0689d8017428e38d2c47bac99dbc85dfd0dc3db2f8ee0370adf924f7fe9",
+ "draw_ids_sha256": "dbe1a16e53fd214836346a4b47cb6e6adfd600848d117e4b3acf954bc704d0f0",
+ "flops": {
+  "covariance": 40616460288,
+  "locate": 104330280960,
+  "shifts": 894476943360,
+  "solve": 943718400
+ },
+ "frozen_sha256": "7c220688f5ad2e95eeff292d80e96acefb7ca59b55da839c46a29278772fd093",
+ "grid_E_journal_sha256": "06cd3160bcc291e62aeb7b130b45802ccd73665aecc764fda9de6ebb616339ea",
+ "layer": 0,
+ "name": "E-1",
+ "preregistration_sha256": "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3",
+ "seed": 1,
+ "total_flops": 1040367403008,
+ "wall_seconds": 11.436018275999231
+}

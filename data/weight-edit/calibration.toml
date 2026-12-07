@@ -1,0 +1,149 @@
+# Calibration of the weight-editing experiment, computed mechanically from the measured
+# reference by the calibrate module (formulas of the pre-registration, no discretionary choice).
+# Committed before any arm code exists.
+
+[provenance]
+preregistration_sha256 = "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3"
+reference_checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+guard_rows_sha256 = "0a4ac872fe14fa9d12d6944e9478e4f587464195b543ff5b637f2063b65ebcb4"
+bootstrap_resamples = 2000
+bootstrap_seed = 20261209
+
+[margins]
+G0 = 0.05
+G0b = 0.05
+G1 = 0.02
+G2 = 0.05
+
+[margin_detail.G0]
+floor = 0.05
+k = 2.0
+se_ref = 0.011684694350012823
+reference_value = 0.9655754651217698
+binding = "floor"
+clusters = 84
+
+[margin_detail.G0b]
+floor = 0.05
+k = 2.0
+se_ref = 0.010317468252854005
+reference_value = 0.9774677684579517
+binding = "floor"
+clusters = 51
+
+[margin_detail.G1]
+floor = 0.02
+k = 2.0
+se_ref = 0.0020364869411722024
+reference_value = 1.2512807471331178
+binding = "floor"
+clusters = 2000
+
+[margin_detail.G2]
+floor = 0.05
+k = 2.0
+se_ref = 0.0
+reference_value = 0.0
+binding = "floor"
+clusters = 0
+
+[budget]
+b_run_flops = 2417791795200
+b_grid_flops = 14506750771200
+source = "pre-registered formula, cross-checked below"
+
+[budget.crosscheck]
+parameters = 2737536
+tokens_per_step = 736
+measured_step_flops = 12346195968
+six_p_t_step = 12088958976
+step_ratio = 1.021278671927888
+steps_per_run = 200
+b_run_measured = 2469239193600
+b_run_ratio = 1.021278671927888
+b_grid_measured = 14815435161600
+tolerance = 0.25
+ok = true
+
+[mde]
+mde_c3 = 0.09803412725870542
+delta_over_2 = 0.1
+ok = true
+items_in_E = 257
+clusters_in_E = 133
+source = "reference scores on the family items of S, V and T; the largest of the four values is kept"
+
+[mde.S]
+sigma_item = 0.2515691671669445
+icc = 0.9999952130629721
+items = 101
+clusters = 74
+mean_score = 0.0802444707991548
+mde_c3 = 0.08642709687963468
+
+[mde.V]
+sigma_item = 0.2853542770403764
+icc = 0.9999989110131222
+items = 112
+clusters = 83
+mean_score = 0.10496942265639334
+mde_c3 = 0.09803412725870542
+
+[mde.T]
+sigma_item = 0.27411681073061417
+icc = 0.9993328073335375
+items = 390
+clusters = 160
+mean_score = 0.09605254053843248
+mde_c3 = 0.09415833514350228
+
+[mde.pooled]
+sigma_item = 0.2722800567193547
+icc = 0.9987499918607878
+items = 603
+clusters = 178
+mean_score = 0.09506095804016479
+mde_c3 = 0.09351426018460782
+
+[g0b_power]
+note = "information, not a criterion: the pooled G0b veto against a loss concentrated in one size band; noise = standard error of the reference value (unpaired, conservative)"
+margin = 0.05
+se_pooled = 0.010317468252854005
+p_no_veto_if_arm_unchanged_alpha = 0.9993159466093348
+p_no_veto_if_arm_unchanged_holm8 = 0.9905739994132216
+
+[g0b_power.s]
+items = 61
+clusters = 30
+mean = 0.9993838442587893
+se_band = 0.00017799916479144834
+share_of_c2 = 0.7349397590361446
+pooled_drop_if_band_collapses = 0.7344869216841705
+p_veto_if_band_collapses_alpha = 1.0
+band_drop_detected_80_alpha = 0.05675659095700299
+p_veto_if_band_collapses_holm8 = 1.0
+band_drop_detected_80_holm8 = 0.044783811212298776
+
+[g0b_power.m]
+items = 13
+clusters = 12
+mean = 0.9783056964690021
+se_band = 0.005091476129263248
+share_of_c2 = 0.1566265060240964
+pooled_drop_if_band_collapses = 0.15322860306140998
+p_veto_if_band_collapses_alpha = 1.0
+band_drop_detected_80_alpha = 0.2663193883367064
+p_veto_if_band_collapses_holm8 = 1.0
+band_drop_detected_80_holm8 = 0.21013942184232504
+
+[g0b_power.l]
+items = 9
+clusters = 9
+mean = 0.8277151364585346
+se_band = 0.07221456732600212
+share_of_c2 = 0.10843373493975904
+pooled_drop_if_band_collapses = 0.08975224371237121
+p_veto_if_band_collapses_alpha = 0.9999999807677508
+band_drop_detected_80_alpha = 0.3846835609307981
+p_veto_if_band_collapses_holm8 = 0.9999999998927702
+band_drop_detected_80_holm8 = 0.30353472043891394

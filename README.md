@@ -82,6 +82,7 @@ Plus a self-contained HTML atlas, [`docs/atlas.html`](https://github.com/jbr589/
 - `pokerlm/eval.py`, `pokerlm/postflop.py`, `pokerlm/validity.py`, `pokerlm/bench/`: probes, validity checker and handwritten benchmarks.
 - `pokerlm/table/`, `pokerlm/ui/`: the no-limit heads-up engine and the local web table.
 - `pokerlm/league/`, `pokerlm/llm/`, `pokerlm/flushcorpus/`: the multi-model league and the flush-targeted corpus.
+- `pokerlm/weightedit/`: the harness of the weight-editing experiment (sets, oracle, budget meter, arms, decision rule).
 - `pokerlm/checkdocs.py`: the gate that replays every `console` block of `docs/*.md`.
 - `eval/`: the C 7-card hand evaluator (see below).
 
@@ -106,6 +107,31 @@ after the Holm correction. This remains a bench against a weak opponent, with on
 measure of strength at poker.
 [`data/claude-bench/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/claude-bench/RESULTS.md) has the
 protocol, the full matrix, the limits and the commands that reproduce every figure without any key.
+
+## Can one weight matrix be edited to correct a defect?
+
+The reference model has a measured preflop defect: heads-up at 200 BB, facing a raise of more than 30 BB with a weak hand
+that is priced out of the pot, it often does not fold. A pre-registered experiment compares two ways of correcting it at
+the same FLOPs ceiling: a **direct edit of one weight matrix** (the `fc2` of one block, a closed-form update, every other
+tensor identical to the bit) and **fine-tuning** of all parameters. The rule, the sets and the thresholds were written
+before any run, and the sealed test set was read once per arm and seed for the verdict.
+
+The rule returned `E_wins`, in the sense "the edit passes and fine-tuning does not". It does **not** say that the edit
+corrects the defect better, and on that question fine-tuning is far ahead:
+
+| | edit | fine-tuning |
+|---|---|---|
+| mean gain in target score on the sealed set (3 seeds; reference 0.102) | +0.430 | +0.898 |
+| hard vetoes on collateral damage raised | none | 2 of 4 (validation loss, KL to the reference) |
+
+Fine-tuning is set aside by those vetoes: its validation loss degrades by 0.0207 nats per token against a margin of 0.0200,
+a narrow miss. The configuration of fine-tuning was picked on a selection set by a rule that kept the most damaging of three
+configurations that passed there, so the verdict depends on that choice, and the report says so. Exploratory runs after the
+verdict (not part of it) fine-tune only the one matrix and get a similar gain (+0.895) with a fraction of the damage (loss degradation 0.0048 nats per token against 0.0207). Limits: one
+defect, preflop heads-up at 200 BB, an oracle that is the equity against a random hand (not a solver), a model of 2.7
+million parameters, three seeds, a 52-situation bench that is out of distribution. The edited weights are not published.
+[`data/weight-edit/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/weight-edit/RESULTS.md) has the protocol,
+the hashes of the pre-registration and of the sealed set, the limits and the commands that reproduce every figure without any key.
 
 ## The C evaluator
 
@@ -165,7 +191,7 @@ The raw corpus (the PHH Dataset archive, about 20 GB; the 2009 subset used here 
 not in this repository; chapter 0 explains how to regenerate the training files.
 
 The reports and logs under `data/token-maxing/` (a league of remote language models against PokerLM and two free
-witnesses, a flush-targeted situation corpus), `data/claude-bench/` (the Claude models above) and
+witnesses, a flush-targeted situation corpus), `data/claude-bench/` (the Claude models above), `data/weight-edit/` (the weight-editing experiment) and
 `data/anti-flush-blindness/` are outputs of the commands recorded in
 their reports, with the exceptions stated there: some logs (for instance `data/token-maxing/PILOT-league.md`) come from a
 harness that is not versioned, as the report itself says. The language models' answers are third-party generated text.
@@ -179,6 +205,10 @@ harness that is not versioned, as the report itself says. The language models' a
   (80 % power) is about 83 BB/100 for Opus vs break-even and about 104 for the gap between the two models; a smaller gap
   can easily go unnoticed, and the absence of a significant result does not prove equality. An API model is not
   deterministic, so a new run will not match its lines to the byte.
+- The weight-editing experiment covers one defect, preflop heads-up at 200 BB, with an oracle that is not a solver, one
+  model of 2.7 million parameters and three seeds. Its `E_wins` verdict means "the edit passes and fine-tuning does not",
+  not "the edit is better": fine-tuning gains more on the target and is set aside by vetoes, with a configuration whose
+  selection the verdict depends on.
 - It was trained on heads-up no-limit cash hands only; other formats are out of its vocabulary or untested.
 - The reference checkpoint was trained once, on one machine (a consumer GPU); there is no seed-to-seed variance study.
 - The playable table is a laboratory instrument bound to `127.0.0.1`, not a production server.

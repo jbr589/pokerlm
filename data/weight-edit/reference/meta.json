@@ -1,0 +1,74 @@
+{
+ "checkpoint_sha256": "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d",
+ "code_sha256": {
+  "__init__.py": "485fba93c3aa3bb98fcc4da8467a56391b93496772da376eb5f01a47d67c25dd",
+  "bounds.py": "613e8b215860ce6e99d58e538b42d86c2374ce07c9449abce95657125fd641e4",
+  "calibrate.py": "14ba1f080bc7b20c7e14d3b45ec557994d5b240e515154817829e025ef474430",
+  "corpus.py": "583acd159ae5344f8896429853c81c2f7528ab71637c1aadc23c59f095a60206",
+  "decide.py": "e190c18f141a940a1a3495ccb637ff40eeb0dbc7aff79ebccdfe5e4276ec797f",
+  "duel.py": "69591dc9cd241d65d0c212e91ed42318d4d831f8725ba3fbc5643f30aa0b88fe",
+  "legal.py": "c655232a2bd0f25cc950eede154fcda7b6f854c773cf2f25b8c551b9a1790daa",
+  "measure.py": "469245d73924ccdb4264cafe101fead6a5b9627ef74aa60ff83e6ca29606a65f",
+  "meter.py": "433df3074f8c3ac342b4ec0eb9d5b8ed1a32d8f2ba15b8d817580daf33e959b1",
+  "metrics.py": "9f0c6c79d4a7fc95e1405aeb752046f1d2e6189a751af32d355a80ed08811a06",
+  "oracle.py": "fd22e58138ee6520855d089dba08f8b0c72b79f42f27dc00abdf87673ebbf6d1",
+  "power.py": "b2248f8e77d132d67b44226a8c0e718a09170572bec216796100d845d1884b2b",
+  "raise_sets.py": "943f065f013aee8fe2c50096652cf0a231a0be53e6ee7ad3df467ea5609af63f",
+  "report.py": "a0b50ccddf44428e36ca2ee37cb182a45f2b86462d936c362ca95d520d6d64f9",
+  "scores.py": "36e1faad2cc6c55e8296177f84894b866faa63251a172aeac7ae96a2f402f5a2",
+  "splits.py": "a3e4495a071db15fd201716e39d96eb435ede13139472724b3ba739381c2919b"
+ },
+ "journals_sha256": [
+  {
+   "league/ref-witness-always-fold.jsonl": "4d81fec86234459e27b3f669a4b96e965a02ab6c62b5e1bd239f5724fa44e47b",
+   "league/ref-witness-always-fold.manifest.json": "d8085c1e720d90455bc80fab6585819c8843cf65aea9369f6da417d9f7265a39",
+   "league/ref-witness-always-fold.status.json": "f6c6c4f8c7d496699086a81b9f5cdd6cf5fab6a31daf1b38565cd3c49a996018",
+   "league/ref-witness-random-legal.jsonl": "ce29e31a23f1094e883ce15f20065740d23e6b96798292ae1540dfb93e25e8b5",
+   "league/ref-witness-random-legal.manifest.json": "6b49947ffe7d9712d23dd4df2531fb23bb551980da70b034f7fdde1ab15e7e23",
+   "league/ref-witness-random-legal.status.json": "cde94dabeaf6c0a09fd3eb4ec55f1c4ac77cff4082cc8bdebb4fc22b955213b0"
+  },
+  {
+   "league/ref-witness-always-fold.jsonl": "4d81fec86234459e27b3f669a4b96e965a02ab6c62b5e1bd239f5724fa44e47b",
+   "league/ref-witness-always-fold.manifest.json": "d8085c1e720d90455bc80fab6585819c8843cf65aea9369f6da417d9f7265a39",
+   "league/ref-witness-always-fold.status.json": "38b0e18151456b7d1a7dc583cd8871c9429a08dd82f78b16018731a39d9819ee",
+   "league/ref-witness-random-legal.jsonl": "ce29e31a23f1094e883ce15f20065740d23e6b96798292ae1540dfb93e25e8b5",
+   "league/ref-witness-random-legal.manifest.json": "6b49947ffe7d9712d23dd4df2531fb23bb551980da70b034f7fdde1ab15e7e23",
+   "league/ref-witness-random-legal.status.json": "2b5bc80aacf16c2c585091f86865f53741d3eed2c91c05bec535769442a039c9"
+  }
+ ],
+ "league": {
+  "deals": 750,
+  "seed_base": 1000,
+  "witnesses": [
+   "always-fold",
+   "random-legal"
+  ]
+ },
+ "omp_num_threads": "1",
+ "outputs_identical": true,
+ "outputs_sha256": {
+  "duel-pairs.csv": "518187f88fe0ff2f459dd1bf9a352c88bd5903ecac7de6884bf0d953f8ec9f52",
+  "guard-rows.csv": "0a4ac872fe14fa9d12d6944e9478e4f587464195b543ff5b637f2063b65ebcb4",
+  "league-pairs.csv": "bf082f0c0f3df85d37e081cdc61998153d7fd837fa847057f194dd7e3ad57bc3",
+  "measure.json": "810a93fe133d38aa911c9b551885aa646992c70dbe6fe9101eb91aafb27b4a35",
+  "scores-C.csv": "247b525b5ec681667a7c1fa382cad765c6cf9333805e72c43d57bf7ddc5997a9",
+  "scores-C2.csv": "46af17b00a893fec0e033b88b01cd1ea1a38b58f38192ba25dbeafcbeb75d74d",
+  "scores-O.csv": "d77d4978abdffae9376cbd4d6b2b28fe5425724efebeda2d5c8c5405c2e6881a",
+  "scores-S.csv": "be77ef1dc390e627dde8575a95f42cc0982a7df21efa24ca229174771912f7ed",
+  "scores-T.csv": "e4f61a070ea3e2ca6dae2da35596d10d0b3145f42d53cd70d8677cc3589d4f30",
+  "scores-T2.csv": "ec945475836a54eca6bb8ead8c0ca401d8e7ff32c4d0d05e933f8bee23827cba",
+  "scores-V.csv": "075f731fdd12fee105b50d3f62e378ea59043433c8ca4ab3cedb1670fdbf4f6b",
+  "scores-V2.csv": "4f0194aa32318d3c7ee3e7fb4605f4e62ca33affc355265005e99934c021bfb4"
+ },
+ "preregistration_sha256": "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3",
+ "runs": 2,
+ "validity": {
+  "n": 1000,
+  "seed": 0
+ },
+ "versions": {
+  "numpy": "2.5.1",
+  "python": "3.14.4",
+  "torch": "2.13.0+cu130"
+ }
+}

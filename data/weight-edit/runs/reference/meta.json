@@ -1,0 +1,8 @@
+{
+ "calibration_sha256": "a190f2baa714f535963a90ebd22da2182bfea404182aeb79701873b0d7051bff",
+ "checkpoint_sha256": "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d",
+ "frozen_sha256": "7c220688f5ad2e95eeff292d80e96acefb7ca59b55da839c46a29278772fd093",
+ "grid_E_journal_sha256": "06cd3160bcc291e62aeb7b130b45802ccd73665aecc764fda9de6ebb616339ea",
+ "name": "reference",
+ "preregistration_sha256": "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3"
+}

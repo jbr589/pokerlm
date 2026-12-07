@@ -1,0 +1,23 @@
+{
+ "arm": "F",
+ "calibration_sha256": "a190f2baa714f535963a90ebd22da2182bfea404182aeb79701873b0d7051bff",
+ "cap_flops": 2417791795200,
+ "checkpoint_sha256": "5328ae48ae8f6984d119aa175fb50c8c87f352f573021e9135c7bfebf53525e7",
+ "config": {
+  "lr": 0.001,
+  "replay_frac": 0.5
+ },
+ "corpus_sequences_sha256": "c315a0689d8017428e38d2c47bac99dbc85dfd0dc3db2f8ee0370adf924f7fe9",
+ "draw_ids_sha256": "e97b80db78037075358086caba7580820912ddb066a5d25d7e0ef167136aa69f",
+ "flops": {
+  "replay": 773990756352,
+  "train": 672803905536
+ },
+ "frozen_sha256": "7c220688f5ad2e95eeff292d80e96acefb7ca59b55da839c46a29278772fd093",
+ "grid_E_journal_sha256": "06cd3160bcc291e62aeb7b130b45802ccd73665aecc764fda9de6ebb616339ea",
+ "name": "F-2",
+ "preregistration_sha256": "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3",
+ "seed": 2,
+ "total_flops": 1446794661888,
+ "wall_seconds": 28.84738742400077
+}

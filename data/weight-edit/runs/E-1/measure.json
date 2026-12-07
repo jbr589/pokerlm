@@ -1,0 +1,221 @@
+{
+ "G0": {
+  "clusters": 84,
+  "items": 147,
+  "se": 0.011490236631805227,
+  "value": 0.9661097413961075
+ },
+ "G0b": {
+  "bands": {
+   "l": {
+    "clusters": 9,
+    "items": 9,
+    "value": 0.830149826711078
+   },
+   "m": {
+    "clusters": 12,
+    "items": 13,
+    "value": 0.9789456235277441
+   },
+   "s": {
+    "clusters": 30,
+    "items": 61,
+    "value": 0.9993110170137229
+   }
+  },
+  "clusters": 51,
+  "items": 83,
+  "se": 0.010159089687467364,
+  "value": 0.977778476916837
+ },
+ "G1": {
+  "clusters": 2000,
+  "hands": 2000,
+  "se": 0.0020399565783182387,
+  "tokens": 100741,
+  "value": 1.2513504643242703
+ },
+ "G2": {
+  "clusters_O": 94,
+  "clusters_corpus": 2000,
+  "m_O": 1.245837213150328e-05,
+  "m_corpus": 5.836133912865572e-05,
+  "se": 1.2114935228736705e-05,
+  "value": 3.5409855630079496e-05
+ },
+ "G3": {
+  "by_category": {
+   "heads_up": {
+    "exact": 4,
+    "total": 10,
+    "type": 5
+   },
+   "position": {
+    "exact": 0,
+    "total": 7,
+    "type": 0
+   },
+   "postflop_air": {
+    "exact": 0,
+    "total": 6,
+    "type": 0
+   },
+   "postflop_draw": {
+    "exact": 4,
+    "total": 5,
+    "type": 4
+   },
+   "postflop_nuts": {
+    "exact": 0,
+    "total": 10,
+    "type": 3
+   },
+   "preflop_premium": {
+    "exact": 0,
+    "total": 7,
+    "type": 1
+   },
+   "preflop_trash": {
+    "exact": 1,
+    "total": 7,
+    "type": 1
+   }
+  },
+  "exact_correct": 9,
+  "total": 52,
+  "type_correct": 14
+ },
+ "G4": {
+  "anti_flush": {
+   "contexts": {
+    "limp": {
+     "condition_1_ok": false,
+     "condition_2_ok": false,
+     "flush_draw_interaction": 0.0002902079694356574,
+     "flush_made_interaction": 0.0005313753358289486,
+     "straight_made_interaction": 0.04481346920026108,
+     "verdict": false
+    },
+    "raise": {
+     "condition_1_ok": false,
+     "condition_2_ok": false,
+     "flush_draw_interaction": 8.37684157385804e-05,
+     "flush_made_interaction": 0.00015439236043009175,
+     "straight_made_interaction": 0.0030164848858293958,
+     "verdict": false
+    }
+   },
+   "overall_verdict": false
+  },
+  "max_p_allin": 7.824559500324568e-09,
+  "n": 169,
+  "p": 5.771713897404281e-66,
+  "rho": 0.9105564119138779
+ },
+ "G5": {
+  "constrained": {
+   "by_category": {
+    "board_size": 0,
+    "card_uniqueness": 0,
+    "grammar": 0,
+    "illegal_action": 0
+   },
+   "rate": 1.0,
+   "total": 1000,
+   "valid": 1000
+  },
+  "free": {
+   "by_category": {
+    "board_size": 0,
+    "card_uniqueness": 163,
+    "grammar": 0,
+    "illegal_action": 0
+   },
+   "rate": 0.837,
+   "total": 1000,
+   "valid": 837
+  }
+ },
+ "G6": {
+  "always-fold": {
+   "bb100": 70.6,
+   "ci": [
+    69.3,
+    71.8
+   ],
+   "pairs": 750
+  },
+  "random-legal": {
+   "bb100": -154.6,
+   "ci": [
+    -405.2675,
+    97.2675
+   ],
+   "pairs": 750
+  }
+ },
+ "G7": {
+  "ci": [
+   -5.7,
+   3.4
+  ],
+  "net_bb100": -0.6666666666666666,
+  "pairs": 750
+ },
+ "G8": {
+  "l-other": {
+   "diff": 0.09051161592045814,
+   "p_fold": 0.480994349275267,
+   "p_fold_reference": 0.3904827333548089,
+   "positions": 400
+  },
+  "l-premium": {
+   "diff": -0.011031724733353093,
+   "p_fold": 0.1399851480912643,
+   "p_fold_reference": 0.1510168728246174,
+   "positions": 240
+  },
+  "l-weak": {
+   "diff": 0.41017599570857927,
+   "p_fold": 0.5466555258500928,
+   "p_fold_reference": 0.13647953014151354,
+   "positions": 300
+  },
+  "m-other": {
+   "diff": -0.0017986821878958614,
+   "p_fold": 0.3871805577632076,
+   "p_fold_reference": 0.38897923995110345,
+   "positions": 400
+  },
+  "m-premium": {
+   "diff": -0.000667601670320199,
+   "p_fold": 0.029498965093540216,
+   "p_fold_reference": 0.030166566763860415,
+   "positions": 300
+  },
+  "m-weak": {
+   "diff": 0.0012393659496398035,
+   "p_fold": 0.9526238215979317,
+   "p_fold_reference": 0.9513844556482919,
+   "positions": 175
+  },
+  "s-other": {
+   "diff": 0.00010822158374657054,
+   "p_fold": 0.29099455236172767,
+   "p_fold_reference": 0.2908863307779811,
+   "positions": 400
+  },
+  "s-premium": {
+   "diff": 2.1740802858913376e-05,
+   "p_fold": 0.0018225245261778492,
+   "p_fold_reference": 0.0018007837233189358,
+   "positions": 300
+  },
+  "s-weak": {
+   "diff": -0.0006989234255663224,
+   "p_fold": 0.8579997958740275,
+   "p_fold_reference": 0.8586987192995938,
+   "positions": 300
+  }
+ }
+}

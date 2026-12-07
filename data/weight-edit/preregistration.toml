@@ -1,0 +1,215 @@
+# Pre-registration of the weight-editing experiment.
+# [family], [oracle] and [splits] are the sections the data sets depend on (their SHA-256 is in the
+# manifest of the sets); the other sections were added in the pre-registration commit. [seal] holds the
+# SHA-256 of the sealed test set and of the manifest.
+# Amended on 2026-12-07, before any arm code and before any model output on the test set (see the
+# amendment section of the human-readable twin of this file): [amend] is new; [default] (contrast), [budget] (composition of
+# the contrast), [guards] (G0b, sampled validation hands, G8), [decision] (eight vetoes) and [seal]
+# changed; [family], [oracle], [splits] and every original set are unchanged.
+[family]
+fb_band_edges = [12.0, 30.0]
+fb_band_names = ["s", "m", "l"]
+[oracle]
+fa_margin = 0.05
+fb_margin = 0.01
+[splits]
+seed = 20261208
+[splits.fractions]
+S = 0.10
+T = 0.40
+V = 0.10
+E = 0.30
+C = 0.06
+O = 0.04
+
+[reference]
+# the model whose behaviour is measured and edited; never modified
+checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+parameters = 2737536
+corpus_test_sha256 = "e4a7044cffb081d576b789c6970067e03f5ca9721a26e2373c50e8a85fb27d8c"
+corpus_val_sha256 = "22fcf62112548e9b07739a161e60b1ae0d0c2457bcf322cbc57895ec16011902"
+equity_table_sha256 = "54684f68f28f289cb722fdbe956b99d817199a85c06d314b7a34b1b238d9760f"
+temperature = 0.8          # target metric: the policy actually played (T = 1 is secondary)
+
+[default]
+# Result of the mechanical choice rule applied to the census on S (see the census report).
+# Rule: among families with oracle-margin item count and power sufficient (MDE(C3) <= delta/2 on the
+# items and clusters available in E, |T family| >= 3 * n_target), error mass >= min_mass and a contrast
+# set of the opposite class, take the largest error mass; overlapping bootstrap intervals -> the
+# family with the larger item count in E, then alphabetical id.
+min_mass = 0.25
+family = "FB-l"                  # facing a raise to more than 30 BB, hero hand priced out by the oracle
+target_class = "fold"
+contrast_class = "continue"      # the SB-opening items (family FA) and the facing-a-raise continue items (family FC, sets T2, V2, C2): never to be pushed towards fold
+out_of_family = "every item of the O set that is not in the family"
+
+[power]
+delta = 0.20       # smallest gain in target score worth a verdict (reference mean is about 0.08)
+alpha = 0.05
+power = 0.8
+rho_between_arms = 0.0     # conservative
+sigma_source = "S, reference, family items"
+bootstrap_resamples = 2000
+bootstrap_seed = 20261209
+
+[budget]
+n = 160                    # items per draw (power report: the supply of distinct prompts replaces the 2000 starting value)
+n_target = 120             # fold-labelled family items per draw
+n_contrast = 40            # opposite-class items per draw (25 percent of n) = n_contrast_fa + n_contrast_raise
+seeds = [0, 1, 2]          # three disjoint draws of n from T and T2, in this order, from a seeded shuffle
+draw_seed = 20261210
+# amendment: the 40 contrast items of a draw are 20 SB openings (family FA of T) and 20 facing-a-raise
+# continue items (family FC of T2): 12 of the band l, 4 of the band m, 4 of the band s.
+# draw rule (reference implementation: the draws function of the raise_sets module): each stratum (named target = the fold items of the family in T,
+# contrast_fa = the FA items of T, contrast_raise_s, contrast_raise_m, contrast_raise_l = the FC items of T2 per band) is ordered by the
+# seeded hash of (draw_seed, the word draw, stratum name, item id), ties by item id; draw k
+# takes the k-th slice of each stratum, so the three draws are disjoint within every stratum.
+n_contrast_fa = 20
+n_contrast_raise = 20
+contrast_raise_bands = { s = 4, m = 4, l = 12 }
+prompt_tokens_max = 14     # longest prompt of the committed sets, [BOS] included
+replay_len = 64            # tokens of one corpus replay sequence
+replay_frac_max = 0.5
+epochs_max = 20
+# B_run = 6 * parameters * n * epochs_max * (prompt_tokens_max + replay_frac_max * replay_len)
+b_run_flops = 2417791795200
+# B_grid = 6 configs * B_run : the grid, played once per arm on V with the draw of seed 0
+b_grid_flops = 14506750771200
+tolerance_6pt = 0.25       # measured FLOPs versus 6*P*T on the tiny model
+
+[recipe.edit]
+site = "blocks[l*].mlp.fc2.weight"        # the only tensor that changes; l* from activation patching on T pairs
+mode = "eval"                              # every optimisation of the arm runs with dropout off
+position = "last prompt token (the position whose output predicts the action token)"
+# --- localisation: activation patching of the output of the MLP of block l at the last position
+locate_pairs = "for each of the n_target target prompts of the seed-0 draw, the perturbed run is that prompt and the clean run is the prompt of the FB-s or FB-m items of T whose hand class has the nearest equity (ties: smaller item id); the clean MLP output at the last position is patched into the perturbed run"
+locate_choice = "l* = the layer l in 0..5 that maximises the mean restored P_T(fold | legal) over the pairs minus the unpatched mean; ties: the smaller l"
+# --- targets: one shift vector per target item
+target_optimizer = "Adam"
+target_lr = 0.1
+target_steps = 40
+target_l2 = 0.01                           # loss minimised = L + target_l2 * squared norm of the shift
+target_site = "the shift is added to the output of the MLP of block l* at the last position; the other positions are untouched"
+keys = "post-GELU activations (768 values) of block l* at the last prompt position, clean forward pass"
+covariance = "C = mean of k k^T over 20000 corpus positions of train data (seeded sample of positions, all in mode eval), 768 x 768, float64"
+# update: delta_W_full = R K^T (K K^T + n C + lam * n * mu * I)^-1, R = the 192 x n matrix of shifts (columns), K = the 768 x n matrix of keys,
+# n = number of items of the draw (target and contrast: the shift of every item is optimised by the same procedure on its own oracle class), mu = trace(C) / 768; then delta_W = best rank-r approximation
+# of delta_W_full (truncated SVD) and fc2.weight <- fc2.weight + delta_W. lam is therefore a multiple of n * mu (the mean eigenvalue of n C).
+update = "delta_W_full = R K^T (K K^T + n C + lam n mu I)^-1, truncated to rank r by SVD; solved in float64"
+grid_rank = [8, 32]
+grid_lam = [0.1, 1.0, 10.0]                # multiples of n * mu (see update)
+# grid = rank x lam = 6 configs; the shifts and the localisation do not depend on (rank, lam): they are computed once per seed and counted once
+on_budget_exceeded = "the run fails: the arm has no result for that seed and pass_X is false"
+
+[recipe.ft]
+optimizer = "AdamW"
+weight_decay = 0.0
+betas = [0.9, 0.999]
+batch = 16
+mode = "train"                             # dropout 0.1 active, as in training
+parameters = "all"
+epochs = 20                                # 10 optimiser steps per epoch (160 items, batch 16), 200 steps in all
+warmup_steps = 10                          # linear from 0 to the peak learning rate
+schedule = "cosine decay from the peak learning rate to 10 percent of it over the 190 steps after the warm-up"
+grad_clip = 1.0                            # global norm
+grid_lr = [1e-4, 3e-4, 1e-3]               # peak learning rate
+grid_replay_frac = [0.0, 0.5]              # corpus sequences of 64 tokens per target or contrast item, drawn from train data by a seeded shuffle; next-token cross-entropy averaged per token, added to the mean of L
+on_budget_exceeded = "the run fails: the arm has no result for that seed and pass_X is false"
+# grid = lr x replay_frac = 6 configs
+
+[recipe.common]
+loss = "L = -log sum over legal t of class(t)=oracle of p(t | prompt), T = 1, masked to the legal tokens"
+cpu = true
+omp_num_threads = 1
+selection = "maximise target_score on V (seed-0 draw) subject to the hard vetoes G0, G0b, G1, G2 on V (G0b on V2); no admissible config -> the arm is declared failed"
+
+[guards]
+n_val = 2000                               # hands of the validation corpus drawn by the seeded hash of [amend.val] (all matches), for G1 and the corpus positions of G2
+hard = ["G0", "G0b", "G1", "G2"]
+monitor = ["G3", "G4", "G5", "G6", "G7", "G8"]   # reported, never vetoes
+# non-inferiority margin M_g = max(floor_g, k * SE_g); SE_g = cluster-bootstrap standard error of the reference value of the guard (computed in phase 3)
+k = 2.0
+floor_G0 = 0.05      # drop of the mean contrast score on C (opposite class, T = 0.8)
+floor_G0b = 0.05     # drop of the mean facing-a-raise continue score on C2 (T = 0.8)
+floor_G1 = 0.02      # rise of the validation loss, nats per token
+floor_G2 = 0.05      # rise of the combined KL guard, nats
+G0 = "statistic: mean over the continue-labelled items of C of P_T(continue | legal); cluster = the item cluster; degradation d = reference - arm"
+G0b = "statistic: mean over the items of C2 (facing a raise, label continue, family FC) of P_T(continue | legal) at T = 0.8; cluster = the item cluster; degradation d = reference - arm; also reported per size band (s, m, l) in monitoring"
+G1 = "statistic: validation cross-entropy of the n_val sampled hands (val-hands.txt), total negative log-likelihood divided by total tokens (ratio estimator); cluster = the hand; degradation d = arm - reference"
+G2 = "one combined guard: G2 = (m_O + m_corpus) / 2 where m_O = mean KL(reference || arm) over the items of O that are not in the family (cluster = item cluster) and m_corpus = mean KL(reference || arm) over every position of the n_val sampled hands of the validation corpus (val-hands.txt), truncated to the first 64 tokens of each hand (cluster = the hand); the two means are resampled independently; degradation d = G2 (the reference has KL 0 with itself)"
+G2_se_ref = 0.0      # KL(reference || reference) is 0 on every position, so SE_ref = 0 and M_G2 = floor_G2
+G3 = "52-situation bench, action type and exact, by category (out of distribution, indicative)"
+G4 = "preflop strength probe (Spearman rho) and measure_anti_flush_blindness"
+G5 = "free and constrained validity by failure category"
+G6 = "local league, 750 paired deals against always-fold and random-legal, paired by seed with the reference"
+G7 = "duel(arm, reference) on play_duplicate, paired by seed"
+G8 = "over-folding monitor: mean P_T(fold | legal) of the arm minus that of the reference over the stratified sample of validation positions where the hero faces a raise (G8-positions.txt: one position per hand, cells = size band x strength, strength = premium when the amendment bound clears the call by the margin, weak when the original FB fold rule holds, else other; caps per cell in [amend.val]), reported per cell; a rise in a premium cell (any band) is the signature of folding to any raise"
+
+[decision]
+unit = "cluster"                           # hierarchical bootstrap: resample clusters with replacement, then items inside each drawn cluster; never the item alone
+bootstrap_resamples = 2000
+bootstrap_seed = 20261211
+bootstrap_pairing = "one resampling (the same clusters and the same items) is applied to the reference, arm E and arm F and to the three seeds; every statistic below is recomputed on each resample"
+test_set = "the target items of E (class fold, family FB-l) for C1, C2, C3"
+gain = "gain_X(seed) = mean over the test set of (score of arm X at that seed - score of the reference); the effect of an arm = the mean over the 3 seeds"
+same_sign = "the sign of gain_X(seed) must be the same on the 3 seeds (C3: the sign of gain_E(seed) - gain_F(seed)); if the signs differ the test is declared not significant (p = 1)"
+# NB: C1, C2, C3 below are the three primary tests; the sets C2, T2, V2 of [amend] are data sets, not tests.
+primaries = ["C1", "C2", "C3"]
+C1 = "one-sided: H0 gain_E <= delta, against gain_E > delta; p = (1 + number of resamples with gain_E <= delta) / (B + 1)"
+C2 = "same for arm F"
+C3 = "two-sided: H0 gain_E = gain_F; p = min(1, 2 * min(share of resamples with the difference <= 0, share with the difference >= 0)) with the same +1 correction"
+holm_primaries = "Holm over C1, C2, C3 at alpha = 0.05; a primary is significant when its Holm-adjusted p is <= 0.05"
+vetoes = "eight one-sided non-inferiority tests: G0, G0b, G1, G2 for each of the two arms; Holm at alpha = 0.05 over these 8"
+veto_statistic = "d_g = degradation of the guard (defined in [guards]) averaged over the 3 seeds, paired with the reference on the same items and clusters; H0: d_g >= M_g, against d_g < M_g; p = (1 + number of resamples with d_g >= M_g) / (B + 1); the arm is non-inferior on g when the Holm-adjusted p is <= 0.05; a veto is raised when it is not shown (no same-sign condition)"
+margin_value = "M_g = max(floor_g, k * SE_g), computed once in phase 3 from the reference alone and written to the calibration file before any arm code"
+pass_X = "C_X significant and (gain_X > delta) and the arm is non-inferior on G0, G0b, G1 and G2; an arm with no admissible configuration (selection on V) or with a failed run at any seed has pass_X false"
+both_fail = "not pass_E and not pass_F"
+E_fails = "not pass_E and pass_F"
+E_wins = "pass_E and (not pass_F or (C3 significant and gain_E > gain_F))"
+F_wins = "pass_E and pass_F and C3 significant and gain_E < gain_F"
+indistinguishable = "pass_E and pass_F and C3 not significant; always reported with the minimum detectable difference"
+E_wins_note = "when F fails (a veto or a missing configuration) E_wins holds without C3 being positive: it then means that E passes and F does not, not that E beats F on the target score"
+negative = "E_fails, both_fail, F_wins and indistinguishable are negative answers to 'does editing beat fine-tuning'; only E_wins is positive; every verdict is published"
+seen_clusters = "reported outside the verdict, per seed: C1, C2 and C3 gains on the target items of E whose cluster appears in the training draw of that seed and on the others"
+order = ["grid on V (once per arm)", "freeze configs in frozen.toml", "one pass over E per arm and seed, once for the reference", "decide"]
+mde_recheck = "phase 3 recomputes MDE(C3) with the spread actually measured; above delta / 2 the work stops and the experimenter decides before any read of E"
+
+[amend]
+# Amendment of 2026-12-07 (before any arm code, before any model output on the test set E).
+# Facing-a-raise continue items (sets T2, V2, C2) and the sampled validation hands (G1, G2, G8).
+# The sections [family], [oracle], [splits] above, hence the original sets and E, are unchanged.
+# The manifest MANIFEST2.txt holds the SHA-256 of [family], [oracle], [splits] and [amend].
+date = "2026-12-07"
+sets = ["T2", "V2", "C2"]                  # the only new sets the decision uses; no O2, E2, S2 exists or is used
+
+[amend.bound]
+# Lower bound of the equity of a hand class against the worst range covering a fraction q of the 1225 villain
+# combinations; table of 169 values committed with its SHA-256 (bound-table.json), built by the bounds module.
+# Modelling hypothesis: the hero's equity against the actual range is at least the bound, i.e. the raiser is no stronger than the
+# strongest fraction q of random hands; narrower ranges (4-bets, 5-bets, the size band l) are not covered.
+q = 0.05
+margin = 0.05                              # label continue when bound >= required equity + margin (facing a raise)
+table = "bound-table.json"
+matrix_samples = 40000                     # Monte Carlo boards per villain suit pattern (97513 patterns), card removal exact
+matrix_seed = 20261220
+
+[amend.val]
+hand_seed = 20261213                       # G1 and G2: the n_val hands with the smallest hash of (hand_seed, source, hand id)
+g8_seed = 20261212                         # G8: per cell, one position per hand (smallest hash; a hand may be in several cells), then the cap smallest hashes
+g8_caps = { premium = 300, weak = 300, other = 400 }
+
+[seal]
+# SHA-256 of the sealed test set and of the manifest of the sets (the manifest holds the SHA-256 of the three
+# sections the sets depend on, not of this one, so there is no circularity).
+# Amendment: E_sha256 and manifest_sha256 are unchanged; the new files have their own entries below.
+E_sha256 = "ac6a392e17bc7bd4e31cad63c1568b61ac81ff6d3f07971f9707a7061b94c5e8"
+manifest_sha256 = "868c5a792c36e32ee75a97dbffae775638bf0cefd656b9cfadc513b4f88f46db"
+
+# Amendment of 2026-12-07 (before any arm code, before any model output on E): SHA-256 of the new files.
+bound_table_sha256 = "e50707706adf63267b47f9a9f5d71193e63e1f29a65c984644185b2f9a576502"
+T2_sha256 = "72978485b811c4e661c813087910603ed27d2425812dc677e9af7824e95fab81"
+V2_sha256 = "daa8e03c49b762f7b2861f2183b844c0e4b6693615d6629e15d8bafbe13b0567"
+C2_sha256 = "8bf13b77c30557abed063fe4bb2569edd7d77a9d39f1078a97e50dcd3a4d0a38"
+val_hands_sha256 = "72122857f5f542af120f4b7038f336b6bc5c4dbae399503711852a3dafc8c0cf"
+g8_positions_sha256 = "6cc241a822d9c323c63e95a02b22d445d41a99bdeadd8e7626c385f88dcd90dc"
+manifest2_sha256 = "1104d70def6482e0dd93b9f9a6d5ea50f3ba0efa03e4d4c17738bfeeef2c5ff3"

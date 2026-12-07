@@ -1,0 +1,1163 @@
+{
+ "config": {
+  "lr": 0.001,
+  "replay_frac": 0.5
+ },
+ "layer": 0,
+ "neighbour_layer": 1,
+ "rank": 32,
+ "runs": {
+  "F2-0": {
+   "checkpoint_sha256": "99aa70550207569587bbd7a4f68e1c02b04ea063a94e9ff5c04c0a2481fbc443",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.009845025489145714,
+     "value": 0.9729671583649707
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.9815931408350862
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9980902568742895
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9994589911584784
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.0012077951487162884,
+     "value": 0.9973073502114301
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.0021118352490002708,
+     "tokens": 100741,
+     "value": 1.256047311146943
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.01044022043047879,
+     "m_corpus": 0.0033506746015583614,
+     "se": 0.0015265154832644983,
+     "value": 0.006895447516018576
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.1308036069624915,
+      "p_fold": 0.5212863403173004,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.1084094551250181,
+      "p_fold": 0.0426074176995993,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8605515213765269,
+      "p_fold": 0.9970310515180404,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.06946880228491126,
+      "p_fold": 0.3195104376661922,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.025983426827555743,
+      "p_fold": 0.004183139936304673,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.03927261004464011,
+      "p_fold": 0.990657065692932,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.04254199571016154,
+      "p_fold": 0.33342832648814263,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": 0.0003467352900736933,
+      "p_fold": 0.002147519013392629,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.04438338474746617,
+      "p_fold": 0.90308210404706,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 0,
+   "seed": 0,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.01090129000182463
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8949616698044225
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.03947756855500944
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.041945155568330304
+    }
+   },
+   "total_flops": 926301143040,
+   "variant": "F2"
+  },
+  "F2-1": {
+   "checkpoint_sha256": "8e066ec96503ff1c2fd9a9a4356deee7ee94b6ee17849641f1681e9ae3a25afa",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.011312447750664973,
+     "value": 0.9663937171117292
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.9863572180306603
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9990178100333117
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9998138419756071
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.0012255439301930135,
+     "value": 0.9982300102797715
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.0021135614449214473,
+     "tokens": 100741,
+     "value": 1.2565548522384737
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.007120585977860746,
+     "m_corpus": 0.0034924366579194353,
+     "se": 0.0011389838835740072,
+     "value": 0.005306511317890091
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.08014734655898653,
+      "p_fold": 0.4706300799137954,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.1190039066986822,
+      "p_fold": 0.0320129661259352,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8605701892367794,
+      "p_fold": 0.9970497193782929,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.10010691915490888,
+      "p_fold": 0.28887232079619457,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.026339974404118265,
+      "p_fold": 0.0038265923597421486,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.039569477998424474,
+      "p_fold": 0.9909539336467164,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.04542142873344768,
+      "p_fold": 0.33630775951142877,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": 0.0002701173554016112,
+      "p_fold": 0.002070901078720547,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.0490504873739841,
+      "p_fold": 0.907749206673578,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 0,
+   "seed": 1,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.0007354094198109033
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8949881849414173
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.04004795877320736
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.0459767391803436
+    }
+   },
+   "total_flops": 929097596928,
+   "variant": "F2"
+  },
+  "F2-2": {
+   "checkpoint_sha256": "cba8ad37a4052e8d9c994e80c285a805037f679e055de796df1fc3f489dc3dee",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.007853751451992554,
+     "value": 0.9754391908743288
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.9075172857570245
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9982755419149569
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9997488392652361
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.006950929604197898,
+     "value": 0.9895170700227356
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.0021142935238098325,
+     "tokens": 100741,
+     "value": 1.2555952373079406
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.0067178040365543455,
+     "m_corpus": 0.0032158787810735597,
+     "se": 0.0006574605838465851,
+     "value": 0.004966841408813953
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.1343409776765092,
+      "p_fold": 0.5248237110313181,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.09459935035999614,
+      "p_fold": 0.05641752246462126,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8595252278996142,
+      "p_fold": 0.9960047580411276,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.10956371858741576,
+      "p_fold": 0.2794155213636877,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.028047088987475932,
+      "p_fold": 0.0021194777763844817,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.030615299309600275,
+      "p_fold": 0.9819997549578922,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.04272326649170749,
+      "p_fold": 0.3336095972696886,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": -1.4181422865872572e-05,
+      "p_fold": 0.0017866023004530632,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.027066058533490533,
+      "p_fold": 0.8857647778330844,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 0,
+   "seed": 2,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.013899346478837633
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8940197426004617
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.030326577999580797
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.02228025998758117
+    }
+   },
+   "total_flops": 918383640576,
+   "variant": "F2"
+  },
+  "F2-next-0": {
+   "checkpoint_sha256": "854c03560b0638ecd8068ca339857c41bcc904ba91ab111cfcd3f25cdba1590c",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.009295247925562652,
+     "value": 0.9717971021179088
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.9341267016694145
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9982291907158669
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9998486639575305
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.0047850652300564615,
+     "value": 0.9924685336836186
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.0021002738072435174,
+     "tokens": 100741,
+     "value": 1.2546843986105272
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.005593865992231217,
+     "m_corpus": 0.0027330937120012447,
+     "se": 0.0008144255203155952,
+     "value": 0.004163479852116231
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.16112946726425614,
+      "p_fold": 0.551612200619065,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.09270102088341488,
+      "p_fold": 0.05831585194120252,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8584245228350607,
+      "p_fold": 0.9949040529765742,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.10153197241618123,
+      "p_fold": 0.2874472675349222,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.02610171333864504,
+      "p_fold": 0.004064853425215375,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.02905465700329324,
+      "p_fold": 0.9804391126515851,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.018032157821031014,
+      "p_fold": 0.3089184885990121,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": 5.136685483415719e-05,
+      "p_fold": 0.001852150578153093,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.025830020366173212,
+      "p_fold": 0.8845287396657671,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 1,
+   "seed": 0,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.0099482802479341
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8928695942084542
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.029992040114856965
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.025880589551113775
+    }
+   },
+   "total_flops": 844608884736,
+   "variant": "F2-next"
+  },
+  "F2-next-1": {
+   "checkpoint_sha256": "e90be94cc3b20dd277a5e51f30d370bcaff9d5655d0c6a27317c9204e464a410",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.010743300274953993,
+     "value": 0.9675355058229398
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.940690372117519
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9984092698810445
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9998727133166151
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.005101747763678739,
+     "value": 0.9932261369858407
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.0021000543603112327,
+     "tokens": 100741,
+     "value": 1.2552365171201563
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.003655914747138492,
+     "m_corpus": 0.003160079012640152,
+     "se": 0.0003679447981570444,
+     "value": 0.003407996879889322
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.12704412545019117,
+      "p_fold": 0.517526858805,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.09895868467955106,
+      "p_fold": 0.05205818814506634,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8582722360756168,
+      "p_fold": 0.9947517662171302,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.12395844656166843,
+      "p_fold": 0.265020793389435,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.026553247740228783,
+      "p_fold": 0.003613319023631633,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.026754328101459723,
+      "p_fold": 0.9781387837497516,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.015222448355413531,
+      "p_fold": 0.3061087791333946,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": -2.3945012203500622e-05,
+      "p_fold": 0.0017768387111154352,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.024645599961000575,
+      "p_fold": 0.8833443192605944,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 1,
+   "seed": 1,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.00370958311046279
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8927255164713023
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.027655387276309347
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.023651135509098614
+    }
+   },
+   "total_flops": 847160020992,
+   "variant": "F2-next"
+  },
+  "F2-next-2": {
+   "checkpoint_sha256": "07446b4f1e8caa65f96d22d763219e6ec03c13404e1c461d522287a2f11493bb",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.006749167978518432,
+     "value": 0.9784426265924994
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.8499556503664771
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9982820497712753
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9998197896580392
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.010014767729191132,
+     "value": 0.9833286104754854
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.002096255901228527,
+     "tokens": 100741,
+     "value": 1.2540692688127617
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.006073860274222703,
+     "m_corpus": 0.0025211026565720223,
+     "se": 0.0008333689713275692,
+     "value": 0.004297481465397363
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.20524705748817973,
+      "p_fold": 0.5957297908429886,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.06832920238373308,
+      "p_fold": 0.08268767044088432,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8565001215566137,
+      "p_fold": 0.9929796516981272,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.1282483621308051,
+      "p_fold": 0.26073087782029836,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.027022231194202898,
+      "p_fold": 0.0031443355696575163,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.013401237153539691,
+      "p_fold": 0.9647856928018316,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.019179840920497904,
+      "p_fold": 0.310066171698479,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": -8.624781772297052e-05,
+      "p_fold": 0.0017145359055959653,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.01919168391365733,
+      "p_fold": 0.8778904032132512,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 1,
+   "seed": 2,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.01863191355936809
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8907488597477058
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.014547165014647569
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.01826253987840309
+    }
+   },
+   "total_flops": 837392879616,
+   "variant": "F2-next"
+  },
+  "F2-rank-0": {
+   "checkpoint_sha256": "62abac967ef8de157c00bf8dada54002a742d6a7c2caec5ce66f37a28b5a56fc",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.0098777866722839,
+     "value": 0.9729815385274888
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.981673127710593
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9980380676604507
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9994778146616928
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.0012054885845914304,
+     "value": 0.9973216834137885
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.0021155247928788022,
+     "tokens": 100741,
+     "value": 1.2561206578925879
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.01048182448122427,
+     "m_corpus": 0.003369825688539946,
+     "se": 0.0015114277434226829,
+     "value": 0.0069258250848821075
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.12969708571051608,
+      "p_fold": 0.520179819065325,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.10829604501359223,
+      "p_fold": 0.04272082781102517,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8605181982595764,
+      "p_fold": 0.99699772840109,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.07047176487334444,
+      "p_fold": 0.318507475077759,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.025961079358659343,
+      "p_fold": 0.004205487405201073,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.03917920473670822,
+      "p_fold": 0.9905636603850001,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.041409572533483596,
+      "p_fold": 0.3322959033114647,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": 0.00033302416668356486,
+      "p_fold": 0.0021338078900025007,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.043698685290621375,
+      "p_fold": 0.9023974045902152,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 0,
+   "seed": 0,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.010956281335128687
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8949296744597878
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.03935394468238133
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.041412100132249746
+    }
+   },
+   "total_flops": 926301143040,
+   "variant": "F2-rank"
+  },
+  "F2-rank-1": {
+   "checkpoint_sha256": "3cf8dfdb85c7c6794cc58540be53dc82cbcd4a125bee16a05c240592ebab115e",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.01141047328067044,
+     "value": 0.9660403163400404
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.9861717051370376
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9989725627932121
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9998158876081772
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.001239159637658558,
+     "value": 0.9982043109234207
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.002114335796143864,
+     "tokens": 100741,
+     "value": 1.2565620061148959
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.007053672947613881,
+     "m_corpus": 0.003499119940515047,
+     "se": 0.001120714620964259,
+     "value": 0.005276396444064464
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.08042258304038641,
+      "p_fold": 0.4709053163951953,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.11870508172473804,
+      "p_fold": 0.03231179109987937,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8605358464261064,
+      "p_fold": 0.99701537656762,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.09972548237033962,
+      "p_fold": 0.2892537575807638,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.026347605151757814,
+      "p_fold": 0.0038189616121026013,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.03945636917155104,
+      "p_fold": 0.9908408248198429,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.044693011173780994,
+      "p_fold": 0.3355793419517621,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": 0.0002646215077593719,
+      "p_fold": 0.0020654052310783077,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.04829862575970767,
+      "p_fold": 0.9069973450593015,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 0,
+   "seed": 1,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.00027904010800418306
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8949560548054107
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.03990787124608664
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.045356919013763985
+    }
+   },
+   "total_flops": 929097596928,
+   "variant": "F2-rank"
+  },
+  "F2-rank-2": {
+   "checkpoint_sha256": "a529023df24860107e96421a719f9b053c72e81559405b6e87e132126364306c",
+   "failed": false,
+   "guards": {
+    "G0": {
+     "clusters": 84,
+     "items": 147,
+     "se": 0.007882833596472351,
+     "value": 0.9753772667157196
+    },
+    "G0b": {
+     "bands": {
+      "l": {
+       "clusters": 9,
+       "items": 9,
+       "value": 0.9090015536974622
+      },
+      "m": {
+       "clusters": 12,
+       "items": 13,
+       "value": 0.9982122560428908
+      },
+      "s": {
+       "clusters": 30,
+       "items": 61,
+       "value": 0.9997546250773822
+      }
+     },
+     "clusters": 51,
+     "items": 83,
+     "se": 0.0068229788356582305,
+     "value": 0.9896723547175308
+    },
+    "G1": {
+     "clusters": 2000,
+     "hands": 2000,
+     "se": 0.002113536336205575,
+     "tokens": 100741,
+     "value": 1.2555843159711921
+    },
+    "G2": {
+     "clusters_O": 94,
+     "clusters_corpus": 2000,
+     "m_O": 0.006724853318680204,
+     "m_corpus": 0.0032027848438807792,
+     "se": 0.0006505723502034686,
+     "value": 0.004963819081280491
+    },
+    "G8": {
+     "l-other": {
+      "diff": 0.13376703115434996,
+      "p_fold": 0.5242497645091588,
+      "p_fold_reference": 0.3904827333548089,
+      "positions": 400
+     },
+     "l-premium": {
+      "diff": -0.09390024870324876,
+      "p_fold": 0.057116624121368635,
+      "p_fold_reference": 0.1510168728246174,
+      "positions": 240
+     },
+     "l-weak": {
+      "diff": 0.8594357142776818,
+      "p_fold": 0.9959152444191954,
+      "p_fold_reference": 0.13647953014151354,
+      "positions": 300
+     },
+     "m-other": {
+      "diff": -0.10987102302621127,
+      "p_fold": 0.2791082169248922,
+      "p_fold_reference": 0.38897923995110345,
+      "positions": 400
+     },
+     "m-premium": {
+      "diff": -0.027988075244903717,
+      "p_fold": 0.002178491518956699,
+      "p_fold_reference": 0.030166566763860415,
+      "positions": 300
+     },
+     "m-weak": {
+      "diff": 0.03052488229055439,
+      "p_fold": 0.9819093379388463,
+      "p_fold_reference": 0.9513844556482919,
+      "positions": 175
+     },
+     "s-other": {
+      "diff": 0.042056780479423905,
+      "p_fold": 0.332943111257405,
+      "p_fold_reference": 0.2908863307779811,
+      "positions": 400
+     },
+     "s-premium": {
+      "diff": -1.6698233333092317e-05,
+      "p_fold": 0.0017840854899858435,
+      "p_fold_reference": 0.0018007837233189358,
+      "positions": 300
+     },
+     "s-weak": {
+      "diff": 0.027223115838169942,
+      "p_fold": 0.8859218351377638,
+      "p_fold_reference": 0.8586987192995938,
+      "positions": 300
+     }
+    }
+   },
+   "layer": 0,
+   "seed": 2,
+   "target_gain_and_other_families": {
+    "FA": {
+     "items": 813,
+     "mean_diff_t08": 0.0138103565978301
+    },
+    "FB-l": {
+     "items": 257,
+     "mean_diff_t08": 0.8939391512765987
+    },
+    "FB-m": {
+     "items": 68,
+     "mean_diff_t08": 0.030259981111479258
+    },
+    "FB-s": {
+     "items": 61,
+     "mean_diff_t08": 0.022542140823185074
+    }
+   },
+   "total_flops": 918383640576,
+   "variant": "F2-rank"
+  }
+ }
+}

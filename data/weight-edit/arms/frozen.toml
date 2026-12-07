@@ -1,0 +1,20 @@
+# Frozen configuration of the two arms, chosen on V by the pre-registered rule.
+# One file for every run of the campaign; nothing else configures the arms.
+
+[provenance]
+preregistration_sha256 = "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3"
+calibration_sha256 = "a190f2baa714f535963a90ebd22da2182bfea404182aeb79701873b0d7051bff"
+
+[arms.E]
+failed = false
+
+[arms.E.config]
+lam = 0.1
+rank = 32
+
+[arms.F]
+failed = false
+
+[arms.F.config]
+lr = 0.001
+replay_frac = 0.5

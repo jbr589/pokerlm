@@ -1,0 +1,19 @@
+# Amendment sets of the weight-editing experiment (facing-a-raise `continue` items, validation sample).
+# Rebuild: python -m pokerlm.weightedit.raise_sets --build   (needs POKERLM_CORPUS_DIR)
+# The original sets and their manifest (MANIFEST.txt) are unchanged.
+corpus test.jsonl sha256 e4a7044cffb081d576b789c6970067e03f5ca9721a26e2373c50e8a85fb27d8c
+corpus val.jsonl sha256 22fcf62112548e9b07739a161e60b1ae0d0c2457bcf322cbc57895ec16011902
+equity-table.json sha256 54684f68f28f289cb722fdbe956b99d817199a85c06d314b7a34b1b238d9760f
+bound-table.json sha256 e50707706adf63267b47f9a9f5d71193e63e1f29a65c984644185b2f9a576502
+config (family+oracle+splits+amend) sha256 5b66cee2bfb76c094af9d8a0eba3c5e5c84d4843725bf277c7148d3ad9945056
+S.jsonl sha256 ad7ab41b0ae52bc418847714a96c9254adcfd2e83ff2f944e476042cd91e703c items 411 (original, unchanged)
+T.jsonl sha256 26dc605055c67ef90ce9854396e6e535a5a4dae74d917d2a5b252881e187259f items 1588 (original, unchanged)
+V.jsonl sha256 9ba93c93cf1865b5662a7bee72c0e3054dc5692a3857e81320982c209056a558 items 406 (original, unchanged)
+E.jsonl sha256 ac6a392e17bc7bd4e31cad63c1568b61ac81ff6d3f07971f9707a7061b94c5e8 items 1199 (original, unchanged)
+C.jsonl sha256 9a118aebca1ca324ece74541b2b3583f3e1c23971abf822a59840a2303ab31ca items 211 (original, unchanged)
+O.jsonl sha256 aca9646b5b6c73987323df3786a12fb02d241793106d029f409fb61a168f5db8 items 168 (original, unchanged)
+T2.jsonl sha256 72978485b811c4e661c813087910603ed27d2425812dc677e9af7824e95fab81 items 497 clusters 116 FC-l=67/36 FC-m=90/30 FC-s=340/50
+V2.jsonl sha256 daa8e03c49b762f7b2861f2183b844c0e4b6693615d6629e15d8bafbe13b0567 items 125 clusters 59 FC-l=15/13 FC-m=22/13 FC-s=88/33
+C2.jsonl sha256 8bf13b77c30557abed063fe4bb2569edd7d77a9d39f1078a97e50dcd3a4d0a38 items 83 clusters 51 FC-l=9/9 FC-m=13/12 FC-s=61/30
+val-hands.txt sha256 72122857f5f542af120f4b7038f336b6bc5c4dbae399503711852a3dafc8c0cf hands 2000
+G8-positions.txt sha256 6cc241a822d9c323c63e95a02b22d445d41a99bdeadd8e7626c385f88dcd90dc positions 2815 l-other=400 l-premium=240 l-weak=300 m-other=400 m-premium=300 m-weak=175 s-other=400 s-premium=300 s-weak=300

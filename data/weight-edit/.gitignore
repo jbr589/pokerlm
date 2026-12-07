@@ -1,0 +1,3 @@
+# The repository root ignores *.jsonl: the sets of this experiment are committed.
+!*.jsonl
+!splits/*.jsonl
