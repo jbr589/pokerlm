@@ -171,7 +171,9 @@ All the options of the playable mode and of the spectator mode, including
 
 ```console
 $ python -m pokerlm ui --help
-usage: pokerlm ui [-h] [--port PORT] [--host HOST] [--seed SEED]
+usage: pokerlm ui [-h]
+                  [--opponent {pokerlm,tight-passive,tight-aggressive,maniac}]
+                  [--port PORT] [--host HOST] [--seed SEED]
                   [--model-seed MODEL_SEED] [--temperature TEMPERATURE]
                   [--checkpoint CHECKPOINT] [--device DEVICE]
                   [--hero-seat {0,1}] [--allow-untrained] [--no-open]
@@ -179,6 +181,11 @@ usage: pokerlm ui [-h] [--port PORT] [--host HOST] [--seed SEED]
 
 options:
   -h, --help            show this help message and exit
+  --opponent {pokerlm,tight-passive,tight-aggressive,maniac}
+                        who you face: the model (default) or a rule-based bot
+                        profile (no model loaded: --duel, --spectator,
+                        --self-check, --checkpoint and --allow-untrained are
+                        refused). Not the --opponent of `pokerlm league`
   --port PORT           listening port (0 = ephemeral port, essential for
                         tests; default: 8765)
   --host HOST           listening interface — local only (default: 127.0.0.1)
@@ -205,10 +212,10 @@ options:
                         same policy, two seeds (--model-seed and --model-seed
                         + 1), never two different players; --hero-seat is
                         ignored
-  --self-check          no server, no browser: plays --hands model-versus-
-                        model hands headless and prints a deterministic report
-                        (pokerlm/ui/selfcheck.py); exit 1 if the CPN validity
-                        of the generated views is not 100%
+  --self-check          no server, no browser: plays --hands
+                        model-versus-model hands headless and prints a
+                        deterministic report (pokerlm/ui/selfcheck.py); exit 1
+                        if the CPN validity of the generated views is not 100%
   --duel                duel mode: no model loaded, BOTH seats driven from the
                         outside — --hero-seat is the human in the browser, the
                         other seat is played remotely over HTTP (/seat/<n>);
@@ -285,6 +292,18 @@ The spectator mode (`--spectator`) opens in exactly the same way —
 longer waits for a human action: the two seats run on their own, with playback
 controls (play/pause, step by step, speed 0.5 s / 1 s / 2 s / instant) rather
 than action buttons.
+
+`--opponent <profile>` swaps the model for one of the rule-based opponents of
+the league (`tight-passive`, `tight-aggressive`, `maniac`; `pokerlm` is the
+default and leaves everything above unchanged). It is **not** the `--opponent`
+of `pokerlm league`: here it only chooses who the human faces. Like `--duel`,
+it resolves no model and never imports `torch` — no checkpoint, no
+random-weights safeguard; `--checkpoint`, `--allow-untrained`, `--spectator`,
+`--self-check` and `--duel` are refused with exit 2. The bot is reseeded at
+every hand from `--model-seed` (default `--seed`), so a session replays from
+its seeds; the page names the profile, hides the "brain" panel (a rule bot
+has no distribution over tokens to show) and echoes `rule bot: <profile>` as
+the origin. For example: `python -m pokerlm ui --opponent maniac --seed 3`.
 
 ## 10. Duel mode: two humans, no model, a protocol of honour
 
@@ -405,3 +424,4 @@ playing.
 | Transport | SSE (server → page) + JSON `POST` (page → server), stdlib, `ThreadingHTTPServer` — never `HTTPServer` (deadlock), never WebSocket (no server implementation in the stdlib) |
 | Scope | `127.0.0.1` locked, non-local `--host` refused — `http.server` remains dev-only, never a production server |
 | `--duel` | No model, two seats driven remotely over HTTP — showdowns sealed until the replay, log replayed from the seed; token per seat = against accidental leaks, not against an adversary |
+| `--opponent <profile>` | A rule-based opponent instead of the model: no model loaded, no `torch`, bot reseeded every hand from the seeds, "brain" panel hidden — a session replays exactly |

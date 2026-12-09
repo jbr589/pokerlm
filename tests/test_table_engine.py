@@ -507,6 +507,32 @@ def test_snapshot_known_values_preflop_raise_and_call() -> None:
     assert snap_flop.street_cap_bb == pytest.approx(197.0)  # 3 BB already committed preflop
 
 
+def test_snapshot_street_bets_are_the_chips_in_front_of_each_seat() -> None:
+    """`PublicSnapshot.street_bets_bb` — what the page draws in front of each
+    seat (`TableState.street_bets_bb`): the blinds preflop, the raise and
+    its call, then nothing at the start of the flop (the bets went into the
+    pot). Same seat for both views: it is public information."""
+    engine = Engine(seed=0)
+    engine.start_new_hand()
+    sb, bb = 0, 1
+    assert engine.snapshot(sb).street_bets_bb == [pytest.approx(0.5), pytest.approx(1.0)]
+    assert engine.snapshot(bb).street_bets_bb == engine.snapshot(sb).street_bets_bb
+
+    engine.apply_action("r_3x")
+    assert engine.snapshot(bb).street_bets_bb == [pytest.approx(3.0), pytest.approx(1.0)]
+
+    engine.apply_action("c")
+    assert engine.street == "FLOP"
+    snap = engine.snapshot(bb)
+    assert snap.street_bets_bb == [pytest.approx(0.0), pytest.approx(0.0)]
+    assert snap.pot_bb == pytest.approx(6.0)
+
+    engine.apply_action("b_5x")
+    snap = engine.snapshot(sb)
+    assert snap.street_bets_bb == [pytest.approx(0.0), pytest.approx(5.0)]
+    assert snap.to_call_bb == pytest.approx(snap.street_bets_bb[bb] - snap.street_bets_bb[sb])
+
+
 def test_snapshot_consistent_over_1000_states_traversed_in_self_play() -> None:
     """A deliberately undisciplined policy (like test (4) above):
     over >= 1000 `(seat, snapshot(seat))` states traversed in seeded self-play —

@@ -266,3 +266,35 @@ def test_duel_state_flag_absent_reproduces_today_exact_rendering(
     assert "Remote driver" not in rendered_without_flag
     assert 'class="brain-panel"' in rendered_without_flag
     assert rendered != rendered_without_flag
+
+
+# ── The drawn table: face-down cards, chips ───────────────────────────────
+
+
+def test_opponent_seat_shows_two_backs_and_nothing_else(rendered: str, state: dict) -> None:
+    """The opposing seat is drawn as two face-down cards: a back, with no
+    code, rank or suit, not even hidden — the page cannot leak what it
+    never received."""
+    opponent = 1 - state["hero_seat"]
+    start = rendered.index(f'id="hole-{opponent}"')
+    hole = rendered[start : rendered.index("</div>", start)]
+    assert hole.count('class="card down"') == 2
+    assert "card-code" not in hole and "rank" not in hole and "suit" not in hole
+
+
+def test_street_bets_and_pot_are_drawn_as_chips(rendered: str, state: dict) -> None:
+    """`street_bets_bb` = [60, 0]: chips and their amount in front of seat
+    0 only; the pot in the middle holds the rest (66 - 60 = 6 BB)."""
+    assert '<span class="bet-amount" id="bet-amount-0">60 BB</span>' in rendered
+    assert '<span class="bet-amount" id="bet-amount-1"></span>' in rendered
+    bet0 = rendered[rendered.index('id="bet-chips-0"') : rendered.index('id="bet-amount-0"')]
+    assert bet0.count('class="chip c25"') == 2 and bet0.count('class="chip c5"') == 2, "60 = 2x25 + 2x5"
+    bet1 = rendered[rendered.index('id="bet-chips-1"') : rendered.index('id="bet-amount-1"')]
+    assert 'class="chip ' not in bet1
+    pot = rendered[rendered.index('id="pot-chips"') : rendered.index('class="pot-chip"')]
+    assert 'class="chip c5"' in pot and 'class="chip c1"' in pot, "6 BB = one 5 + one 1"
+
+
+def test_board_keeps_five_slots(rendered: str, state: dict) -> None:
+    assert len(state["board"]) == 3
+    assert rendered.count('class="card-slot"') == 2

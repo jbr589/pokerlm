@@ -1,0 +1,18 @@
+{
+  "aborted_lines": 0,
+  "checkpoint_sha256": "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d",
+  "code_sha256": "c5b5bca5ac7f489b13bf93a176fe4f949640ebc57af5030cf96d2dfce28ad018",
+  "deals": 2000,
+  "equity_sha256": "e94a2ef1b9d220ecb7b6ee5fa31876198de2dccb1d9fbc101403cb277e4d5fbb",
+  "finished_at": "2026-12-09T00:26:52.561361+00:00",
+  "numpy_version": "2.5.5",
+  "opponent": "pokerlm",
+  "package_version": "0.1.2",
+  "pairs_ok": 2000,
+  "preregistration_commit": "fa8f7d3b7c87ee3853f6c1d5c1900b9a435670e7",
+  "preregistration_sha256": "4178658f00cd9edbd222fb1acfc67cb9ce5dee12dffaa0aa0e078ccc4a37e05d",
+  "seed_base": 20000,
+  "started_at": "2026-12-09T00:25:39.189795+00:00",
+  "temperature": 0.8,
+  "witness": "random-legal"
+}

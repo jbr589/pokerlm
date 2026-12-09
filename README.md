@@ -81,7 +81,7 @@ Plus a self-contained HTML atlas, [`docs/atlas.html`](https://github.com/jbr589/
 - `pokerlm/model.py`, `pokerlm/train.py`, `pokerlm/sample.py`: the transformer, its training loop and generation.
 - `pokerlm/eval.py`, `pokerlm/postflop.py`, `pokerlm/validity.py`, `pokerlm/bench/`: probes, validity checker and handwritten benchmarks.
 - `pokerlm/table/`, `pokerlm/ui/`: the no-limit heads-up engine and the local web table.
-- `pokerlm/league/`, `pokerlm/llm/`, `pokerlm/flushcorpus/`: the multi-model league and the flush-targeted corpus.
+- `pokerlm/league/`, `pokerlm/llm/`, `pokerlm/flushcorpus/`: the multi-model league (with three rule-based opponents) and the flush-targeted corpus.
 - `pokerlm/weightedit/`: the harness of the weight-editing experiment (sets, oracle, budget meter, arms, decision rule).
 - `pokerlm/checkdocs.py`: the gate that replays every `console` block of `docs/*.md`.
 - `eval/`: the C 7-card hand evaluator (see below).
@@ -106,7 +106,32 @@ break-even and about 104 for the gap between the two models), not that they are 
 after the Holm correction. This remains a bench against a weak opponent, with one prompt and one configuration, not a
 measure of strength at poker.
 [`data/claude-bench/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/claude-bench/RESULTS.md) has the
-protocol, the full matrix, the limits and the commands that reproduce every figure without any key.
+protocol, the full matrix, the limits and the commands that reproduce every figure without any key. An exploratory
+extension (`data/claude-bench-x/`), decided after these results had been read, played 1,500 more pairs of
+`claude-opus-4-8` against PokerLM: pooled with the 750 above, +29.32 BB/100 [-4.40, +63.08], still not distinguishable
+from break-even, and not a primary result.
+
+## How does PokerLM fare against rule-based opponents?
+
+Three fixed, public rule sets play PokerLM on duplicated deals: `tight-passive`, `tight-aggressive` and `maniac`
+(`pokerlm/league/rulebots.py`: a frozen preflop hand table, then the equity of the hand against a random hand compared
+with the pot odds; no model, no network). The protocol, the parameters and the analysis were pre-registered before any
+pair was played, and the result is published as it came out: 2,000 duplicate pairs per opponent, net BB/100 of
+PokerLM with its 95 % bootstrap interval, Holm correction over the three profiles.
+
+| Opponent | PokerLM BB/100 | Holm p | Reading |
+|---|---|---:|---|
+| `tight-passive` | -16.61 [-44.24, +11.28] | 0.241 | inconclusive gap |
+| `tight-aggressive` | -95.90 [-141.86, -51.12] | 0.001 | PokerLM loses |
+| `maniac` | -266.86 [-363.73, -166.59] | 0.001 | PokerLM loses |
+| an agent that always folds (control) | +71.78 [+71.10, +72.45] | n/a | inside the expected range |
+
+PokerLM loses clearly to the two aggressive rule sets. Against `tight-passive` the sample cannot tell whether it is
+ahead, behind or level: a real gap below about 39 BB/100 could go unnoticed. These are three hand-written rule sets
+that never adapt to their opponent, not a ranking of poker strength.
+[`data/rule-bots/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/rule-bots/RESULTS.md) has the protocol,
+the limits and the commands that reproduce every figure without any key. The same opponents can be played by hand at
+the local table: `python -m pokerlm ui --opponent tight-aggressive` (no checkpoint needed).
 
 ## Can one weight matrix be edited to correct a defect?
 
@@ -191,7 +216,8 @@ The raw corpus (the PHH Dataset archive, about 20 GB; the 2009 subset used here 
 not in this repository; chapter 0 explains how to regenerate the training files.
 
 The reports and logs under `data/token-maxing/` (a league of remote language models against PokerLM and two free
-witnesses, a flush-targeted situation corpus), `data/claude-bench/` (the Claude models above), `data/weight-edit/` (the weight-editing experiment) and
+witnesses, a flush-targeted situation corpus), `data/claude-bench/` and `data/claude-bench-x/` (the Claude models above), `data/rule-bots/` (the rule-based
+opponents), `data/weight-edit/` (the weight-editing experiment) and
 `data/anti-flush-blindness/` are outputs of the commands recorded in
 their reports, with the exceptions stated there: some logs (for instance `data/token-maxing/PILOT-league.md`) come from a
 harness that is not versioned, as the report itself says. The language models' answers are third-party generated text.
@@ -205,6 +231,8 @@ harness that is not versioned, as the report itself says. The language models' a
   (80 % power) is about 83 BB/100 for Opus vs break-even and about 104 for the gap between the two models; a smaller gap
   can easily go unnoticed, and the absence of a significant result does not prove equality. An API model is not
   deterministic, so a new run will not match its lines to the byte.
+- The rule-based campaign is one checkpoint at one temperature against three fixed rule sets, 2,000 pairs each; the
+  maniac cell swings a lot from pair to pair, so the size of that loss is poorly known even though its sign is not.
 - The weight-editing experiment covers one defect, preflop heads-up at 200 BB, with an oracle that is not a solver, one
   model of 2.7 million parameters and three seeds. Its `E_wins` verdict means "the edit passes and fine-tuning does not",
   not "the edit is better": fine-tuning gains more on the target and is set aside by vetoes, with a configuration whose
@@ -227,7 +255,8 @@ reproducible.
 - The corpus category table `_CATEGORY_CLASS_COUNTS` in `pokerlm/flushcorpus/label.py`, and the `category` field it
   fills.
 - Recorded data, never rewritten: everything under `data/token-maxing/league/` and `data/token-maxing/runs/`,
-  `data/token-maxing/flush-corpus.jsonl`, the journals, manifests and ledger of `data/claude-bench/` (the manifests
+  `data/token-maxing/flush-corpus.jsonl`, the journals, manifests and ledgers of `data/claude-bench/` and
+  `data/claude-bench-x/` (the manifests
   hold the frozen French prompt; the language models' answers in the journals are third-party generated text),
   everything under `data/anti-flush-blindness/league-after/` (manifests and
   logs; the logs are recorded command output, whose first three lines are French), and

@@ -51,6 +51,22 @@ of the game — two modes bounded in hands, no reason to invent a second
 name. At startup, both URLs (the human's and the remote driver's) are
 printed with their token: this is the only place they come out of.
 
+# `--opponent <profile>` — a rule bot, no model
+
+`--opponent` picks who the human faces: `pokerlm` (default, the model — the
+path described everywhere else in this docstring, unchanged) or one of the
+rule-based profiles of `pokerlm.league.rulebots` (`tight-passive`,
+`tight-aggressive`, `maniac`). It is NOT the `--opponent` of `pokerlm league`,
+which names an opponent of the league's matches. Against a profile, **no
+model is resolved**: like `--duel`, this path never imports `pokerlm.sample`
+nor `torch`, so it needs no checkpoint and the "RANDOM weights" safeguard
+does not apply. The bot is reseeded every hand from `--model-seed` (default
+`--seed`); `TableState.checkpoint` is `"rule bot: <profile>"` and `brain` is
+always `None` (the page then hides the "brain" panel). The options that
+mean "a model is involved" — `--checkpoint`, `--allow-untrained`,
+`--spectator`, `--self-check` — and `--duel` (no bot at all) are refused
+with exit 2, before anything else.
+
 # The checkpoint safeguard
 
 `pokerlm.sample.resolve_model()` falls back SILENTLY to RANDOM weights if
@@ -66,6 +82,7 @@ server, and echoes it in the page (`TableState.checkpoint`).
 from __future__ import annotations
 
 import argparse
+import textwrap
 import sys
 
 from .server import (
@@ -74,7 +91,16 @@ from .server import (
     DEFAULT_PORT,
     DUEL_CHECKPOINT_LABEL,
     LOCAL_HOSTS,
+    rule_bot_label,
 )
+
+#: The `--opponent` value that keeps the model as the opposing seat.
+MODEL_OPPONENT = "pokerlm"
+
+#: The rule-based profiles accepted by `--opponent`. Duplicated from
+#: `pokerlm.league.rulebots.PROFILES` rather than imported (it keeps
+#: `--help` free of that import); `tests/test_ui_rule_bot.py` keeps them in sync.
+RULE_BOT_OPPONENTS = ("tight-passive", "tight-aggressive", "maniac")
 
 #: Duplicated from `pokerlm.ui.selfcheck.DEFAULT_HANDS` rather than imported:
 #: this module stays loadable without `torch` as long as no subcommand needs
@@ -93,7 +119,25 @@ DEFAULT_SELF_CHECK_HANDS = 20
 UNTRAINED_ORIGIN_PREFIX = "RANDOM weights"
 
 
+class _HelpFormatter(argparse.HelpFormatter):
+    """argparse wraps help text with `textwrap`, which breaks on hyphens by
+    default and printed `--self-` / `check`: never break inside a word."""
+
+    def _split_lines(self, text: str, width: int) -> list[str]:
+        text = self._whitespace_matcher.sub(" ", text).strip()
+        return textwrap.wrap(text, width, break_on_hyphens=False)
+
+
 def add_ui_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.formatter_class = _HelpFormatter
+    parser.add_argument(
+        "--opponent",
+        choices=(MODEL_OPPONENT, *RULE_BOT_OPPONENTS),
+        default=MODEL_OPPONENT,
+        help="who you face: the model (default) or a rule-based bot profile "
+        "(no model loaded: --duel, --spectator, --self-check, --checkpoint and "
+        "--allow-untrained are refused). Not the --opponent of `pokerlm league`",
+    )
     parser.add_argument(
         "--port",
         type=int,
@@ -218,7 +262,38 @@ def _run_self_check(args: argparse.Namespace) -> int:
     )
 
 
+def _refuse_rule_bot_options(args: argparse.Namespace, profile: str) -> int:
+    """Exit 2 when `--opponent <profile>` is combined with an option that
+    needs a model (or no bot at all); 0 when compatible."""
+    clashes = [
+        flag
+        for flag, active in (
+            ("--duel", getattr(args, "duel", False)),
+            ("--spectator", getattr(args, "spectator", False)),
+            ("--self-check", getattr(args, "self_check", False)),
+            ("--checkpoint", getattr(args, "checkpoint", None) is not None),
+            ("--allow-untrained", getattr(args, "allow_untrained", False)),
+        )
+        if active
+    ]
+    if not clashes:
+        return 0
+    print(
+        f"pokerlm ui: --opponent {profile} is incompatible with {', '.join(clashes)} — a rule bot "
+        "loads no model (and takes no checkpoint), and it is a seat against the human",
+        file=sys.stderr,
+    )
+    return 2
+
+
 def run_ui(args: argparse.Namespace) -> int:
+    opponent = getattr(args, "opponent", MODEL_OPPONENT)
+    rule_bot = opponent if opponent != MODEL_OPPONENT else None
+    if rule_bot is not None:
+        refused = _refuse_rule_bot_options(args, rule_bot)
+        if refused:
+            return refused
+
     if getattr(args, "self_check", False):
         return _run_self_check(args)
 
@@ -254,7 +329,13 @@ def run_ui(args: argparse.Namespace) -> int:
         )
         return 1
 
-    if duel:
+    if rule_bot is not None:
+        # Same shape as the duel: no `pokerlm.sample`, no `torch`, no
+        # safeguard — there is no model whose weights could be random.
+        model = None
+        device = "cpu"  # ignored: the bot is not a neural network
+        origin = rule_bot_label(rule_bot)
+    elif duel:
         # NO import of `pokerlm.sample` on this path, and therefore no
         # `torch`: a duel loads no model, it must start on a machine that has
         # neither `runs/*/best.pt` nor `torch` installed (see the module
@@ -302,11 +383,18 @@ def run_ui(args: argparse.Namespace) -> int:
         spectator=spectator,
         duel=duel,
         duel_hands=duel_hands,
+        rule_bot=rule_bot,
     )
     try:
         host, port = server.server_address[:2]
         url = f"http://{host}:{port}/"
         print(f"Model: {origin}", flush=True)
+        if rule_bot is not None:
+            print(
+                f"Opponent: rule bot, profile {rule_bot} (no model; reseeded every hand "
+                f"from seed {model_seed}).",
+                flush=True,
+            )
         if spectator:
             print(
                 f"Spectator mode: BOTH seats play the SAME policy "

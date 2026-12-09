@@ -38,6 +38,17 @@ games. Logged in the same format as the network run (`idempotency_key =
 with `pokerlm.llm.pricing.MODEL_IDS`. Every line also carries `opponent`
 (`"pokerlm"`) and `actions` (`[[seat, token], ...]` of both seats), like a bench
 row, so that `--verify-journals` replays it.
+
+# `--witnesses`: the rule-based opponents
+
+`--witnesses <list>` picks the local seats played against PokerLM among the two free controls
+and the three rule-based profiles of `pokerlm.league.rulebots` (default: the two controls, whose
+journals stay exactly as they were). Given a `--checkpoint-sha256`, every seat also writes
+`<run_id>-witness-<name>.meta.json` (clock, hashes of the checkpoint / code / evaluator /
+pre-registration, parameters and counts); a profile requires it, together with `--checkpoint` and the
+pre-registration (`--preregistration`, `--preregistration-commit`). Every usage error is a
+`return 2` that names the option or the value at fault, and comes before anything is imported
+from `torch` or opened. `--report <dir> --vs-pokerlm` is the matching PURE report.
 """
 
 from __future__ import annotations
@@ -45,12 +56,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 import tomllib
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
+
+import numpy
 
 from pokerlm import __version__ as PACKAGE_VERSION
 from pokerlm.llm.budget import BudgetTracker, cost_usd
@@ -88,6 +102,7 @@ from .match import (
     play_duplicate,
 )
 from .prompt import SYSTEM_PROMPT
+from .rulebots import PROFILE_PARAMS, PROFILES, RuleBotAgent, params_sha256
 
 DEFAULT_OUT_DIR = Path("data/token-maxing/league")
 DEFAULT_RUN_ID = "league"
@@ -106,6 +121,9 @@ PROVIDERS = ("deepseek", "openrouter", "anthropic")
 WITNESS_ALWAYS_FOLD = "always-fold"
 WITNESS_RANDOM_LEGAL = "random-legal"
 WITNESS_MODELS = (WITNESS_ALWAYS_FOLD, WITNESS_RANDOM_LEGAL)
+
+#: Everything `--witnesses` accepts: the free controls and the rule-based profiles.
+WITNESS_CHOICES = WITNESS_MODELS + PROFILES
 
 
 def _provider_for_model(model_id: str) -> str:
@@ -246,6 +264,42 @@ def add_league_arguments(parser: argparse.ArgumentParser) -> None:
         "(zero network, zero cost), on the same --seed-base/--deals as the network run — "
         "mode separate from --report",
     )
+    parser.add_argument(
+        "--witnesses",
+        type=str,
+        default=None,
+        metavar="LIST",
+        help="with --play-witnesses: comma-separated seats to play against PokerLM, among "
+        f"{', '.join(WITNESS_CHOICES)} (default: {', '.join(WITNESS_MODELS)}); a rule-based profile "
+        "needs --checkpoint, --checkpoint-sha256 and the pre-registration options",
+    )
+    parser.add_argument(
+        "--checkpoint-sha256",
+        type=str,
+        default=None,
+        metavar="HEX",
+        help="with --play-witnesses: the SHA-256 the --checkpoint must have; also writes one meta.json per seat",
+    )
+    parser.add_argument(
+        "--preregistration",
+        type=str,
+        default=None,
+        metavar="PATH",
+        help="with --play-witnesses: the committed pre-registration file, hashed into the meta.json",
+    )
+    parser.add_argument(
+        "--preregistration-commit",
+        type=str,
+        default=None,
+        metavar="SHA40",
+        help="with --play-witnesses: the 40-hex commit that holds the pre-registration",
+    )
+    parser.add_argument(
+        "--vs-pokerlm",
+        action="store_true",
+        help="with --report: the rule-based opponents' report, from PokerLM's side (Holm over the profiles, "
+        "chain control, sensitivity to excluded seeds); still PURE",
+    )
     bench_group = parser.add_argument_group(
         "campaign mode (Claude bench)",
         "Everything below needs --config. Without it the league behaves exactly as before.",
@@ -323,11 +377,27 @@ def _run_report(args: argparse.Namespace) -> int:
     report_dir = Path(args.report)
     if getattr(args, "matrix", False):
         return _run_matrix_report(args, report_dir)
+    if getattr(args, "vs_pokerlm", False):
+        return _run_vs_pokerlm_report(report_dir)
     if not report_dir.is_dir():
         print(f"(directory missing: {report_dir})")
         return 0
     report = build_report(report_dir)
     print(format_report_table(report))
+    return 0
+
+
+def _run_vs_pokerlm_report(report_dir: Path) -> int:
+    """`--report DIR --vs-pokerlm` — PURE like `--report`: the rule-based opponents against PokerLM."""
+    from .report import VsPokerLMError, format_vs_pokerlm_report
+
+    if not report_dir.is_dir():
+        return _fail(f"--report: directory missing: {report_dir}")
+    try:
+        text = format_vs_pokerlm_report(report_dir)
+    except VsPokerLMError as exc:
+        return _fail(f"--vs-pokerlm: {exc}")
+    print(text)
     return 0
 
 
@@ -367,32 +437,163 @@ def _make_witness_agent(name: str, seed: int):
         return AlwaysFoldAgent()
     if name == WITNESS_RANDOM_LEGAL:
         return RandomLegalAgent(seed)
-    raise ValueError(f"unknown control: {name!r} (expected among {WITNESS_MODELS})")
+    if name in PROFILES:
+        return RuleBotAgent(name)
+    raise ValueError(f"unknown witness: {name!r} (expected among {WITNESS_CHOICES})")
 
 
-def _run_witnesses(args: argparse.Namespace) -> int:
+_SHA40 = re.compile(r"[0-9a-f]{40}")
+_SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def _check_rule_bot_options(args: argparse.Namespace) -> Optional[int]:
+    """The usage rules of `--witnesses`, the provenance options and `--vs-pokerlm` that depend on the mode
+    alone. Returns `2` (message printed) or `None`. Run first, before any dispatch: an option that would
+    otherwise be ignored must never fall through to the network league."""
+    if getattr(args, "vs_pokerlm", False):
+        if args.report is None:
+            return _fail("--vs-pokerlm needs --report <dir>")
+        if getattr(args, "matrix", False):
+            return _fail("--vs-pokerlm cannot be combined with --matrix")
+        for flag, value in (
+            ("--verify-journals", args.verify_journals), ("--play-witnesses", args.play_witnesses or None),
+            ("--config", getattr(args, "config", None)),
+        ):
+            if value is not None:
+                return _fail(f"--vs-pokerlm cannot be combined with {flag}")
+    given = [
+        flag
+        for flag, value in (
+            ("--witnesses", args.witnesses),
+            ("--checkpoint-sha256", args.checkpoint_sha256),
+            ("--preregistration", args.preregistration),
+            ("--preregistration-commit", args.preregistration_commit),
+        )
+        if value is not None
+    ]
+    if given and not args.play_witnesses:
+        return _fail(f"{', '.join(given)} need(s) --play-witnesses")
+    if given and getattr(args, "config", None) is not None:
+        return _fail(f"{', '.join(given)} cannot be combined with --config")
+    return None
+
+
+def _witness_names(args: argparse.Namespace) -> Tuple[Optional[List[str]], Optional[int]]:
+    """`(names, None)` from `--witnesses`, or `(None, 2)` after the message of the first fault."""
+    if args.witnesses is None:
+        return list(WITNESS_MODELS), None
+    names = [name.strip() for name in args.witnesses.split(",")]
+    for name in names:
+        if name not in WITNESS_CHOICES:
+            return None, _fail(f"--witnesses: unknown witness {name!r} (expected among {list(WITNESS_CHOICES)})")
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        return None, _fail(f"--witnesses: duplicate witness {repeated} (each seat is played once)")
+    return names, None
+
+
+def _check_provenance(args: argparse.Namespace, names: List[str]) -> Tuple[bool, Optional[int]]:
+    """`(provenance, None)`: whether the run carries a provenance (meta.json), with the options it needs
+    checked; or `(False, 2)` after the message of the first fault. A rule-based profile, or any
+    provenance option, requires all four: the checkpoint and its hash, the pre-registration and its commit."""
+    options = (
+        ("--checkpoint", args.checkpoint),
+        ("--checkpoint-sha256", args.checkpoint_sha256),
+        ("--preregistration", args.preregistration),
+        ("--preregistration-commit", args.preregistration_commit),
+    )
+    asked = any(name in PROFILES for name in names) or any(value is not None for _flag, value in options[1:])
+    if not asked:
+        return False, None
+    missing = [flag for flag, value in options if value is None]
+    if missing:
+        return False, _fail(
+            f"{', '.join(missing)} required: a rule-based profile (or any provenance option) needs "
+            "--checkpoint, --checkpoint-sha256, --preregistration and --preregistration-commit"
+        )
+    if not _SHA256_HEX.fullmatch(args.checkpoint_sha256):
+        return False, _fail("--checkpoint-sha256 must be 64 lowercase hex characters")
+    if not _SHA40.fullmatch(args.preregistration_commit):
+        return False, _fail("--preregistration-commit must be a 40-hex commit")
+    for flag, value in (("--checkpoint", args.checkpoint), ("--preregistration", args.preregistration)):
+        if not Path(value).is_file():
+            return False, _fail(f"{flag}: no such file: {value}")
+    actual = file_sha256(Path(args.checkpoint))
+    if actual != args.checkpoint_sha256:
+        return False, _fail(
+            f"--checkpoint-sha256 {args.checkpoint_sha256} is not the SHA-256 of --checkpoint ({actual})"
+        )
+    return True, None
+
+
+def _utc_iso(epoch_seconds: float) -> str:
+    return datetime.fromtimestamp(epoch_seconds, tz=timezone.utc).isoformat()
+
+
+def _equity_sha256() -> str:
+    """SHA-256 of the sources of the equity measure (`equity.py` and `eval7_c.py`), in name order."""
+    root = Path(__file__).resolve().parent.parent
+    digest = hashlib.sha256()
+    for name in ("equity.py", "eval7_c.py"):
+        digest.update(f"{name}\n".encode("utf-8"))
+        digest.update((root / name).read_bytes())
+        digest.update(b"\n")
+    return digest.hexdigest()
+
+
+def _witness_counts(rows: List[dict]) -> Tuple[int, int]:
+    """`(pairs_ok, aborted_lines)` of a journal: the last line of each key is its state."""
+    last: Dict[str, dict] = {}
+    for row in rows:
+        key = row.get("idempotency_key")
+        if isinstance(key, str):
+            last[key] = row
+    statuses: Dict[object, Dict[str, str]] = {}
+    for row in last.values():
+        statuses.setdefault(row.get("seed"), {})[row.get("orientation")] = row.get("status")
+    pairs_ok = sum(
+        1 for by_orientation in statuses.values()
+        if by_orientation.get(ORIENTATION_DIRECT) == "ok" and by_orientation.get(ORIENTATION_MIRROR) == "ok"
+    )
+    return pairs_ok, sum(1 for row in last.values() if row.get("status") == STATUS_ABORTED)
+
+
+def _run_witnesses(args: argparse.Namespace, clock: Callable[[], float] = time.time) -> int:
     """`--play-witnesses` — see the module docstring §. Zero network, zero
     cost: only `torch` (PokerLM) is loaded."""
     _apply_legacy_defaults(args)
     if args.deals < 1:
         print(f"pokerlm league: --deals must be >= 1 (got {args.deals})", file=sys.stderr)
         return 2
+    names, failure = _witness_names(args)
+    if failure is not None:
+        return failure
+    provenance, failure = _check_provenance(args, names)
+    if failure is not None:
+        return failure
 
     from pokerlm.sample import resolve_model  # deferred import: torch only here
 
     device = "cpu"
     model, origin = resolve_model(args.checkpoint, args.seed_base, device)
+    if provenance and "RANDOM weights" in str(origin):
+        return _fail(f"--checkpoint resolved to random weights ({origin}): a campaign never plays them")
     print(f"PokerLM : {origin}", flush=True)
 
     seeds = [args.seed_base + i for i in range(args.deals)]
     out_dir = Path(args.out)
 
-    for witness_name in WITNESS_MODELS:
+    for witness_name in names:
         run_log = RunLog(out_dir, f"{args.run_id}-witness-{witness_name}")
         run_log.write_manifest("", model=witness_name, provider="local")
         done_keys = run_log.already_done() if args.resume else set()
+        started_at = _utc_iso(clock())
+        if args.resume and run_log.paths.meta.exists():
+            started_at = json.loads(run_log.paths.meta.read_text(encoding="utf-8")).get("started_at", started_at)
 
         pokerlm_agent = PokerLMAgent(model, device=device, temperature=args.temperature)
+        # A rule-based seat is rebuilt by nobody: `play_deal` resets it on every deal.
+        profile_agent = RuleBotAgent(witness_name) if witness_name in PROFILES else None
 
         played = 0
         for seed in seeds:
@@ -406,7 +607,7 @@ def _run_witnesses(args: argparse.Namespace) -> int:
             # seed on every execution of the mode, hence the same stream of draws
             # for this pair whatever the order of the preceding pairs
             # (see the module docstring §: determinism between two runs).
-            witness_agent = _make_witness_agent(witness_name, seed)
+            witness_agent = profile_agent if profile_agent is not None else _make_witness_agent(witness_name, seed)
             first, second = play_duplicate(seed, witness_agent, pokerlm_agent)
 
             for deal, key in ((first, direct_key), (second, mirror_key)):
@@ -452,6 +653,34 @@ def _run_witnesses(args: argparse.Namespace) -> int:
             stop_reason=None,
             last_error=None,
         )
+        if provenance:
+            pairs_ok, aborted_lines = _witness_counts(run_log.read_rows())
+            meta = {
+                "witness": witness_name,
+                "opponent": "pokerlm",
+                "started_at": started_at,
+                "finished_at": _utc_iso(clock()),
+                "checkpoint_sha256": args.checkpoint_sha256,
+                "code_sha256": code_sha256(),
+                "equity_sha256": _equity_sha256(),
+                "package_version": PACKAGE_VERSION,
+                "numpy_version": numpy.__version__,
+                "preregistration_sha256": file_sha256(Path(args.preregistration)),
+                "preregistration_commit": args.preregistration_commit,
+                "seed_base": args.seed_base,
+                "deals": args.deals,
+                "temperature": args.temperature,
+                "pairs_ok": pairs_ok,
+                "aborted_lines": aborted_lines,
+            }
+            if profile_agent is not None:
+                meta.update(
+                    profile=witness_name,
+                    params=dict(PROFILE_PARAMS[witness_name]),
+                    params_sha256=params_sha256(),
+                    evaluator=profile_agent.evaluator,
+                )
+            run_log.write_meta(meta)
         run_log.close()
         print(f"[{witness_name}] {played}/{len(seeds)} pair(s) played (local, 0 cost)")
 
@@ -470,6 +699,10 @@ def run(
     legacy league, its `[[models]]` entry in the campaign mode) and `clock()`
     returns epoch seconds (read for `--stop-at` only): the two seams the tests
     inject, so that nothing ever touches a network or the wall clock."""
+    failure = _check_rule_bot_options(args)
+    if failure is not None:
+        return failure
+
     if getattr(args, "verify_journals", None) is not None:
         return _run_verify_journals(args)
 
@@ -480,7 +713,7 @@ def run(
         return _run_report(args)
 
     if args.play_witnesses:
-        return _run_witnesses(args)
+        return _run_witnesses(args, clock)
 
     if getattr(args, "config", None) is not None:
         return _run_campaign(args, client_factory, clock)

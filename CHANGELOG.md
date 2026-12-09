@@ -4,6 +4,40 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-09
+
+### Added
+
+- Three rule-based opponents for the league, `tight-passive`, `tight-aggressive` and `maniac`
+  (`pokerlm/league/rulebots.py`): a frozen preflop table of the 169 starting hands, a Monte Carlo equity against a
+  random hand compared with the pot odds postflop, no model, no network, only what their seat can see. Their
+  parameters are hashed (`params_sha256`) and recorded in every run.
+- A pre-registered campaign of PokerLM against those three opponents and two free controls, 2,000 duplicate pairs per
+  opponent, under `data/rule-bots/` (the pre-registration, the journals and `RESULTS.md`), published as it came out.
+  PokerLM **loses** against `tight-aggressive` (-95.90 BB/100 [-141.86, -51.12], Holm p 0.001) and against `maniac`
+  (-266.86 BB/100 [-363.73, -166.59], Holm p 0.001). Against `tight-passive` the gap is **inconclusive**
+  (-16.61 BB/100 [-44.24, +11.28], Holm p 0.241): the sample cannot tell whether PokerLM is ahead, behind or level,
+  and a real gap below about 39 BB/100 could go unnoticed. The chain control (PokerLM against an agent that always
+  folds, +71.78 BB/100) is inside the range written before the campaign. See
+  [`data/rule-bots/RESULTS.md`](data/rule-bots/RESULTS.md) for the protocol, the limits and the commands that
+  reproduce every figure without any key.
+- `python -m pokerlm ui --opponent {pokerlm,tight-passive,tight-aggressive,maniac}`: play the local table against one
+  of the rule-based opponents instead of the model (no model is loaded, so `--duel`, `--spectator`, `--self-check`,
+  `--checkpoint` and `--allow-untrained` are refused with this option).
+- The exploratory extension of the Claude bench, under `data/claude-bench-x/` (its pre-registration, configuration,
+  journals, ledger and analysis script) and in a section of `data/claude-bench/RESULTS.md`: 1,500 more duplicate pairs
+  of `claude-opus-4-8` against PokerLM, decided after the first results had been read, hence not a primary result.
+  Pooled with the original cell (2,250 pairs), `claude-opus-4-8` against PokerLM is still not distinguishable from
+  break-even (+29.32 BB/100 [-4.40, +63.08]). The primary comparisons of 0.1.1 are unchanged.
+
+### Changed
+
+- The interactive table draws the cards and the chips and paces its animations. The table state of the protocol
+  gains a `street_bets_bb` field: what each seat has put in on the current street.
+- The footer of the table names a rule-based opponent as the opponent rather than as a model, and the help of
+  `python -m pokerlm ui` no longer breaks an option name across two lines.
+- The package version is 0.1.3.
+
 ## [0.1.2] - 2026-12-07
 
 ### Added

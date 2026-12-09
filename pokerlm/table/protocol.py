@@ -286,6 +286,12 @@ class TableState:
     reflect the REAL state of the play/pause/speed controls
     (`SpectatorGame.control`/`set_speed`) — the page mirrors them rather than
     holding a duplicated state on the client side, which could diverge from the server.
+
+    `street_bets_bb`: what each seat has put in on the CURRENT street
+    (blinds included preflop) — public information, the chips in front of
+    each seat at a real table (`pokerlm.table.engine.PublicSnapshot`). The
+    page draws them; `pot_bb` already includes them. `None` for a producer
+    that does not know it (the page then draws no bets, only the pot).
     Adding optional fields does NOT move `PROTOCOL_VERSION` (see
     its docstring)."""
 
@@ -310,6 +316,7 @@ class TableState:
     spectator_seeds: list[int] | None = None
     spectator_speed: str | None = None
     spectator_playing: bool | None = None
+    street_bets_bb: list[float] | None = None
     event: str = EVENT_TABLE_STATE
     protocol_version: int = PROTOCOL_VERSION
 

@@ -455,6 +455,9 @@ def build_sample_state() -> TableState:
         board=["7d", "Qh", "Ac"],
         pot_bb=66.0,
         stacks_bb=[137.0, 197.0],
+        # Flop: BB checked, SB bet 60 — the chips in front of each seat
+        # (the pot of 66 = 6 from preflop + these 60).
+        street_bets_bb=[60.0, 0.0],
         button_seat=0,
         hero_seat=1,
         hero_position="BB",
@@ -499,6 +502,19 @@ def test_ui_state_fixture_reproduced_byte_for_byte() -> None:
     assert obtained == expected, (
         "tests/fixtures/ui_state_sample.json has diverged from to_json(build_sample_state())"
     )
+
+
+def test_fixture_street_bets_are_consistent_with_pot_and_stacks() -> None:
+    """`street_bets_bb` (what each seat has put in on the current street)
+    is what the page draws as chips in front of each seat: it must agree
+    with the rest of the state — the pot holds the bets, the bets come out
+    of the stacks, the amount to call is the difference."""
+    state = json.loads(UI_STATE_FIXTURE.read_text(encoding="utf-8"))
+    bets = state["street_bets_bb"]
+    assert bets == [60.0, 0.0]
+    assert state["pot_bb"] >= sum(bets)
+    hero = state["hero_seat"]
+    assert state["to_call_bb"] == bets[1 - hero] - bets[hero]
 
 
 def test_fixture_is_a_realistic_mid_hand_state() -> None:

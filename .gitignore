@@ -8,6 +8,8 @@ data/acpc/
 !data/token-maxing/**/*.jsonl
 !data/claude-bench/**/*.jsonl
 !data/claude-bench-x/**/*.jsonl
+!data/rule-bots/**/*.jsonl
+!data/rule-bots-r2/**/*.jsonl
 *.pt
 
 # Reference checkpoint (exported weights) and its training logs: published

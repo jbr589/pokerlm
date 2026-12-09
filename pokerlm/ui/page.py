@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from pathlib import Path
 from typing import Any, Final
 
@@ -93,32 +94,113 @@ def _fmt_bb(value: float | None) -> str:
 _SUIT_GLYPHS: Final[dict[str, str]] = {"s": "♠", "h": "♥", "d": "♦", "c": "♣"}
 
 
-def _render_cards(codes: list[str]) -> str:
-    """One card = one CPN code (`6d`) rendered as a real card (rank + glyph).
+def _render_card(code: str) -> str:
+    """One card = one CPN code (`6d`) drawn as a real card, in pure CSS:
+    two corner indices (rank over suit) and a central pip, on a face that
+    carries a back (`.card-back`) for the flip animations of `app.js`.
 
     The raw code stays present in a visually hidden `<span class="card-code">`:
     it is what screen readers, copy-paste and
-    `tests/test_ui_page.py::test_hero_cards_rendered` (`>6d<`) read.
-    """
+    `tests/test_ui_page.py::test_hero_cards_rendered` (`>6d<`) read. Same
+    markup as `app.js::renderCard`, its JS mirror."""
+    code_str = str(code)
+    suit = code_str[-1:].lower()
+    rank = code_str[:-1]
+    rank_display = "10" if rank == "T" else rank
+    glyph = _SUIT_GLYPHS.get(suit, suit)
+    corner = (
+        f'<span class="rank">{_esc(rank_display)}</span>'
+        f'<span class="suit">{glyph}</span>'
+    )
+    return (
+        f'<span class="card suit-{_esc(suit)}">'
+        f'<span class="card-code">{_esc(code_str)}</span>'
+        '<span class="card-face" aria-hidden="true">'
+        f'<span class="corner corner-tl">{corner}</span>'
+        f'<span class="pip">{glyph}</span>'
+        f'<span class="corner corner-br">{corner}</span>'
+        "</span>"
+        '<span class="card-back" aria-hidden="true"></span>'
+        "</span>"
+    )
+
+
+def _render_cards(codes: list[str]) -> str:
+    return "".join(_render_card(code) for code in codes)
+
+
+def _render_card_backs(count: int) -> str:
+    """Face-down cards: a back, and nothing else — no code, no rank, no
+    suit, not even hidden. This is what the opposing seat shows during a
+    hand (and, in duel mode, until the end-of-game replay): the page cannot
+    leak what it never received."""
+    return "".join(
+        '<span class="card down" aria-label="face-down card">'
+        '<span class="card-back" aria-hidden="true"></span>'
+        "</span>"
+        for _ in range(count)
+    )
+
+
+def _render_board(codes: list[str]) -> str:
+    """The five board slots: the dealt cards, then empty printed outlines
+    for the streets to come — the felt shows where the flop, turn and river
+    will land."""
+    empty = max(0, 5 - len(codes))
+    return _render_cards(codes) + '<span class="card-slot" aria-hidden="true"></span>' * empty
+
+
+#: Chip denominations, in BB, largest first — same table as
+#: `app.js::CHIP_DENOMS`. Colours follow the card-room convention (black
+#: 100, green 25, red 5, white 1) plus a lilac half for the small blind.
+_CHIP_DENOMS: Final[tuple[tuple[float, str], ...]] = (
+    (100.0, "c100"),
+    (25.0, "c25"),
+    (5.0, "c5"),
+    (1.0, "c1"),
+    (0.5, "c05"),
+)
+
+#: A pile taller than this is drawn capped (the amount next to it stays
+#: exact): a column of 40 white chips would only be noise.
+_MAX_CHIPS_PER_PILE: Final[int] = 8
+
+
+def _chip_breakdown(amount: float | None) -> list[tuple[str, int]]:
+    """Greedy breakdown of `amount` (BB) into piles `(class, count)`. A
+    remainder below the smallest chip is not drawn — the number written next
+    to the chips is the truth, the chips are its picture."""
+    if amount is None:
+        return []
+    # Half-up rounding to the half BB, like `Math.round` in `app.js` (the
+    # built-in `round` rounds half to even: 1.25 would differ).
+    remaining = math.floor(float(amount) * 2 + 0.5) / 2
+    piles: list[tuple[str, int]] = []
+    for value, cls in _CHIP_DENOMS:
+        count = int(remaining // value)
+        if count > 0:
+            piles.append((cls, count))
+            remaining = round(remaining - count * value, 4)
+    return piles
+
+
+def _render_chips(amount: float | None) -> str:
     parts: list[str] = []
-    for code in codes:
-        code_str = str(code)
-        suit = code_str[-1:].lower()
-        rank = code_str[:-1]
-        rank_display = "10" if rank == "T" else rank
-        glyph = _SUIT_GLYPHS.get(suit, suit)
-        parts.append(
-            f'<span class="card suit-{_esc(suit)}">'
-            f'<span class="card-code">{_esc(code_str)}</span>'
-            f'<span class="rank" aria-hidden="true">{_esc(rank_display)}</span>'
-            f'<span class="suit" aria-hidden="true">{glyph}</span>'
-            "</span>"
-        )
+    for cls, count in _chip_breakdown(amount):
+        chip = f'<i class="chip {cls}"></i>'
+        parts.append(f'<span class="pile">{chip * min(count, _MAX_CHIPS_PER_PILE)}</span>')
     return "".join(parts)
 
 
 def _render_history(lines: list[str]) -> str:
-    return "".join(f"<li>{_esc(line)}</li>" for line in lines)
+    """Street lines (`[FLOP] 7d Qh Ac`) are set apart from action lines:
+    the history reads as a sequence of streets, like the CPN itself."""
+    parts: list[str] = []
+    for line in lines:
+        text = str(line)
+        cls = ' class="street-line"' if text.startswith("[") else ""
+        parts.append(f"<li{cls}>{_esc(text)}</li>")
+    return "".join(parts)
 
 
 def _render_cpn(tokens: list[str]) -> str:
@@ -133,13 +215,13 @@ _GROUPED_KINDS: Final[dict[str, str]] = {"bet": "Bet", "raise": "Raise to"}
 def _render_action_button(action: dict[str, Any], *, in_group: bool) -> str:
     amount_bb = action.get("amount_bb")
     amount_html = (
-        f'<span class="action-amount">{_fmt_bb(amount_bb)} BB</span>'
+        f'<span class="action-amount" aria-hidden="true">{_fmt_bb(amount_bb)} BB</span>'
         if amount_bb is not None
         else ""
     )
     # In a group, the full label stays in the DOM (screen readers, tests)
     # but only the amount chip is visible.
-    label_attr = ' class="sr-only"' if in_group else ""
+    label_attr = ' class="sr-only"' if in_group else ' class="action-label"'
     return (
         f'<button type="button" class="action-button kind-{_esc(action["kind"])}" '
         f'data-token="{_esc(action["token"])}">'
@@ -167,6 +249,39 @@ def _render_actions(legal_actions: list[dict[str, Any]]) -> str:
     return "".join(parts)
 
 
+def _token_meaning(token: str) -> str:
+    """Plain-English reading of a CPN action token, for the brain panel —
+    same table as `app.js::tokenMeaning`. Amounts are street totals ("TO",
+    never an increment: see `pokerlm/table/sizing.py`); `_*p` buckets are
+    pot fractions. An unknown token is shown as is, never guessed."""
+    simple = {"f": "fold", "x": "check", "c": "call", "a": "all-in"}
+    if token in simple:
+        return simple[token]
+    verb = {"b": "bet", "r": "raise to"}.get(token[:1])
+    if verb and token[1:2] == "_" and len(token) > 3:
+        size, unit = token[2:-1], token[-1]
+        if unit == "x":
+            return f"{verb} {size} BB"
+        if unit == "p":
+            return f"{verb} {size} × pot"
+    return token
+
+
+#: Start of `TableState.checkpoint` when the opponent is a rule bot; the rest
+#: of the string is the profile name. Duplicated from
+#: `pokerlm.ui.server.RULE_BOT_CHECKPOINT_PREFIX` (this module never imports
+#: the server); a test keeps the two in sync.
+RULE_BOT_CHECKPOINT_PREFIX: Final[str] = "rule bot: "
+
+
+def _rule_bot_profile(state: dict[str, Any]) -> str | None:
+    """The profile name when the opponent is a rule bot, `None` otherwise."""
+    checkpoint = state.get("checkpoint")
+    if isinstance(checkpoint, str) and checkpoint.startswith(RULE_BOT_CHECKPOINT_PREFIX):
+        return checkpoint[len(RULE_BOT_CHECKPOINT_PREFIX) :]
+    return None
+
+
 def _render_brain(brain: dict[str, Any] | None) -> str:
     if brain is None:
         return ""
@@ -185,13 +300,17 @@ def _render_brain(brain: dict[str, Any] | None) -> str:
             if entry["out_of_domain"]
             else ""
         )
+        illegal_html = (
+            '<span class="illegal-tag">illegal here</span>' if not entry["legal"] else ""
+        )
         parts.append(
             f'<div class="{classes}">'
             f'<span class="token">{_esc(entry["token"])}</span>'
+            f'<span class="meaning">{_esc(_token_meaning(str(entry["token"])))}'
+            f"{tag_html}{illegal_html}</span>"
+            f'<span class="prob">{pct:g}%</span>'
             f'<span class="bar-track"><span class="bar-fill" '
             f'style="width:{width:g}%"></span></span>'
-            f'<span class="prob">{pct:g}%</span>'
-            f"{tag_html}"
             f"</div>"
         )
     return "".join(parts)
@@ -308,37 +427,68 @@ def _render_duel_replay_section(state: dict[str, Any]) -> str:
     )
 
 
-def _render_seat(
+def _render_seat_zone(
     seat: int,
     *,
+    place: str,
     name: str,
-    stacks: list[Any],
-    button_seat: Any,
-    to_act: Any,
+    state: dict[str, Any],
+    hole_html: str,
     status_text: str | None = None,
+    thinks: bool = False,
 ) -> str:
-    """`status_text` ("To act" / "Waiting") is only set in duel mode: the
+    """One seat of the felt: its plate (name, dealer button, stack), its
+    stack drawn as chips, its two hole cards, and the chips it has bet on
+    the current street (`street_bets_bb`, in front of it, towards the pot).
+
+    `status_text` ("To act" / "Waiting") is only set in duel mode: the
     opposing seat is a remote driver there, and the page must honestly say
-    whether it is playing — without ever showing its cards. Outside a duel,
-    `status_text=None` reproduces the standard rendering byte for byte."""
-    seat_classes = "seat" + (" to-act" if to_act == seat else "")
-    marker_hidden = "" if button_seat == seat else " hidden"
+    whether it is playing — without ever showing its cards.
+
+    `thinks`: the seat is driven by the model — its plate carries the
+    "thinking" indicator that `app.js` lights while a decision is on its
+    way (never in a duel, where no model plays)."""
+    stacks = state.get("stacks_bb") or [None, None]
     stack_value = stacks[seat] if seat < len(stacks) else None
+    bets = state.get("street_bets_bb")
+    bet_value = bets[seat] if isinstance(bets, list) and seat < len(bets) else None
+    to_act = state.get("to_act")
+    seat_classes = "seat" + (" to-act" if to_act == seat else "")
+    marker_hidden = "" if state.get("button_seat") == seat else " hidden"
     status_html = (
         f'<span class="seat-status" id="seat-status-{seat}">{_esc(status_text)}</span>'
         if status_text is not None
         else ""
     )
+    thinking_html = (
+        f'<span class="thinking" id="thinking-{seat}" hidden>'
+        '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>'
+        "thinking</span>"
+        if thinks
+        else ""
+    )
+    bet_label = f"{_fmt_bb(bet_value)} BB" if bet_value else ""
     return (
+        f'<div class="seat-zone {place}" id="zone-{seat}">'
         f'<div class="{seat_classes}" id="seat-{seat}">'
         '<div class="seat-head">'
         f'<span class="seat-name">{_esc(name)}</span>'
-        f'<span class="button-marker" id="button-marker-{seat}"{marker_hidden}>'
-        "BTN/SB</span>"
+        f'<span class="button-marker" id="button-marker-{seat}" '
+        f'title="Button — small blind"{marker_hidden}>D</span>'
         f"{status_html}"
         "</div>"
         f'<span class="stack">Stack <strong id="stack-{seat}">'
         f"{_fmt_bb(stack_value)}</strong> BB</span>"
+        f"{thinking_html}"
+        "</div>"
+        f'<div class="chips stack-chips" id="stack-chips-{seat}" aria-hidden="true">'
+        f"{_render_chips(stack_value)}</div>"
+        f'<div class="cards hole" id="hole-{seat}">{hole_html}</div>'
+        f'<div class="bet-spot" id="bet-{seat}">'
+        f'<span class="chips" id="bet-chips-{seat}" aria-hidden="true">'
+        f"{_render_chips(bet_value)}</span>"
+        f'<span class="bet-amount" id="bet-amount-{seat}">{_esc(bet_label)}</span>'
+        "</div>"
         "</div>"
     )
 
@@ -349,9 +499,13 @@ def _render_body(state: dict[str, Any]) -> str:
     The ids set here are the ones `app.js` targets (`getElementById`) for its
     own re-renders: a change of id here must be mirrored there.
 
-    Layout: the hero ("You") always sits AT THE BOTTOM of the felt, the
-    model at the top — except in spectator mode, where both seats are the
-    model and keep the order 0 (top) / 1 (bottom).
+    Layout: a real table seen from above — the hero ("You") always sits AT
+    THE BOTTOM of the felt, the model at the top — except in spectator
+    mode, where both seats are the model and keep the order 0 (top) /
+    1 (bottom). The opposing seat shows two face-down cards (`.card.down`,
+    with no code at all) as long as a hand is dealt; they only turn over in
+    `app.js`, on a `hand_result` — never in a duel, where the end of a hand
+    is a `sealed_hand_result` that does not carry them.
 
     Duel mode (`state.get("duel")`): this field is **not** a field of the
     `TableState` dataclass (`pokerlm/table/protocol.py`, outside this
@@ -364,12 +518,12 @@ def _render_body(state: dict[str, Any]) -> str:
     the end-of-game replay button (`_render_duel_replay_section`) — absent
     or false, it stays hidden.
     """
-    stacks = state.get("stacks_bb") or [None, None]
-    button_seat = state.get("button_seat")
     to_act = state.get("to_act")
     spectator = bool(state.get("spectator"))
     duel = bool(state.get("duel"))
     hero_seat = state.get("hero_seat")
+    hero_cards = state.get("hero_cards") or []
+    rule_bot = _rule_bot_profile(state)
 
     bottom_seat = 1 if spectator else (hero_seat if hero_seat in _SEATS else 0)
     top_seat = 1 - bottom_seat
@@ -382,6 +536,8 @@ def _render_body(state: dict[str, Any]) -> str:
             # driver playing over HTTP (duel mode). Naming it "PokerLM"
             # would lie about who is on the other side.
             return f"Remote driver — seat {seat}"
+        if rule_bot is not None:
+            return "You" if seat == bottom_seat else f"Rule bot — {rule_bot}"
         return "You" if seat == bottom_seat else "PokerLM"
 
     def seat_status(seat: int) -> str | None:
@@ -391,8 +547,23 @@ def _render_body(state: dict[str, Any]) -> str:
             return None
         return "To act" if to_act == seat else "Waiting"
 
+    def hole(seat: int) -> str:
+        # The seat whose view this state is (`hero_seat`) shows its cards;
+        # the other one shows backs, and only once a hand is dealt.
+        if seat == hero_seat:
+            return _render_cards(hero_cards)
+        return _render_card_backs(2) if hero_cards else ""
+
+    def model_seat(seat: int) -> bool:
+        return not duel and (spectator or seat != bottom_seat)
+
     brain = state.get("brain")
     brain_seat_html = f" — seat {brain['seat']}" if brain is not None else ""
+
+    score = state.get("session_score_bb")
+    score_cls = ""
+    if isinstance(score, (int, float)):
+        score_cls = ' class="pos"' if score > 0 else (' class="neg"' if score < 0 else "")
 
     header = (
         '<header class="topbar">'
@@ -402,46 +573,63 @@ def _render_body(state: dict[str, Any]) -> str:
         f'<span>Hand <strong id="hand-number">{_esc(state.get("hand_number"))}</strong></span>'
         f'<span>Street <strong id="street">{_esc(state.get("street"))}</strong></span>'
         "<span>Session score "
-        f'<strong id="session-score">{_fmt_bb(state.get("session_score_bb"))}</strong> BB</span>'
-        f'<span class="ckpt" title="{_esc(state.get("checkpoint"))}">'
-        f'<strong id="checkpoint">{_esc(state.get("checkpoint"))}</strong></span>'
+        f'<strong id="session-score"{score_cls}>{_fmt_bb(score)}</strong> BB</span>'
         "</div>"
         "</header>"
     )
 
-    felt = (
-        '<div class="felt">'
-        + _render_seat(
-            top_seat,
-            name=seat_name(top_seat),
-            stacks=stacks,
-            button_seat=button_seat,
-            to_act=to_act,
-            status_text=seat_status(top_seat),
-        )
-        + '<div class="board-zone">'
-        f'<div id="board" class="cards cards-board">{_render_cards(state.get("board", []))}</div>'
-        f'<div class="pot-chip">Pot <strong id="pot">{_fmt_bb(state.get("pot_bb"))}</strong>'
-        " BB</div>"
+    pot = state.get("pot_bb")
+    bets = state.get("street_bets_bb")
+    middle_pot = pot
+    if isinstance(pot, (int, float)) and isinstance(bets, list):
+        middle_pot = max(0.0, pot - sum(b for b in bets if isinstance(b, (int, float))))
+
+    hero_tag = "To act" if spectator else "Your cards"
+    center = (
+        '<div class="table-center">'
+        '<div class="deck" id="deck" aria-hidden="true">'
+        '<span class="card down"><span class="card-back"></span></span>'
+        '<span class="card down"><span class="card-back"></span></span>'
         "</div>"
-        '<div class="hero-zone">'
-        f'<div id="hero-cards" class="cards cards-lg">{_render_cards(state.get("hero_cards", []))}</div>'
-        '<span class="hero-tag">'
-        f'{"To act" if spectator else "Your cards"} · '
-        f'<strong id="hero-position">{_esc(state.get("hero_position"))}</strong>'
-        "</span>"
+        f'<div id="board" class="cards cards-board">{_render_board(state.get("board", []))}</div>'
+        '<div class="pot-zone" id="pot-zone">'
+        f'<span class="chips pot-chips" id="pot-chips" aria-hidden="true">{_render_chips(middle_pot)}</span>'
+        f'<span class="pot-chip">Pot <strong id="pot">{_fmt_bb(pot)}</strong> BB</span>'
+        "</div>"
+        '<div class="turn-line">'
+        f'<span class="hero-tag">{hero_tag} · '
+        f'<strong id="hero-position">{_esc(state.get("hero_position"))}</strong></span>'
         '<span class="to-call">To call '
         f'<strong id="to-call">{_fmt_bb(state.get("to_call_bb"))}</strong> BB</span>'
         "</div>"
-        + _render_seat(
+        '<div class="table-msg" id="table-msg" role="status" hidden></div>'
+        "</div>"
+    )
+
+    felt = (
+        '<div class="table-rail">'
+        '<div class="felt" id="felt">'
+        + _render_seat_zone(
+            top_seat,
+            place="seat-top",
+            name=seat_name(top_seat),
+            state=state,
+            hole_html=hole(top_seat),
+            status_text=seat_status(top_seat),
+            thinks=model_seat(top_seat),
+        )
+        + center
+        + _render_seat_zone(
             bottom_seat,
+            place="seat-bottom",
             name=seat_name(bottom_seat),
-            stacks=stacks,
-            button_seat=button_seat,
-            to_act=to_act,
+            state=state,
+            hole_html=hole(bottom_seat),
             status_text=seat_status(bottom_seat),
+            thinks=model_seat(bottom_seat),
         )
         + "</div>"
+        "</div>"
     )
 
     # Hand over (`to_act` null): without this button, the player has no way
@@ -464,22 +652,35 @@ def _render_body(state: dict[str, Any]) -> str:
         "</div>"
     )
 
-    # The "brain" panel has no reason to exist in a duel: no model plays,
-    # so there is nothing to instrument (duel mode).
+    # The "brain" panel has no reason to exist in a duel (no model plays) nor
+    # against a rule bot (it has no distribution over tokens): there is
+    # nothing to instrument.
     brain_panel_html = (
         ""
-        if duel
+        if duel or rule_bot is not None
         else (
             '<div class="brain-panel">'
             f'<h2>Brain — the next token<span id="brain-seat">{brain_seat_html}</span></h2>'
+            '<p class="brain-sub">The model\'s raw distribution over its next '
+            "action, before any legality mask — top entries only.</p>"
             f'<div id="brain-entries" class="brain-entries">{_render_brain(brain)}</div>'
             '<p class="brain-legend">'
-            "Greyed out = illegal here. Hatched = pot-fraction bucket, never seen "
+            '<span class="key key-illegal"></span>Greyed out = illegal here. '
+            '<span class="key key-ood"></span>Hatched = pot-fraction bucket, never seen '
             "in training (100% of the corpus sizings are multiples "
             "of BB)."
             "</p>"
             "</div>"
         )
+    )
+
+    # A rule bot is not a model: the footer names it as the opponent.
+    footer_label = "Opponent" if rule_bot is not None else "Model"
+    footer = (
+        '<footer class="footbar">'
+        f'<span class="ckpt" title="{_esc(state.get("checkpoint"))}">{footer_label} '
+        f'<strong id="checkpoint">{_esc(state.get("checkpoint"))}</strong></span>'
+        "</footer>"
     )
 
     return (
@@ -510,6 +711,7 @@ def _render_body(state: dict[str, Any]) -> str:
         "</div>"
         "</aside>"
         "</main>"
+        + footer
     )
 
 

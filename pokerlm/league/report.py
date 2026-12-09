@@ -44,6 +44,14 @@ with the pre-registered paired comparisons; its conventions are written there.
 The whole module — and the `pokerlm.league.run` import chain behind `--report` —
 stays free of `torch` and of any network client.
 
+# The rule-based opponents (`--report <dir> --vs-pokerlm`)
+
+The last section of this module reads the journals written by `--play-witnesses --witnesses <list>`
+and prints one line per adversary (the three rule-based profiles, then the two free controls),
+from PokerLM's side: the adversary is `agent_a` of every pair, so PokerLM's pair score is the
+opposite of the journal's. Same PURE contract as `--report`: byte-identical from one call to the
+next, no `torch`, no network.
+
 # Honesty of the ranking — overlapping CIs ⇒ "inconclusive"
 
 `compare_ranked` compares each model with its immediate neighbour in the
@@ -68,6 +76,7 @@ import numpy as np
 from .bench import journal_files, read_journal
 from .campaign import OPPONENTS, PRIMARY_COMPARISONS, SIZES, ConfigError
 from .match import ORIENTATION_DIRECT, ORIENTATION_MIRROR, STATUS_ABORTED
+from .rulebots import PROFILES
 
 #: Number of bootstrap draws — ">= 10,000" required for a stable CI.
 BOOTSTRAP_RESAMPLES = 10_000
@@ -888,6 +897,129 @@ def format_matrix_report(directory: Path, config: AnalysisConfig) -> str:
     return "\n".join(out)
 
 
+# ── The rule-based opponents against PokerLM ──────────────────────────────────
+
+#: Alpha of the Holm family of the three profiles (and, divided by 3, of the MDE that sizes it).
+VS_ALPHA = 0.05
+#: A control whose PokerLM BB/100 against `always-fold` lies in this range is a working chain.
+CHAIN_RANGE = (65.6, 75.6)
+#: Share of excluded seeds above which a sensitivity line is printed.
+SENSITIVITY_THRESHOLD = 0.005
+
+
+class VsPokerLMError(ValueError):
+    """A journal directory that `--report --vs-pokerlm` refuses to read (usage error, exit 2)."""
+
+
+def _read_adversary_journals(directory: Path) -> None:
+    """Checks the vocabulary and the uniqueness of the deal lines of a directory: a `model` outside the
+    adversaries, an `opponent` other than pokerlm, or two lines of the same (model, seed, orientation)
+    (two run ids in one report) is an error, never silently merged."""
+    seen: Set[Tuple[str, int, str]] = set()
+    for path in journal_files(directory):
+        for _number, row in read_journal(path):
+            if row is None:
+                continue
+            model, seed, orientation = row.get("model"), row.get("seed"), row.get("orientation")
+            if not (isinstance(model, str) and model and isinstance(seed, int) and not isinstance(seed, bool)
+                    and orientation in (ORIENTATION_DIRECT, ORIENTATION_MIRROR)):
+                continue  # not a deal line
+            if model not in PROFILES + WITNESSES:
+                raise VsPokerLMError(
+                    f"{path.name}: model {model!r} is not an adversary (expected among {list(PROFILES + WITNESSES)})"
+                )
+            if row.get("opponent", POKERLM) != POKERLM:
+                raise VsPokerLMError(f"{path.name}: line of {model!r} played against {row.get('opponent')!r}, not {POKERLM}")
+            key = (model, seed, orientation)
+            if key in seen:
+                raise VsPokerLMError(
+                    f"duplicate line for {model} seed {seed} {orientation} ({path.name}): "
+                    "a report reads one run id only"
+                )
+            seen.add(key)
+
+
+def format_vs_pokerlm_report(directory: Path) -> str:
+    """The text printed by `--report <dir> --vs-pokerlm`: per adversary, the statistics of PokerLM against it.
+    Raises `VsPokerLMError` for a directory it refuses. Byte-for-byte deterministic."""
+    directory = Path(directory)
+    _read_adversary_journals(directory)
+    cells, _skipped = load_cells(directory)
+    present = [name for name in PROFILES + WITNESSES if (name, POKERLM) in cells]
+    if not present:
+        raise VsPokerLMError(f"no adversary journal found under {directory}")
+    # PokerLM's pair score against an adversary is the opposite of the adversary's.
+    scores = {name: [-score for score in cells[(name, POKERLM)].pair_scores()] for name in present}
+    stats = {name: compute_stat(scores[name], alpha=VS_ALPHA) for name in present}
+    profiles = [name for name in present if name in PROFILES]
+    holm = dict(zip(profiles, holm_adjust([stats[name].p for name in profiles])))
+
+    def label(name: str) -> str:
+        if name not in holm:
+            return "descriptive"
+        p = holm[name]
+        if p is None or p >= VS_ALPHA:
+            return VERDICT_INCONCLUSIVE
+        return "PokerLM wins" if stats[name].bb_per_100 > 0 else "PokerLM loses"
+
+    out: List[str] = [
+        "Rule-based opponents against PokerLM",
+        "",
+        "Unit: the duplicate pair (2 hands). Figures are PokerLM's: positive BB/100 means PokerLM is ahead. "
+        f"95% CI: bootstrap over pairs ({BOOTSTRAP_RESAMPLES} resamples, fixed seed {BOOTSTRAP_SEED}); p two-sided.",
+        f"The three profiles share one Holm family (alpha {VS_ALPHA:g}); the free controls are descriptive. "
+        "An excluded seed has an aborted orientation: it is dropped and counted, never scored as 0.",
+        "A gap is called only when its Holm p is below alpha; otherwise it is an inconclusive gap, never an equality.",
+        "",
+        _row(["Adversary", "Pairs", "Excluded seeds", "BB/100", "95% CI", "p", "SE", "MDE", "MDE at alpha/3", "Holm p",
+              "Reading"]),
+        "|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for name in present:
+        stat, cell = stats[name], cells[(name, POKERLM)]
+        third = compute_stat(scores[name], alpha=VS_ALPHA / 3.0).mde if name in PROFILES else None
+        out.append(_row([
+            name, str(stat.n_pairs), str(len(cell.aborted_seeds)), _num_text(stat.bb_per_100, signed=True),
+            _ci_text(stat), _num_text(stat.p, 3), _num_text(stat.se), _num_text(stat.mde),
+            "n/a" if third is None else _num_text(third), _num_text(holm.get(name), 3), label(name),
+        ]))
+
+    incomplete = [(name, cells[(name, POKERLM)].unscored) for name in present if cells[(name, POKERLM)].unscored]
+    out += ["", *(f"Incomplete pairs, {name}: {count} seed(s) without both orientations, not scored." for name, count in incomplete)]
+
+    if "always-fold" in stats and stats["always-fold"].bb_per_100 is not None:
+        value = stats["always-fold"].bb_per_100
+        inside = CHAIN_RANGE[0] <= value <= CHAIN_RANGE[1]
+        out += [
+            f"Chain control: PokerLM against always-fold {_num_text(value, signed=True)} BB/100, "
+            f"expected between {CHAIN_RANGE[0]} and {CHAIN_RANGE[1]}: {'inside' if inside else 'outside'}",
+        ]
+        if not inside:
+            out.append("No verdict is read before this gap is diagnosed.")
+    else:
+        out.append("Chain control: no always-fold journal to check the measurement chain.")
+
+    for name in present:
+        cell = cells[(name, POKERLM)]
+        excluded, seen = len(cell.aborted_seeds), len(cell.seen_seeds)
+        if not scores[name] or seen == 0 or excluded / seen <= SENSITIVITY_THRESHOLD:
+            continue
+        worst = min(scores[name])
+        stressed_scores = scores[name] + [worst] * excluded
+        stressed = compute_stat(stressed_scores, alpha=VS_ALPHA)
+        stressed_holm = None
+        if name in holm:
+            family = [stressed.p if other == name else stats[other].p for other in profiles]
+            stressed_holm = dict(zip(profiles, holm_adjust(family)))[name]
+        out.append(
+            f"Sensitivity, {name}: {excluded} of {seen} seeds excluded ({100.0 * excluded / seen:.1f}%); "
+            f"counted at PokerLM's worst pair score {_num_text(worst, signed=True)}: "
+            f"BB/100 {_num_text(stressed.bb_per_100, signed=True)} {_ci_text(stressed)}, "
+            f"Holm p {_num_text(stressed_holm, 3)}"
+        )
+    return "\n".join(out)
+
+
 __all__ = [
     "BOOTSTRAP_RESAMPLES",
     "BOOTSTRAP_SEED",
@@ -910,6 +1042,8 @@ __all__ = [
     "compute_stat",
     "derive_pokerlm_cells",
     "format_matrix_report",
+    "format_vs_pokerlm_report",
+    "VsPokerLMError",
     "holm_adjust",
     "load_analysis_config",
     "load_cells",

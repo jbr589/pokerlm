@@ -113,6 +113,9 @@ class PublicSnapshot:
     to_call_bb: float
     call_target_bb: float
     street_cap_bb: float
+    #: What each seat has put in on the CURRENT street (blinds included
+    #: preflop) — public information, the chips in front of each seat.
+    street_bets_bb: List[float] = field(default_factory=lambda: [0.0, 0.0])
 
 
 @dataclass
@@ -276,6 +279,7 @@ class Engine:
             to_call_bb=max(0.0, h.level - h.street_in[seat]),
             call_target_bb=h.level,
             street_cap_bb=STARTING_STACK_BB - h.committed[seat],
+            street_bets_bb=[h.street_in[0], h.street_in[1]],
         )
 
     # ── Legal actions ────────────────────────────────────────────────────────

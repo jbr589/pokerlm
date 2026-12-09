@@ -290,3 +290,60 @@ python3 -m pokerlm league --config data/claude-bench/campaign.toml \
 `--budget-usd` is a cumulative cap shared through the ledger (a run refuses a pair whose reserved cost would pass
 it), `--estimate` prints the worst-case cost of the campaign without any call, and `--stop-at <ISO-8601>` stops
 between two pairs. The campaign configuration and every prompt and price it used are in `campaign.toml`.
+
+## Exploratory extension (decided after reading the results above)
+
+**Not a primary result.** After the intervals above had been read, one more cell was played to narrow the interval
+of C1: `claude-opus-4-8` against PokerLM, 1,500 new duplicate pairs on seeds 1750 to 3249 (disjoint from the
+seeds 1000 to 1749 above), with the same checkpoint, prompt, settings and prices. It lives in its own directory,
+`data/claude-bench-x/`, with its own configuration and ledger. Its design and analysis were fixed in
+`data/claude-bench-x/PRE-REGISTERED.md` and merged before any of its pairs was played. The campaign above was
+neither extended nor rewritten. C1 to C4 keep the values and the Holm correction printed above, and are not
+corrected again. Nothing in this section changes their conclusions.
+
+Two analyses were registered, both with the statistics used above (bootstrap over pairs, 10,000 resamples, fixed
+seed 20261008, 95 % intervals, no multiplicity correction). Command: `exploratory_analysis.py` (see "Reproduce"
+below), which first checks that the seeds are disjoint and that every `meta.json` of both cells records the same
+checkpoint, prompt, `max_tokens` and PokerLM temperature:
+
+| Id | Analysis | Pairs | BB/100 | 95% CI | p | SE | MDE | Verdict vs 0 |
+|---|---|---:|---:|---|---:|---:|---:|---|
+| C1 (above, unchanged) | original cell alone, seeds 1000-1749 | 750 | +3.40 | [-55.37, +61.23] | 0.9061 | 29.61 | 82.96 | inconclusive gap |
+| X1 | extension cell alone, seeds 1750-3249 | 1500 | +42.28 | [+1.93, +84.63] | 0.0406 | 21.38 | 59.90 | conclusive |
+| X2 | exploratory aggregate, both cells pooled | 2250 | +29.32 | [-4.40, +63.08] | 0.0884 | 17.34 | 48.58 | inconclusive gap |
+
+How to read it:
+
+- **X1 alone** has an interval that excludes 0, but only just (lower bound +1.93, unadjusted p 0.0406). The
+  extension was decided after the first result was known. Read alone, X1 is a second sample, not a confirmation.
+- **X2, the pooled 2,250 pairs**, is the best estimate this data gives: +29.32 BB/100, with an interval that still
+  contains 0. With all the data, `claude-opus-4-8` against PokerLM is **not distinguishable from break-even**. A
+  real edge below about 49 BB/100 (the MDE of X2) could easily go unnoticed.
+- The intervals of C1 and X1 overlap widely, from +1.93 to +61.23. No test of their difference was registered,
+  and none is reported.
+- `--report data/claude-bench-x --matrix` prints X1's row under its fixed "Primary comparisons" heading, with a
+  Holm column (the configuration loader requires a non-empty `primary` list). By pre-registration that row is
+  exploratory. The Holm label there is mechanical and is not a primary conclusion.
+
+Quality and spend of the extension: 7,332 calls, all `ok`, all ending on `end_turn`, 0 off-format, 0 retries,
+0 fallback, 0 aborted line, 0 rate-limit response, 0 error call. Every call returned the model id
+`claude-opus-4-8`, and the longest raw answer was 6 characters (`descriptive_counts.py` on
+`data/claude-bench-x`). The four fragments (run ids `claude-bench-x-a` to `-d`, 375 pairs each) ran concurrently
+and all ended `completed`. **Real cost: 39.250785 USD**. It is the same in the journals, in the four `meta.json` and in
+the `settle` lines of the extension's ledger (1,500 pairs settled, 0 open reservation). The sum of the call
+latencies is 76.5 min. This spend is in addition to the 45.206013 USD of the pilot and campaign (see "Spend").
+It is recorded in its own ledger, `data/claude-bench-x/ledger.jsonl`.
+
+Reproduce (journals only: no key, no network, no checkpoint):
+
+```sh
+python3 data/claude-bench-x/exploratory_analysis.py \
+    --original data/claude-bench --extension data/claude-bench-x \
+    --ledger data/claude-bench-x/ledger.jsonl
+python3 -m pokerlm league --report data/claude-bench-x --matrix --config data/claude-bench-x/campaign.toml
+python3 -m pokerlm league --verify-journals data/claude-bench-x
+python3 data/claude-bench/descriptive_counts.py data/claude-bench-x --ledger data/claude-bench-x/ledger.jsonl
+```
+
+`--verify-journals data/claude-bench-x` prints **3,000 OK, 0 KO**, 0 aborted lines, 0 skipped for missing
+actions, and 3,000 "skipped, not a deal line" (the lines of `ledger.jsonl`, which sits in the directory: expected).

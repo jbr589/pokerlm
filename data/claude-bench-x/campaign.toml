@@ -1,0 +1,69 @@
+# Campaign configuration of the EXPLORATORY EXTENSION of the "Claude bench":
+# one more cell, claude-opus-4-8 against pokerlm, on 1,500 new duplicate pairs.
+# Read by `python -m pokerlm league --config <this file>`.
+#
+# This extension was decided AFTER the results of the original campaign
+# (`data/claude-bench/`, RESULTS.md of 2026-12-07) had been read. The original
+# campaign is neither extended nor rewritten: its configuration, journals and
+# conclusions (C1 to C4, Holm-corrected) stay as they are. Nothing measured here
+# is a primary result. The analysis plan is fixed in PRE-REGISTERED.md, next to
+# this file, before any pair of this extension is played.
+
+[campaign]
+# Seeds 1750 .. 3249: disjoint from the original campaign (1000 .. 1749) and
+# from its pilot (1000 .. 1009). Fixed before the run, never extended.
+seed_base = 1750
+pairs = 1500
+
+# Same reference checkpoint as the original campaign.
+checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+
+# Same frozen prompt as the original campaign (pokerlm/league/prompt.py, untouched):
+#   sha256(SYSTEM_PROMPT)               ef0388fb17f84a8a4c1cff2b1ce8262ab475d7d867e69ade21c9ece82923c9fd
+prompt_label = "league-v1"
+
+# Same sampling as the original campaign: pokerlm at 0.8; the API temperature
+# default (1.0) is recorded, never sent; no thinking, no effort level sent.
+pokerlm_temperature = 0.8
+api_temperature_default = 1.0
+
+# Same measured bounds as the original campaign (see data/claude-bench/campaign.toml
+# for how they were measured).
+max_tokens = 16
+decisions_max_per_deal = 48
+input_tokens_max_per_call = 1800
+
+# Same transport and safety settings as the original campaign.
+call_timeout_s = 60
+client_max_retries = 3
+circuit_breaker_k = 5
+
+# --- Model ------------------------------------------------------------------------
+# The one model of the extension, with the id, prices and defaults of the original
+# campaign (prices read on the vendor pricing page on 2026-12-07).
+[[models]]
+id = "claude-opus-4-8"
+size = "large"
+provider = "anthropic"
+input_usd_per_mtok = 5.0
+output_usd_per_mtok = 25.0
+priced_on = "2026-12-07"
+source_note = "vendor pricing page, retrieved 2026-12-07"
+default_thinking = "off (adaptive thinking runs only when the request sets it; with thinking off the model may write reasoning into its visible answer, which the pilot's off-format threshold measures)"
+default_effort = "high"
+# Reservation per pair taken over from the original pilot (most expensive pair
+# seen 0.0438 USD). Cell cap: the original cell cost 19.95 USD for 750 pairs,
+# i.e. about 40 USD projected for 1,500 pairs; 45 USD caps the cell.
+reservation_pair_usd = 0.07
+cell_cap_usd = 45.0
+
+# --- Analysis -------------------------------------------------------------------
+[analysis]
+# The configuration loader requires a non-empty `primary` list. "C1" here only
+# makes `--report --matrix` print the BB/100 of the one cell against 0 (its row
+# is printed under the report's "Primary comparisons" heading, a fixed label of
+# the report). By pre-registration (PRE-REGISTERED.md) NOTHING in this extension
+# is primary: every figure is exploratory and the original C1 to C4 are not
+# corrected again.
+primary = ["C1"]
+alpha = 0.05

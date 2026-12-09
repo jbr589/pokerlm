@@ -658,6 +658,19 @@ def test_duel_state_is_per_seat_and_never_shows_the_other_hand(duel_server):
         assert card not in json.dumps(state1)
 
 
+def test_duel_street_bets_are_public_and_identical_in_both_views(duel_server):
+    """`street_bets_bb` (the chips in front of each seat) is public: both
+    seats' views carry the SAME values, and they agree with the pot — the
+    additive field reaches remote drivers too, so it must leak nothing
+    seat-specific."""
+    server, _host, _port = duel_server
+    state0 = server.game.current_state(0)
+    state1 = server.game.current_state(1)
+    assert state0["street_bets_bb"] == state1["street_bets_bb"]
+    assert sorted(state0["street_bets_bb"]) == [0.5, 1.0], "preflop: the two blinds"
+    assert state0["pot_bb"] == pytest.approx(sum(state0["street_bets_bb"]))
+
+
 def test_duel_apply_action_out_of_turn_is_refused(duel_server):
     """One driver cannot play in the other's place."""
     server, _host, _port = duel_server
@@ -1203,15 +1216,27 @@ def test_duel_index_without_token_leaks_no_card_of_either_seat(duel_server):
 
 
 def test_duel_index_with_a_token_serves_that_seats_page(duel_server):
+    """Occurrences are counted against the STATIC shell of the page
+    (`render_page` on an empty state), not searched for as bare substrings:
+    the inlined CSS and `app.js` contain, by accident, runs identical to
+    card codes (`Th` in "The", `Ac` in "Actions", `5d` in a colour, `3s` in
+    a duration). A bare `card not in body` would then be red or green
+    depending on which cards the seed dealt — see
+    `tests/test_ui_duel.py::_page_shell`, which settled the same problem
+    the same way. One occurrence more than the shell = one coming from the
+    served state."""
+    from pokerlm.ui.page import render_page
+
+    shell = render_page(json.dumps({}))
     server, host, port = duel_server
     tokens = server.seat_tokens
     status, body = _get_text(host, port, f"/{_query(seat=0, token=tokens[0])}")
     assert status == 200
     assert "__BOOTSTRAP__" in body
     for card in server.game.current_state(0)["hero_cards"]:
-        assert card in body
+        assert body.count(card) > shell.count(card), f"seat 0's page does not show its card {card}"
     for card in server.game.current_state(1)["hero_cards"]:
-        assert card not in body, "seat 0's page carries a card of seat 1"
+        assert body.count(card) <= shell.count(card), "seat 0's page carries a card of seat 1"
 
 
 def test_duel_index_with_a_wrong_token_serves_nothing(duel_server):

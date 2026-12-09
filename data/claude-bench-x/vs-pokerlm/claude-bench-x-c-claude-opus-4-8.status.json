@@ -1,0 +1,11 @@
+{
+  "cost_usd_by_key": {
+    "claude-opus-4-8": 9.750925
+  },
+  "done": 375,
+  "last_error": null,
+  "marker": 376,
+  "stop_reason": "completed",
+  "total": 375,
+  "updated_at": "2026-12-07T18:56:17.673601+00:00"
+}

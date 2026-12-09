@@ -354,6 +354,7 @@ def _build_table_state(
         board=engine.board,
         pot_bb=snap.pot_bb,
         stacks_bb=snap.stacks_bb,
+        street_bets_bb=list(snap.street_bets_bb),
         button_seat=engine.button_seat,
         hero_seat=hero_seat,
         hero_position=hero_view[5],
@@ -394,11 +395,36 @@ def _build_hand_result(engine: Engine, *, hero_seat: int) -> HandResult:
     )
 
 
+#: `TableState.checkpoint` when the opponent is a rule bot: this prefix, then
+#: the profile name. The page reads it to hide the "brain" panel and to name
+#: the opponent (`pokerlm.ui.page.RULE_BOT_CHECKPOINT_PREFIX` is its copy,
+#: kept in sync by a test). The protocol itself is unchanged.
+RULE_BOT_CHECKPOINT_PREFIX: Final[str] = "rule bot: "
+
+#: Multiplier of the deal seed of a rule bot: `seed * RULE_BOT_DEAL_SEED_STRIDE
+#: + hand number`, so that two sessions seeded differently never share a deal
+#: seed over any realistic number of hands.
+RULE_BOT_DEAL_SEED_STRIDE: Final[int] = 1_000_003
+
+
+def rule_bot_label(profile: str) -> str:
+    """The `TableState.checkpoint` string of a session against `profile`."""
+    return f"{RULE_BOT_CHECKPOINT_PREFIX}{profile}"
+
+
 class LiveGame:
     """The real game: one session = one `Engine`, with a fixed human seat
-    (`hero_seat`) and a model seat (`ModelAgent`, `pokerlm/ui/agent.py`).
-    The button alternates every hand (`Engine.start_new_hand`); `hero_seat`,
-    for its part, never moves within a session.
+    (`hero_seat`) and an opposing seat: the model (`ModelAgent`,
+    `pokerlm/ui/agent.py`) or, with `deal_seed_base`, a rule bot
+    (`pokerlm.league.rulebots.RuleBotAgent`). The button alternates every hand
+    (`Engine.start_new_hand`); `hero_seat`, for its part, never moves within
+    a session.
+
+    Against a rule bot (`deal_seed_base` is not `None`): the bot is reseeded
+    at the start of **every** hand with `deal_seed_base * 1_000_003 + hand
+    number` (`reset_for_deal`), so a session replays exactly from its seeds;
+    its decisions carry no `snapshot`, hence no `brain_snapshot` is ever
+    published and `TableState.brain` stays `None`.
 
     `_lock` serialises every mutation (same contract as `StubGame`): one
     game per server, by design and documented.
@@ -412,6 +438,7 @@ class LiveGame:
         hero_seat: int,
         checkpoint: str,
         publish: Callable[[str], None],
+        deal_seed_base: Optional[int] = None,
     ) -> None:
         self._lock = threading.Lock()
         self._engine = engine
@@ -419,11 +446,12 @@ class LiveGame:
         self._hero_seat = hero_seat
         self._checkpoint = checkpoint
         self._publish = publish
+        self._deal_seed_base = deal_seed_base
         self._action_history: List[str] = []
         self._logged_board_len = 0
         self._brain: Optional[BrainSnapshot] = None
         with self._lock:
-            self._engine.start_new_hand()
+            self._start_hand_locked()
             self._advance_locked()
 
     def current_state(self) -> dict:
@@ -447,11 +475,20 @@ class LiveGame:
             self._action_history = []
             self._logged_board_len = 0
             self._brain = None
-            self._engine.start_new_hand()
+            self._start_hand_locked()
             self._advance_locked()
             return asdict(self._table_state_locked())
 
-    # ── Model seat loop ───────────────────────────────────────────────────
+    def _start_hand_locked(self) -> None:
+        """Deals the next hand; a rule bot is reseeded for it (after the deal,
+        its seed depends on the hand number)."""
+        self._engine.start_new_hand()
+        if self._deal_seed_base is not None:
+            self._agent.reset_for_deal(
+                self._deal_seed_base * RULE_BOT_DEAL_SEED_STRIDE + self._engine.hand_number
+            )
+
+    # ── Opposing seat loop ────────────────────────────────────────────────
 
     def _advance_locked(self) -> None:
         """Caller must have acquired `_lock`. Makes the model play as long as
@@ -468,9 +505,13 @@ class LiveGame:
             if seat is None or seat == self._hero_seat:
                 break
             decision = self._agent.decide(self._engine, seat)
-            self._brain = decision.snapshot
+            # A rule bot has no distribution to show: no `snapshot`, nothing
+            # to publish before the state resulting from its action.
+            snapshot = getattr(decision, "snapshot", None)
+            self._brain = snapshot
             self._log_action(seat, decision.applied)
-            self._publish(to_json(decision.snapshot))
+            if snapshot is not None:
+                self._publish(to_json(snapshot))
             if self._engine.to_act is not None and self._engine.to_act != self._hero_seat:
                 # The model speaks again immediately (street transition):
                 # intermediate state, published before continuing the loop —
@@ -1851,8 +1892,16 @@ class UIServer(ThreadingHTTPServer):
         spectator_speed: str = DEFAULT_SPECTATOR_SPEED,
         duel: bool = False,
         duel_hands: int = DEFAULT_DUEL_HANDS,
+        rule_bot: Optional[str] = None,
     ) -> None:
-        """`model=None` (default): stub game (`StubGame`), the standard
+        """`rule_bot=<profile>`: the opposing seat is a rule bot
+        (`pokerlm.league.rulebots`, a name of `PROFILES`; any other value is a
+        `ValueError`), played by a `LiveGame` with a fixed human seat — no
+        model: `model` is ignored and `torch` is never imported; `model_seed` (default
+        `seed`) seeds the bot's deals, `checkpoint_origin` defaults to
+        `rule_bot_label(profile)`. Like `duel`, tested before `model is None`.
+
+        `model=None` (default): stub game (`StubGame`), the standard
         behaviour — **unchanged**, it is what `tests/test_ui_server.py`
         exercises. `model=<loaded PokerGPT>`, `spectator=False` (default):
         real engine (`LiveGame`, `pokerlm.table.engine.Engine` x
@@ -1877,6 +1926,12 @@ class UIServer(ThreadingHTTPServer):
                 f"UIServer refuses interface {host!r} — expected one of "
                 f"{sorted(LOCAL_HOSTS)} (dev-only server, never exposed to the network)"
             )
+        if rule_bot is not None:
+            from pokerlm.league.rulebots import PROFILES  # pure numpy: no torch
+
+            if rule_bot not in PROFILES:
+                # Closed vocabulary: refused before a socket is opened.
+                raise ValueError(f"unknown rule bot profile {rule_bot!r} — expected one of {PROFILES}")
         super().__init__(server_address, UIRequestHandler)
         self.broker = _EventBroker()
         #: One token per seat, drawn at startup — **only** in a duel: it is
@@ -1897,6 +1952,17 @@ class UIServer(ThreadingHTTPServer):
                 publish=self.broker.publish,
                 seed=seed,
                 max_hands=duel_hands,
+            )
+        elif rule_bot is not None:
+            from pokerlm.league.rulebots import RuleBotAgent  # pure numpy: no torch
+
+            self.game = LiveGame(
+                engine=Engine(seed=seed),
+                agent=RuleBotAgent(rule_bot),
+                hero_seat=hero_seat,
+                checkpoint=checkpoint_origin or rule_bot_label(rule_bot),
+                publish=self.broker.publish,
+                deal_seed_base=model_seed if model_seed is not None else seed,
             )
         elif model is None:
             self.game = StubGame(seed=seed, fixture_path=fixture_path)

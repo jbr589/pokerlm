@@ -37,6 +37,15 @@ under a directory and counts OK / KO.
 The directory layout read here and by `pokerlm.league.report` is the one the
 campaign writes: `*.jsonl` directly under the directory (the free controls
 played by `--play-witnesses`) and under its `vs-<opponent>/` sub-directories.
+
+# Rule-based seats
+
+A line whose `model` is a rule-based profile (`pokerlm.league.rulebots.PROFILES`) is replayed
+one step further: the profile is the `agent_a` of the pair (seat 0 of a `direct` line, seat 1 of a
+`mirror` one), and at each of its turns `RuleBotAgent(model)` — `reset_for_deal(seed)` called once,
+the engine rebuilt action by action — must play exactly the logged token, otherwise the line is a
+KO (`bot decision mismatch`). No `torch` is needed. The replay must run on the machine of the
+campaign: the order inside `numpy.argpartition` is not guaranteed across CPUs and numpy builds.
 """
 
 from __future__ import annotations
@@ -179,13 +188,29 @@ class ReplayError(ValueError):
     """A journal line that does not replay on the engine."""
 
 
-def _play_actions(seed: object, actions: object, *, complete: bool) -> Engine:
+def _rule_bot_of(row: Mapping[str, Any]) -> Optional[Tuple[Any, int]]:
+    """`(agent, seat)` of the rule-based seat a line names, `None` for any other line. The bot is
+    `agent_a` of the pair: seat 0 when the line is `direct`, seat 1 when it is `mirror`."""
+    from .rulebots import PROFILES, RuleBotAgent
+
+    model = row.get("model")
+    if not isinstance(model, str) or model not in PROFILES:
+        return None
+    seat = {"direct": 0, "mirror": 1}.get(row.get("orientation"))
+    if seat is None:
+        raise ReplayError(f"rule-based line with an unknown orientation: {row.get('orientation')!r}")
+    return RuleBotAgent(model), seat
+
+
+def _play_actions(seed: object, actions: object, *, complete: bool, bot: Optional[Tuple[Any, int]] = None) -> Engine:
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ReplayError(f"seed is not an integer: {seed!r}")
     if not isinstance(actions, list):
         raise ReplayError("the line has no `actions` list")
     engine = Engine(seed=seed)
     engine.start_new_hand()
+    if bot is not None:
+        bot[0].reset_for_deal(seed)
     for index, entry in enumerate(actions):
         if not (isinstance(entry, (list, tuple)) and len(entry) == 2):
             raise ReplayError(f"action #{index} is not a [seat, token] pair: {entry!r}")
@@ -197,7 +222,18 @@ def _play_actions(seed: object, actions: object, *, complete: bool) -> Engine:
         if engine.to_act != seat:
             raise ReplayError(f"action #{index}: seat {seat} acts but it is seat {engine.to_act}'s turn")
         try:
-            applied = engine.apply_action(token)
+            if bot is not None and seat == bot[1]:
+                # The bot plays on the engine itself: its token, once applied, must be the logged one.
+                applied = bot[0].decide(engine, seat).applied
+                if applied.token != token:
+                    raise ReplayError(
+                        f"action #{index}: bot decision mismatch — logged {token!r}, {bot[0].profile} plays "
+                        f"{applied.token!r}"
+                    )
+            else:
+                applied = engine.apply_action(token)
+        except ReplayError:
+            raise
         except Exception as exc:  # noqa: BLE001 — any refusal of the engine is a KO
             raise ReplayError(f"action #{index} {token!r} is illegal: {exc}") from exc
         if applied.token != token:
@@ -223,7 +259,7 @@ def replay_deal(row: Mapping[str, Any]) -> Tuple[float, float]:
     `net_bb_llm_seat0` / `net_bb_llm_seat1` (and `net_bb`, when present)."""
     if row.get("status") == "aborted":
         raise ReplayError("an aborted line has no finished hand to replay")
-    engine = _play_actions(row.get("seed"), row.get("actions"), complete=True)
+    engine = _play_actions(row.get("seed"), row.get("actions"), complete=True, bot=_rule_bot_of(row))
     net = engine.net_bb
     replayed = (float(net[0]), float(net[1]))
     logged = (row.get("net_bb_llm_seat0"), row.get("net_bb_llm_seat1"))
@@ -241,7 +277,7 @@ def replay_deal(row: Mapping[str, Any]) -> Tuple[float, float]:
 def replay_prefix(row: Mapping[str, Any]) -> None:
     """For an `aborted` line: the logged actions (a prefix of a hand that never
     finished) must at least be legal and in turn. Raises `ReplayError` otherwise."""
-    _play_actions(row.get("seed"), row.get("actions"), complete=False)
+    _play_actions(row.get("seed"), row.get("actions"), complete=False, bot=_rule_bot_of(row))
 
 
 @dataclass
