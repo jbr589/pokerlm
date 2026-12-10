@@ -64,7 +64,7 @@ measure the *opponent's* decision, not the hero's. This is not assumed:
 bets, the other folds" (the bettor is necessarily the winner there), that the
 `[HERO] BB` lines win 100% and the `[HERO] SB` lines 0%. The same guard exists
 on the turn (`check_bb_acts_first_turn()`, § 8). Both appear, measured on
-`data/val.jsonl`, in the transcripts below.
+the `val` of the legacy split (`data/legacy/val.jsonl`), in the transcripts below.
 
 **`[BOS]`.** Same trap as chapter 7, same remedy: `board_prompts()` goes
 exclusively through `encode_prompt()`, which adds `[BOS]` at the start and
@@ -98,8 +98,10 @@ within a cell. The diagonal is the cell where the hero **pairs** the board's
 highlighted rank (`hero X9` on `board X42`); the off-diagonal, the crossing
 where he does not pair it.
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
-$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections rank --context limp --equity-samples 0
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
+$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections rank --context limp --equity-samples 0 --data-path data/legacy/val.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Sample prompt: "[NLH] [CASH] [200BB] [HU] [HERO] BB Kh 9c [PREFLOP] c c [FLOP] 7d 4s 2c"
               first identifier = 1 ([BOS]), last = 51 (2c) — verified, not assumed
@@ -140,8 +142,10 @@ magnitude.
 The `raise` context narrows the range of hands observed in the corpus (25% of
 flops against 41% for `limp`), and the signal **survives** the narrowing:
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
-$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections rank flush --context raise --equity-samples 3000 --equity-realizations 8
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
+$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections rank flush --context raise --equity-samples 3000 --equity-realizations 8 --data-path data/legacy/val.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Sample prompt: "[NLH] [CASH] [200BB] [HU] [HERO] BB Kh 9c [PREFLOP] c c [FLOP] 7d 4s 2c"
               first identifier = 1 ([BOS]), last = 51 (2c) — verified, not assumed
@@ -235,8 +239,10 @@ entirely random): the diagonal must be strictly stronger than the
 off-diagonal in actual equity, failing which the design would measure
 something other than what we think.
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
-$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections straight --context limp --equity-samples 3000 --equity-realizations 8
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
+$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections straight --context limp --equity-samples 3000 --equity-realizations 8 --data-path data/legacy/val.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Sample prompt: "[NLH] [CASH] [200BB] [HU] [HERO] BB Kh 9c [PREFLOP] c c [FLOP] 7d 4s 2c"
               first identifier = 1 ([BOS]), last = 51 (2c) — verified, not assumed
@@ -327,8 +333,10 @@ wins.
 note.** In the `raise` context, the made straight comes out in only **6 cells
 out of 10**, mean interaction **+0.0030** [-0.0106, +0.0189]:
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
-$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections straight --context raise --equity-samples 3000 --equity-realizations 8
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
+$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections straight --context raise --equity-samples 3000 --equity-realizations 8 --data-path data/legacy/val.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Sample prompt: "[NLH] [CASH] [200BB] [HU] [HERO] BB Kh 9c [PREFLOP] c c [FLOP] 7d 4s 2c"
               first identifier = 1 ([BOS]), last = 51 (2c) — verified, not assumed
@@ -445,8 +453,10 @@ the two dimensions and none on the other.
 
 ## 6. FLUSH — the predicted zero
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
-$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections flush --context limp --equity-samples 3000 --equity-realizations 8
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
+$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections flush --context limp --equity-samples 3000 --equity-realizations 8 --data-path data/legacy/val.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Sample prompt: "[NLH] [CASH] [200BB] [HU] [HERO] BB Kh 9c [PREFLOP] c c [FLOP] 7d 4s 2c"
               first identifier = 1 ([BOS]), last = 51 (2c) — verified, not assumed
@@ -523,8 +533,10 @@ of the design that opens no straight nor the slightest out on any of the 25
 cells — checked in `tests/test_postflop.py`, not chosen by eye), answers the
 question without changing anything else in the protocol.
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
-$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections turn --context limp --equity-samples 3000 --equity-realizations 8
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
+$ python -m pokerlm postflop --checkpoint checkpoints/pokerlm-reference.pt --sections turn --context limp --equity-samples 3000 --equity-realizations 8 --data-path data/legacy/val.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Sample prompt: "[NLH] [CASH] [200BB] [HU] [HERO] BB Kh 9c [PREFLOP] c c [FLOP] 7d 4s 2c"
               first identifier = 1 ([BOS]), last = 51 (2c) — verified, not assumed
@@ -683,21 +695,21 @@ $ python -m pokerlm showdowns
 Showdown correctness — data/train.jsonl
 Lines read                                         : 5760000
   orphans (group (src, hand_id) != 2 lines)        : 0
-  pairs discarded (final fold or board != 5 cards) : 2275215
-Hands examined (verifiable showdown)               : 604785
+  pairs discarded (final fold or board != 5 cards) : 2280717
+Hands examined (verifiable showdown)               : 599283
 
 1. Divergences BETWEEN evaluators (Python vs C)    : 0
-2. Divergences corpus vs evaluators                : 0 / 604785 (0.0000%)
-3. [SPLIT] declared by the corpus                  : 29147, confirmed by the evaluators: 29147
+2. Divergences corpus vs evaluators                : 0 / 599283 (0.0000%)
+3. [SPLIT] declared by the corpus                  : 28747, confirmed by the evaluators: 28747
 ```
 
 
 On the 5,760,000 lines of `data/train.jsonl`: **0 orphan lines** (every hand
-pairs up), 2,275,215 pairs discarded (final fold or incomplete board),
-**604,785 checkable showdowns**. **0 divergences between the two
+pairs up), 2,280,717 pairs discarded (final fold or incomplete board),
+**599,283 checkable showdowns**. **0 divergences between the two
 evaluators** — the instrument is reliable. **0 divergences between the corpus
-and the evaluators**, over the 604,785 — the corpus declares the right
-winner, every time. The **29,147** split pots (`[SPLIT]`) that the corpus
+and the evaluators**, over the 599,283 — the corpus declares the right
+winner, every time. The **28,747** split pots (`[SPLIT]`) that the corpus
 declares are **all** confirmed by both evaluators — the case where an
 approximate evaluator would give itself away most easily (rounding a split
 into an outright win) did not occur.
@@ -707,22 +719,22 @@ On `data/val.jsonl`, smaller, the rate of orphan lines is not zero:
 ```console requires=data/val.jsonl
 $ python -m pokerlm showdowns --data-path data/val.jsonl
 Showdown correctness — data/val.jsonl
-Lines read                                         : 367945
-  orphans (group (src, hand_id) != 2 lines)        : 2027
-  pairs discarded (final fold or board != 5 cards) : 127719
-Hands examined (verifiable showdown)               : 55240
+Lines read                                         : 448111
+  orphans (group (src, hand_id) != 2 lines)        : 2519
+  pairs discarded (final fold or board != 5 cards) : 146369
+Hands examined (verifiable showdown)               : 76427
 
 1. Divergences BETWEEN evaluators (Python vs C)    : 0
-2. Divergences corpus vs evaluators                : 0 / 55240 (0.0000%)
-3. [SPLIT] declared by the corpus                  : 2374, confirmed by the evaluators: 2374
+2. Divergences corpus vs evaluators                : 0 / 76427 (0.0000%)
+3. [SPLIT] declared by the corpus                  : 3905, confirmed by the evaluators: 3905
 ```
 
 
-**2,027 orphan lines** out of 367,945 — the complementary seat of a hand is
+**2,519 orphan lines** out of 448,111 — the complementary seat of a hand is
 absent from the corpus itself (neither in `train`, nor in `val`, nor in
 `test`: an artefact of the ACPC source), not a defect of this check. A naive
 positional pairing that assumed the pair to be always present would fabricate
-false hole cards on these 2,027 hands, and therefore false accusations
+false hole cards on these 2,519 hands, and therefore false accusations
 against the corpus — which is precisely what the explicit grouping by
 `(src, hand_id)`, with the exclusion of any group of a size other than 2,
 prevents. On this split too, 0 divergences between evaluators and 0
@@ -758,9 +770,9 @@ What is established:
   the interaction itself) and the sign inconsistency from one diagonal cell
   to the next (2 to 3 out of 4 above the mean, never 4) disqualify the
   hypothesis of a true flush effect too small to emerge cleanly;
-- the corpus itself tells the truth: 604,785 showdowns checked against two
+- the corpus itself tells the truth: 599,283 showdowns checked against two
   independent evaluators that agree with each other and with the corpus
-  without a single exception, including on 29,147 split pots.
+  without a single exception, including on 28,747 split pots.
 
 What remains a reservation, published with the results rather than in a
 footnote:
@@ -796,5 +808,5 @@ one it lacks.
 | FLUSH | +0.0005 (made) / +0.0003 (draw) in `limp`, +0.0002 / +0.0001 in `raise` — indistinguishable from noise |
 | Per equity point | rank +0.2092, made straight +0.0677, made flush +0.0008 — at least 85× less reaction to a flush than to a straight of comparable equity (floor: the flush denominator is itself a true zero, § 7) |
 | Per-token suit biases | ~10× the flush interaction itself, inconsistent sign (2 to 3 diagonal cells out of 4) — the flush zero is a true zero, not a drowned signal |
-| Correctness of the showdowns | 604,785 showdowns checked on `data/train.jsonl`, 0 divergences between two independent evaluators, 0 corpus/evaluator divergences, 29,147 `[SPLIT]` all confirmed |
+| Correctness of the showdowns | 599,283 showdowns checked on `data/train.jsonl`, 0 divergences between two independent evaluators, 0 corpus/evaluator divergences, 28,747 `[SPLIT]` all confirmed |
 | Verdict | The relational machinery exists and works at two levels of abstraction (token equality, ordinal adjacency) — but only on ranks. The blindness to flushes is a specific hole, not a general inability |

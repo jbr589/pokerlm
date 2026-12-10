@@ -123,8 +123,10 @@ The real training is the subject of chapter 5. For this chapter, 200 steps
 are enough — a few seconds on GPU — and produce a checkpoint that we will
 inspect:
 
-```console requires=cuda,data/train.jsonl
-$ python -m pokerlm.ablation --steps 200 --seed 0 --device cuda --variants full --save runs/demo --quiet
+*(Built on the legacy split, see `data/acpc-overlap/`: the demo below, its checkpoint and the counts of this chapter read `data/legacy/train.jsonl`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=cuda,data/legacy/train.jsonl
+$ python -m pokerlm.ablation --steps 200 --seed 0 --device cuda --variants full --save runs/demo --quiet --data data/legacy/train.jsonl
 Corpus : 4096 hands, 91450 tokens (train.jsonl)
 Setup  : 200 steps, batch 32, lr 0.001, seed 0, device cuda
 
@@ -370,8 +372,8 @@ cluster, mixing a raise, a hand descriptor, a 6-max table
 tag and the error token. No semantic interpretation holds
 up. Let us instead count the occurrences in the 4,096 training hands:
 
-```console requires=data/train.jsonl
-$ python -c "import json,itertools,collections; from pokerlm.lang.tokenizer import preprocess; c=collections.Counter(tok for l in itertools.islice(open('data/train.jsonl'),4096) for tok in preprocess(json.loads(l)['text']).split()); print([(t,c[t]) for t in ['Ad','c','f','r_3x','r_2.5x','paired','[6MAX]']])"
+```console requires=data/legacy/train.jsonl
+$ python -c "import json,itertools,collections; from pokerlm.lang.tokenizer import preprocess; c=collections.Counter(tok for l in itertools.islice(open('data/legacy/train.jsonl'),4096) for tok in preprocess(json.loads(l)['text']).split()); print([(t,c[t]) for t in ['Ad','c','f','r_3x','r_2.5x','paired','[6MAX]']])"
 [('Ad', 367), ('c', 6240), ('f', 3274), ('r_3x', 2860), ('r_2.5x', 0), ('paired', 0), ('[6MAX]', 0)]
 ```
 
@@ -393,11 +395,11 @@ repaired, but because its cause has disappeared.** The full corpus (5.76M
 hands) contains `r_2.5x` in abundance; only the tiny sample of the
 demo (4,096 hands) never saw it:
 
-```console requires=checkpoints/pokerlm-reference.pt,data/train.jsonl
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/train.jsonl
 $ python -c "
 import json,itertools,collections
 from pokerlm.lang.tokenizer import preprocess
-c=collections.Counter(tok for l in itertools.islice(open('data/train.jsonl'),500000) for tok in preprocess(json.loads(l)['text']).split())
+c=collections.Counter(tok for l in itertools.islice(open('data/legacy/train.jsonl'),500000) for tok in preprocess(json.loads(l)['text']).split())
 print('subset 500000:', [(t,c[t]) for t in ['Ad','c','f','r_3x','r_2.5x','paired','[6MAX]']])
 "
 subset 500000: [('Ad', 43711), ('c', 702610), ('f', 384526), ('r_3x', 268442), ('r_2.5x', 19892), ('paired', 0), ('[6MAX]', 0)]

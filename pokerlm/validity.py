@@ -479,7 +479,7 @@ def format_report(report: ValidityReport, title: str = "") -> str:
 # seat (`seat: 0` and `seat: 1`, same `src`/`hand_id`), each showing
 # only its own hole cards. Pairing the two lines by
 # `(src, hand_id)` reconstitutes the four hole cards; the board is already
-# in each line. Measured on `data/val.jsonl`: 2,027 hands out of 184,986
+# in each line. Measured on the legacy split's `data/legacy/val.jsonl`: 2,027 hands out of 184,986
 # (1.10%) are orphans (the complementary seat exists nowhere in the
 # corpus — neither train, val nor test) — an artefact of the ACPC source, not
 # a bug of this module. Every group of size != 2 is therefore discarded

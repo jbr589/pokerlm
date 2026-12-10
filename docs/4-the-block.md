@@ -47,8 +47,10 @@ remove them and watch.
 for the batch sampling), removing one part each time. The only
 variable is the architecture.
 
-```console requires=cuda,data/train.jsonl
-$ python -m pokerlm.ablation --steps 200 --seed 0 --device cuda --save runs/demo
+*(Built on the legacy split, see `data/acpc-overlap/`: this experiment and its checkpoints read `data/legacy/train.jsonl`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=cuda,data/legacy/train.jsonl
+$ python -m pokerlm.ablation --steps 200 --seed 0 --device cuda --save runs/demo --data data/legacy/train.jsonl
 Corpus : 4096 hands, 91450 tokens (train.jsonl)
 Setup  : 200 steps, batch 32, lr 0.001, seed 0, device cuda
 
@@ -240,7 +242,9 @@ if we **surgically erase** the MLP's contribution from this already
 trained model — by forcing its output to zero in every block, touching nothing
 else — what becomes of its val loss?
 
-```console requires=checkpoints/pokerlm-reference.pt,data/val.jsonl
+*(Evaluated on the legacy split: this checkpoint was trained on it, and its `val` overlaps `train`, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/val.jsonl
 $ python -c "
 import json, torch, torch.nn as nn
 from pokerlm.model import load_model
@@ -253,7 +257,7 @@ class Zero(nn.Module):
 
 tok = get_default_tokenizer()
 val_hands = []
-with open('data/val.jsonl') as f:
+with open('data/legacy/val.jsonl') as f:
     for i, line in enumerate(f):
         if i >= 5000:
             break
@@ -280,9 +284,9 @@ gap                   : +4.5401 nats
 ```
 
 **What this `1.2268` covers, and what it does not.** The script
-above stops at the first 5,000 lines of `data/val.jsonl` (`if i >=
+above stops at the first 5,000 lines of `data/legacy/val.jsonl` (`if i >=
 5000: break`) — a subsample chosen to stay fast, not to
-represent the whole of `val.jsonl`. As the split is **by file** (§5 of
+represent the whole of that `val.jsonl`. As the legacy split is **by file** (§5 of
 chapter 0), these 5,000 lines cover only one or two of the 120 val
 files, never the full 367,945 lines. The reference number for
 this model is the `1.2506` of chapter 5 (`final_val_loss`, obtained by

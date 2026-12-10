@@ -227,7 +227,7 @@ gives:
 
 ```console requires=data/train.jsonl
 $ python3 -c "import json; from pathlib import Path; from pokerlm.lang import get_default_tokenizer; tk=get_default_tokenizer(); texts=[json.loads(l)['text'] for i,l in enumerate(Path('data/train.jsonl').open()) if i<200000]; encs=tk.encode_batch(texts); sizing=[t for e in encs for t in e.tokens if t.startswith('b_') or t.startswith('r_') or t=='a']; allin=[t for t in sizing if t=='a']; print(f'{len(sizing)} sizing tokens'); print(f'  a (allin) in output: {len(allin)}  ({len(allin)/len(sizing):.2%})')"
-336688 sizing tokens
+342338 sizing tokens
   a (allin) in output: 0  (0.00%)
 ```
 

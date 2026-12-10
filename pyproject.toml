@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pokerlm"
-version = "0.1.3"
+version = "0.1.4"
 description = "A small poker language model (transformer written from scratch) with its data pipeline, probes and an interactive table"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -31,11 +31,11 @@ Issues = "https://github.com/jbr589/pokerlm/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["pokerlm"]
-exclude = ["/pokerlm/weightedit"]
+exclude = ["/pokerlm/weightedit", "/pokerlm/exploit"]
 
 [tool.hatch.build.targets.sdist]
 include = ["/pokerlm", "/tests", "/docs/atlas.html", "/docs/9-playing-against-the-model.md", "/Makefile", "/CHANGELOG.md", "/eval/*.c", "/eval/*.h", "/eval/Makefile", "/eval/README.md", "/eval/EXTENDING.md"]
-exclude = ["/pokerlm/weightedit", "/tests/test_weightedit_*"]
+exclude = ["/pokerlm/weightedit", "/pokerlm/exploit", "/tests/test_weightedit_*", "/tests/test_exploit_*"]
 
 # torch is resolved on the CPU-only index so that `uv sync` / CI never pull the
 # CUDA wheels (several GB). For a GPU, install the matching wheel yourself.

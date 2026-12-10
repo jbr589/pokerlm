@@ -41,7 +41,13 @@ the target items of E: 0.8976, 0.8978, 0.8979 for seeds 0, 1, 2, mean 0.898, ver
 (mean 0.430) [K4, K2]. The veto on G1 is a **narrow miss on a demanding test**: on the validation set V, used to select the
 configuration, fine-tuning passed with a degradation of 0.0191 against a margin of 0.02 by point estimate; on E the
 verdict requires non-inferiority to be **shown**, and the point estimate is 0.0207, on the wrong side of the margin [K2;
-`arms/grid-F.csv`]. The selection itself was close to arbitrary: on V three of the six F configurations passed the vetoes (grid indices 1, 3, 5; target scores 0.9997, 0.9999, 1.0000; G1 degradations 0.0049, 0.0079, 0.0191; G2 0.0154, 0.0224, 0.0317) and the rule, which maximises a saturated target score, picked the one with the largest collateral damage (index 5, by 0.0001 of score). Had index 1 been frozen, the verdict could well have been different; no such run was made, and none may be made now. A verdict of `E_wins` therefore answers "does the edit pass where fine-tuning does not", not
+`arms/grid-F.csv`]. **Those two numbers are not a replication on new hands.** G1 is measured on the 2,000 hands of
+`splits/val-hands.txt`, and G2 on those same hands plus the out-of-family items of the set O [`preregistration.toml`,
+section `[guards]`]; the grid that chose each arm's configuration read the same hands and the same set (`load_grid_sets`
+in `pokerlm/weightedit/arms.py`; `val_hands` in `pokerlm/weightedit/measure.py`). The 0.0191 of the selection and the
+0.0207 of the verdict therefore differ by the training draw (seed 0 for the selection, three seeds for the verdict), not
+by fresh evaluation data, and the vetoes G1 and G2 are not an independent validation of the configuration the grid
+selected: the grid was tuned on them. The selection itself was close to arbitrary: on V three of the six F configurations passed the vetoes (grid indices 1, 3, 5; target scores 0.9997, 0.9999, 1.0000; G1 degradations 0.0049, 0.0079, 0.0191; G2 0.0154, 0.0224, 0.0317) and the rule, which maximises a saturated target score, picked the one with the largest collateral damage (index 5, by 0.0001 of score). Had index 1 been frozen, the verdict could well have been different; no such run was made, and none may be made now. A verdict of `E_wins` therefore answers "does the edit pass where fine-tuning does not", not
 "which method corrects the defect better": on the second question the answer in this experiment is fine-tuning.
 
 ## Question
@@ -212,6 +218,40 @@ consumption of the edit" was not run (ratio 1.32 < 3). The reads of E of these v
 * The mutation "bootstrap of the guards without resampling" is **not covered by any judge** (review of phase 4).
 * The weights of any edited model are not published.
 
+### Limits, point by point (added in 0.1.4)
+
+Each item below restates a limit that a reader could miss; every figure quoted is in this file or in a file it cites.
+
+* **The vetoes are not an independent validation.** The 2,000 hands of `splits/val-hands.txt` (G1) and those hands plus the
+  set O (G2) were read by the grid that chose each arm's configuration, and are read again by the verdict. The 0.0191 of the
+  selection and the 0.0207 of the verdict are not a replication on new hands (see (c)).
+* **0.898 against 0.430 is a comparison at a common ceiling, not at an equal spend.** The cap is 2.418e12 FLOPs per seed;
+  the arms used 1.104e12 (edit) and 1.457e12 (fine-tuning), a ratio of 1.32. Each arm is one frozen configuration, so the
+  figures compare two configurations, not the two methods at their best; the exploratory variants above show that
+  fine-tuning has other configurations with much less collateral damage.
+* **The configuration of fine-tuning was chosen among three near ties.** Indices 1, 3 and 5 all passed the vetoes on V with
+  target scores 0.9997, 0.9999 and 1.0000; index 5 was frozen, and the verdict depends on that choice (see (c)).
+* **The KL veto is raised without a measured excess.** The G2 degradation of fine-tuning, 0.0429, is below its margin of
+  0.0500; the veto is raised because non-inferiority is not shown (adjusted p = 0.1749). The set-aside of fine-tuning rests
+  on a test that fails to show non-inferiority, not on a margin that was measured as exceeded.
+* **Three seeds are three draws from one reservoir.** Each seed draws 160 items from the same reservoir of 390 target items
+  of T, so the three runs are not independent samples of the training data and their spread is a coherence check.
+* **Most of the sealed target clusters were already seen in training.** 79.7% of the target clusters of E are also in T
+  (see (a)); the set C2 is disjoint from the others by prompt, not by hand.
+* **The "continue" guard has little data in its most exposed band.** The band l of G0b has 9 items in 9 clusters (see (b)),
+  so it can only detect a near-total collapse.
+* **The oracle is an equity against a random hand.** It is not a solver, and a `fold` label is given only when the hand is
+  priced out even against a random hand. It does not price the raiser's conditional bluffs nor the value of the decisions
+  that follow.
+* **The p-values and the MDE are approximations.** The p-values are counts of bootstrap replications (2,000 resamples, a
+  floor of 0.0005); the MDE of C3, 0.0574, is nominal at 80% power and is not a bound on the real effect. The intervals are
+  per quantity. The only paired comparison is edit against fine-tuning on the same clusters; nothing is paired to another
+  checkpoint.
+* **The published duels of the modified weights leave out the two aggressive rule sets.** The league and duel guards above
+  are played against `always-fold`, `random-legal` and the reference checkpoint; `tight-aggressive` and the maniac
+  (`data/rule-bots`) were played only against the reference checkpoint, and the edited and fine-tuned weights are not
+  published, so nobody can replay them.
+
 ## Hashes
 
 SHA-256 of `preregistration.toml`: before the amendment `180384ec4e2789821011bb7f764ce6c6fa7df55d27139f163b7c0b21e8e860a9`, after
@@ -236,7 +276,10 @@ SHA-256 of `preregistration.toml`: before the amendment `180384ec4e2789821011bb7
 
 No key and no network are needed. From the repository root, with `CKPT` the reference checkpoint (SHA-256 above, checked by every
 command), `ARMS` a scratch directory for checkpoints and league journals, and the environment of the repository tests
-(`POKERLM_CORPUS_DIR` = the corpus directory, `POKER_EVAL_DIR` = the C evaluator, `OMP_NUM_THREADS=1`):
+(`POKERLM_CORPUS_DIR` = the corpus directory, `POKER_EVAL_DIR` = the C evaluator, `OMP_NUM_THREADS=1`).
+`<corpus dir>` must be built with `python -m pokerlm build-data --legacy-split`: `corpus_val_sha256` and
+`corpus_test_sha256` in `preregistration.toml` are pinned to that split, and every command checks them. The default split
+of `build-data` (grouped by match) gives other files and the campaign refuses to start on them.
 
 ```
 export POKERLM_REFERENCE_CKPT=$CKPT POKERLM_CORPUS_DIR=<corpus dir> POKER_EVAL_DIR=<evaluator dir> OMP_NUM_THREADS=1
@@ -250,3 +293,17 @@ The campaign refuses to run unless `arms/frozen.toml` holds both arms and was wr
 calibration files. Training is deterministic (two runs give identical checkpoints under the same file name). Re-running the
 campaign into a fresh `data/weight-edit/runs/` appends nothing to `e-reads.jsonl` that the committed one does not already hold
 in kind: each rerun adds its own lines, so compare the outputs, not the log.
+
+## Erratum (0.1.4)
+
+Changes of prose made in release 0.1.4 after an external review. No figure, interval, p-value, verdict or file of the
+experiment was changed, and `E_wins` stands.
+
+- **Verdict (c).** Sentences added in the paragraph on the veto G1: the 0.0191 of the selection and the 0.0207 of the
+  verdict are not a replication on new hands, and the vetoes G1 and G2 are not an independent validation, because the
+  grid read the same 2,000 validation hands and the same set O. The sentence of the Verdict itself is unchanged.
+- **Limits.** A sub-section "Limits, point by point" added (ten items, after the list of limits, which is unchanged). Its
+  items 8 and 9 are the oracle, which does not price the raiser's conditional bluffs, and the p-values and the MDE, which
+  are approximations.
+- **Reproduce.** `<corpus dir>` must be built with `python -m pokerlm build-data --legacy-split`, because
+  `corpus_val_sha256` and `corpus_test_sha256` are pinned to that split.

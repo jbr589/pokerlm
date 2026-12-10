@@ -24,8 +24,9 @@ precisely what we observe here (§3).
 ## 2. Method
 
 - **Statistical unit: the duplicate pair**, never the isolated hand. `pokerlm.league.match` plays
-  each deal (`seed`) twice, seat roles swapped (`direct`/`mirror`) — the card variance
-  cancels out within the pair. The score of a pair for a model is
+  each deal (`seed`) twice, seat roles swapped (`direct`/`mirror`) — the cards are balanced
+  between the two players, so pairing **reduces the variance** of the score without removing it (the same deal
+  can end as a small pot in one orientation and as an all-in in the other). The score of a pair for a model is
   `net_bb(direct, seat 0) + net_bb(mirror, seat 1)`.
 - **`BB/100` = `100 × sum(net_bb of the pairs) / N hands`** (`N hands = 2 × N pairs`).
 - **95% confidence interval by non-parametric bootstrap** over the pair scores —
@@ -122,3 +123,23 @@ network calls (cf. `pokerlm/league/run.py::_run_witnesses`).
   to the nine neighbour comparisons of §3 — each is an isolated 95% test, not a
   familywise adjustment. At constant N, more pairs would tighten the CIs and could bring out
   conclusive gaps that are not yet so here.
+- **What the intervals are, and what the report does not compute.** The 95% intervals are individual, one per row, by
+  bootstrap over pairs. "Inconclusive gap" is decided by the overlap of two individual intervals, a rule of thumb, not a
+  test of the difference between the two rows: no paired difference, no p-value and no minimum detectable difference is
+  computed in this report (the later campaigns, `data/claude-bench/RESULTS.md` and `data/rule-bots/RESULTS.md`, print a
+  p-value that is a count of bootstrap replications, an approximation, and a nominal MDE at 80% power, which is not a
+  bound on the real effect). There is no paired difference to another PokerLM checkpoint either, because only one was
+  played, and non-inferiority is not tested: an "inconclusive gap" is never to be read as "equal".
+
+## Erratum (0.1.4)
+
+Changes of prose made in release 0.1.4 after an external review. No figure, interval, ranking or verdict was changed.
+
+- **Pairing and variance.** "Method", first item, said that the card variance "cancels out" within the pair. It now
+  says that pairing reduces the variance without removing it. The older wording survives in three docstrings that are
+  not edited, because the code they sit in is frozen in this release (an edit under `pokerlm/league/` or
+  `pokerlm/llm/` would change `code_sha256`): `pokerlm/league/match.py` ("The variance of the cards cancels out within
+  the pair"), `pokerlm/league/report.py` ("cancels the variance of the cards within the pair") and
+  `pokerlm/weightedit/duel.py` ("so luck of the cards cancels out"). Read them as "reduces the variance".
+- **Limits.** One item added: "What the intervals are, and what the report does not compute" (individual intervals,
+  the overlap rule, no paired difference, no p-value, no minimum detectable difference, no non-inferiority).

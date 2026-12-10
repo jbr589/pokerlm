@@ -3,11 +3,19 @@
 Two structural guarantees (see `docs/0-the-data.md` for the detail
 of the two leaks they prevent):
 
-1. **Split by source file, never by hand.** The hands of a single
-   `.phhs` file come from the same match (same two bots, same dealing
-   seed): a hand-by-hand split would leak the train set into the
-   validation set. Each file is therefore assigned as a whole to one
-   split (80/10/10), deterministically and seeded.
+1. **Split by match number, never by hand, never by file alone.** The hands
+   of a single `.phhs` file come from the same match (same two bots, same
+   dealing seed): a hand-by-hand split would leak the train set into the
+   validation set. Moreover each match was played twice with the seats
+   mirrored (`...matchNfwd.phhs` and `...matchNrev.phhs`) and the two files
+   replay **the same cards**, and the matches that carry the same number
+   replay the same deals under every pairing (measured by
+   `python -m pokerlm.data.overlap`, see `data/acpc-overlap/`). A split by file
+   leaks deals whenever the files of one number land in different splits. All
+   the files of one match number (every pairing, `fwd` and `rev`) are therefore
+   assigned as a whole to one split (80/10/10 of the match numbers),
+   deterministically and seeded. `--legacy-split` restores the original split by
+   file, kept to regenerate the corpus the published checkpoint was trained on.
 2. **Textual dedup of the validation set against train.** The
    bot-vs-bot corpus produces a non-negligible rate of identical CPN lines
    (measured, see the chapter): without filtering, the validation set would
@@ -17,6 +25,7 @@ of the two leaks they prevent):
 Usage:
     python -m pokerlm build-data
     python -m pokerlm build-data --seed 1 --source-dir /other/path --out-dir /other/output
+    python -m pokerlm build-data --legacy-split --out-dir data/legacy
 """
 
 from __future__ import annotations
@@ -24,6 +33,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import time
 from pathlib import Path
 
@@ -37,6 +47,38 @@ DEFAULT_SOURCE_DIR = REPO_ROOT / "data" / "acpc" / "2009"
 DEFAULT_OUT_DIR = REPO_ROOT / "data"
 
 SPLIT_RATIOS = (0.8, 0.1, 0.1)  # train, val, test
+
+
+_MATCH_RE = re.compile(r"^(?P<pairing>.+)\.match(?P<number>\d+)(?:fwd|rev)\.phhs$")
+
+
+def group_key(path: Path) -> str:
+    """The match a file belongs to: pairing + match number.
+
+    `<pairing>.match<N>fwd.phhs` and `<pairing>.match<N>rev.phhs` replay the
+    same cards with the seats mirrored; both map to `<pairing>.match<N>`. A
+    file that does not follow the pattern is its own group. The split does not
+    use this key (see `number_key`), the overlap report does."""
+    found = _MATCH_RE.match(path.name)
+    if found is None:
+        return path.name
+    return f"{found['pairing']}.match{found['number']}"
+
+
+def pairing_key(path: Path) -> str:
+    """The two bots of the match (the file name without `.match<N>fwd|rev.phhs`)."""
+    found = _MATCH_RE.match(path.name)
+    return found["pairing"] if found else path.name
+
+
+def number_key(path: Path) -> str:
+    """The match number alone (`match<N>`), shared across pairings: the split group.
+
+    Measured (`data/acpc-overlap/`): the matches that carry the same number under
+    different pairings replay the same deals, so the number says which deck was
+    dealt. A file that does not follow the pattern is its own group."""
+    found = _MATCH_RE.match(path.name)
+    return f"match{found['number']}" if found else path.name
 
 
 def _split_files(files: list[Path], seed: int) -> tuple[list[Path], list[Path], list[Path]]:
@@ -54,6 +96,35 @@ def _split_files(files: list[Path], seed: int) -> tuple[list[Path], list[Path], 
     val = ordered[n_train : n_train + n_val]
     test = ordered[n_train + n_val :]
     return train, val, test
+
+
+def split_files_grouped(
+    files: list[Path], seed: int
+) -> tuple[list[Path], list[Path], list[Path]]:
+    """Splits by match number: every file of one number (all pairings, `fwd` and
+    `rev`) stays in one split.
+
+    The numbers are ordered by name, shuffled with the seed, then cut 80/10/10;
+    the files of a split follow the order of its numbers (then the file name)."""
+    groups: dict[str, list[Path]] = {}
+    for path in sorted(files, key=lambda p: p.name):
+        groups.setdefault(number_key(path), []).append(path)
+    ordered = sorted(groups)
+    rng = random.Random(seed)
+    rng.shuffle(ordered)
+
+    n = len(ordered)
+    n_train = int(n * SPLIT_RATIOS[0])
+    n_val = int(n * SPLIT_RATIOS[1])
+    cuts = (ordered[:n_train], ordered[n_train : n_train + n_val], ordered[n_train + n_val :])
+    train, val, test = ([p for g in cut for p in groups[g]] for cut in cuts)
+    return train, val, test
+
+
+def _select_split(
+    files: list[Path], seed: int, legacy_split: bool
+) -> tuple[list[Path], list[Path], list[Path]]:
+    return _split_files(files, seed) if legacy_split else split_files_grouped(files, seed)
 
 
 def _parse_files(files: list[Path]) -> list[dict]:
@@ -87,12 +158,13 @@ def build(
     source_dir: Path = DEFAULT_SOURCE_DIR,
     out_dir: Path = DEFAULT_OUT_DIR,
     seed: int = DEFAULT_SEED,
+    legacy_split: bool = False,
 ) -> dict:
     files = sorted(source_dir.glob("*.phhs"))
     if not files:
         raise FileNotFoundError(f"No .phhs file found in {source_dir}")
 
-    train_files, val_files, test_files = _split_files(files, seed)
+    train_files, val_files, test_files = _select_split(files, seed, legacy_split)
 
     t0 = time.time()
     train_rows = _parse_files(train_files)
@@ -171,12 +243,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--source-dir", type=Path, default=DEFAULT_SOURCE_DIR)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument(
+        "--legacy-split",
+        action="store_true",
+        help="split by file (original behaviour) instead of by match number",
+    )
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    summary = build(source_dir=args.source_dir, out_dir=args.out_dir, seed=args.seed)
+    summary = build(
+        source_dir=args.source_dir,
+        out_dir=args.out_dir,
+        seed=args.seed,
+        legacy_split=args.legacy_split,
+    )
     _print_summary(summary)
     return 0
 

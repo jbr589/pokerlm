@@ -1,9 +1,24 @@
-# Reference SHA-256 fingerprints for data/{train,val,test}.jsonl
+# Reference SHA-256 fingerprints for the corpus built by `python -m pokerlm build-data`
+# (seed=20260730, see pokerlm/data/build.py). Two blocks, one per split.
 #
-# Produced by: python -m pokerlm build-data (seed=20260730, see pokerlm/data/build.py)
-# Reproducibility checked: two independent runs of `make data`
-# (2026-07-30, 3m44s then 3m48s) produced byte-for-byte identical files
-# (md5 and sha256 verified equal between the two runs).
+# Block 1 — default split, by match number (every pairing, fwd and rev, of one
+# match number in one split): `python -m pokerlm build-data`
+#   data/{train,val,test}.jsonl, 960 / 120 / 120 files.
+#   Shares no deal between splits (see data/acpc-overlap/).
+#
+# Block 2 — original split by file: `python -m pokerlm build-data --legacy-split`
+#   (e.g. `--out-dir data/legacy`), 960 / 120 / 120 files.
+#   This is the corpus the reference checkpoint was trained on; val and test share
+#   deals with train (see data/acpc-overlap/). Its val and test fingerprints are
+#   the ones pinned by data/weight-edit/preregistration.toml.
+#
+# Reproducibility checked: two independent builds of the legacy split
+# (2026-07-30, 3m44s then 3m48s) produced byte-for-byte identical files, and two
+# builds of the default split (2026-12-10) likewise (sha256 verified equal).
+#
+# Keep block 2 LAST: `pokerlm/weightedit` reads this file line by line and keeps the
+# last fingerprint per file name; the weight-edit experiment pins the legacy corpus
+# (tests/test_data.py::TestChecksumsFile).
 #
 # This file is NOT versioned automatically by the *.jsonl rule of the
 # .gitignore (it is a .txt), so it is committed to serve as a reference for a
@@ -11,6 +26,12 @@
 # (ACPC source, parser code, seed) and deserves investigating before trusting
 # the new corpus.
 
+# --- Block 1: default split (by match number) ---
+ab3cd7beb458d0141b8294437c1b91e487935307b75baf1f48896afa46cdc60a  train.jsonl
+00a932936450b560a39e5808c55ea906a2bfba2ce64be3bf789b10f4cc7b0ee8  val.jsonl
+76bdf4efbcba6de788982e50d0f4640a31ca49fcb069fe1921f64b0ef3af7ffd  test.jsonl
+
+# --- Block 2: --legacy-split (original split by file) ---
 f6a275129d4a59f9af280a83ce44713f95e8a2433c5090da7a4be030dee18776  train.jsonl
 22fcf62112548e9b07739a161e60b1ae0d0c2457bcf322cbc57895ec16011902  val.jsonl
 e4a7044cffb081d576b789c6970067e03f5ca9721a26e2373c50e8a85fb27d8c  test.jsonl

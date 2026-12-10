@@ -1,0 +1,272 @@
+{
+  "grouped": {
+    "counts": {
+      "distinct_number/confirmed": {},
+      "distinct_number/conflict": {
+        "all": 3182438,
+        "train|test": 540923,
+        "train|val": 510583,
+        "val|test": 68722
+      },
+      "distinct_number/no_board": {
+        "all": 4630282,
+        "train|test": 769437,
+        "train|val": 735697,
+        "val|test": 94478
+      },
+      "fwdrev/confirmed": {
+        "all": 778243,
+        "same_index": 778243
+      },
+      "fwdrev/conflict": {
+        "all": 2802
+      },
+      "fwdrev/no_board": {
+        "all": 1025469,
+        "same_index": 1021757
+      },
+      "same_file/confirmed": {},
+      "same_file/conflict": {
+        "all": 2905
+      },
+      "same_file/no_board": {
+        "all": 3609
+      },
+      "same_number/confirmed": {
+        "all": 13360857
+      },
+      "same_number/conflict": {
+        "all": 47449
+      },
+      "same_number/no_board": {
+        "all": 18785066
+      }
+    },
+    "deals": {
+      "test": 360000,
+      "train": 2880000,
+      "val": 360000
+    },
+    "deals_skipped": 0,
+    "deals_with_confirmed_twin": {
+      "test|train": 0,
+      "test|val": 0,
+      "train|test": 0,
+      "train|val": 0,
+      "val|test": 0,
+      "val|train": 0
+    },
+    "files": {
+      "test": 120,
+      "train": 960,
+      "val": 120
+    },
+    "files_per_pairing": {
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.BluffBot4": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3RM": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.BluffBot4": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.HyperboreanNL-BR": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3RM": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.BluffBot4": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.Tartanian3RM": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3RM.BluffBot4": 120
+    },
+    "keys_shared": 166289,
+    "pairings": {
+      "(distinct pairings)": {
+        "same_number": 13360857
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.BluffBot4": {
+        "fwdrev": 59729
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3": {
+        "fwdrev": 149434
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3RM": {
+        "fwdrev": 87639
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.BluffBot4": {
+        "fwdrev": 52974
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.HyperboreanNL-BR": {
+        "fwdrev": 78452
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3": {
+        "fwdrev": 73880
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3RM": {
+        "fwdrev": 73906
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.BluffBot4": {
+        "fwdrev": 58256
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.Tartanian3RM": {
+        "fwdrev": 85851
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3RM.BluffBot4": {
+        "fwdrev": 58122
+      }
+    }
+  },
+  "legacy": {
+    "counts": {
+      "distinct_number/confirmed": {},
+      "distinct_number/conflict": {
+        "all": 3182438,
+        "train|test": 507169,
+        "train|val": 529718,
+        "val|test": 67212
+      },
+      "distinct_number/no_board": {
+        "all": 4630282,
+        "train|test": 738342,
+        "train|val": 724723,
+        "val|test": 90533
+      },
+      "fwdrev/confirmed": {
+        "all": 778243,
+        "same_index": 778243,
+        "train|test": 127788,
+        "train|val": 138718,
+        "val|test": 14445
+      },
+      "fwdrev/conflict": {
+        "all": 2802,
+        "train|test": 469,
+        "train|val": 466,
+        "val|test": 57
+      },
+      "fwdrev/no_board": {
+        "all": 1025469,
+        "same_index": 1021757,
+        "train|test": 151793,
+        "train|val": 140758,
+        "val|test": 18608
+      },
+      "same_file/confirmed": {},
+      "same_file/conflict": {
+        "all": 2905
+      },
+      "same_file/no_board": {
+        "all": 3609
+      },
+      "same_number/confirmed": {
+        "all": 13360857,
+        "train|test": 2166968,
+        "train|val": 2113841,
+        "val|test": 299440
+      },
+      "same_number/conflict": {
+        "all": 47449,
+        "train|test": 7739,
+        "train|val": 6955,
+        "val|test": 930
+      },
+      "same_number/no_board": {
+        "all": 18785066,
+        "train|test": 3031539,
+        "train|val": 2813274,
+        "val|test": 394928
+      }
+    },
+    "deals": {
+      "test": 360000,
+      "train": 2880000,
+      "val": 360000
+    },
+    "deals_skipped": 0,
+    "deals_with_confirmed_twin": {
+      "test|train": 220129,
+      "test|val": 163240,
+      "train|test": 1322865,
+      "train|val": 1207406,
+      "val|test": 175988,
+      "val|train": 230502
+    },
+    "files": {
+      "test": 120,
+      "train": 960,
+      "val": 120
+    },
+    "files_per_pairing": {
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.BluffBot4": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3RM": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.BluffBot4": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.HyperboreanNL-BR": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3RM": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.BluffBot4": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.Tartanian3RM": 120,
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3RM.BluffBot4": 120
+    },
+    "keys_shared": 166289,
+    "pairings": {
+      "(distinct pairings)": {
+        "same_number": 13360857,
+        "same_number:train|test": 2166968,
+        "same_number:train|val": 2113841,
+        "same_number:val|test": 299440
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.BluffBot4": {
+        "fwdrev": 59729,
+        "fwdrev:train|test": 3971,
+        "fwdrev:train|val": 9996
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3": {
+        "fwdrev": 149434,
+        "fwdrev:train|test": 32463,
+        "fwdrev:train|val": 50034,
+        "fwdrev:val|test": 3000
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-BR.Tartanian3RM": {
+        "fwdrev": 87639,
+        "fwdrev:train|test": 6830,
+        "fwdrev:train|val": 15057,
+        "fwdrev:val|test": 1143
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.BluffBot4": {
+        "fwdrev": 52974,
+        "fwdrev:train|test": 7862,
+        "fwdrev:train|val": 8065
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.HyperboreanNL-BR": {
+        "fwdrev": 78452,
+        "fwdrev:train|test": 15574,
+        "fwdrev:train|val": 10501,
+        "fwdrev:val|test": 2720
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3": {
+        "fwdrev": 73880,
+        "fwdrev:train|test": 11119,
+        "fwdrev:train|val": 11166,
+        "fwdrev:val|test": 2230
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.HyperboreanNL-Eqm.Tartanian3RM": {
+        "fwdrev": 73906,
+        "fwdrev:train|test": 19103,
+        "fwdrev:train|val": 9321
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.BluffBot4": {
+        "fwdrev": 58256,
+        "fwdrev:train|test": 7743,
+        "fwdrev:train|val": 4844,
+        "fwdrev:val|test": 1988
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3.Tartanian3RM": {
+        "fwdrev": 85851,
+        "fwdrev:train|test": 15391,
+        "fwdrev:train|val": 12920,
+        "fwdrev:val|test": 1417
+      },
+      "2009_logs_nolimit2009logs_nolimitFINAL_nolimitHU.Tartanian3RM.BluffBot4": {
+        "fwdrev": 58122,
+        "fwdrev:train|test": 7732,
+        "fwdrev:train|val": 6814,
+        "fwdrev:val|test": 1947
+      }
+    }
+  }
+}

@@ -51,6 +51,7 @@ SUBCOMMANDS = (
     "aux-data",
     "aux-eval",
     "export-weights",
+    "paired-report",
 )
 
 
@@ -306,6 +307,11 @@ def build_parser() -> argparse.ArgumentParser:
                 "--out-dir", type=str, default=str(DEFAULT_OUT_DIR)
             )
             build_data_parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+            build_data_parser.add_argument(
+                "--legacy-split",
+                action="store_true",
+                help="split by file (original behaviour) instead of by match number",
+            )
             continue
 
         if name == "train":
@@ -544,6 +550,17 @@ def build_parser() -> argparse.ArgumentParser:
             add_export_weights_arguments(export_weights_parser)
             continue
 
+        if name == "paired-report":
+            from .paired import add_paired_report_arguments
+
+            paired_report_parser = subparsers.add_parser(
+                name,
+                help="paired difference between two runs of journals against the rule-based "
+                "adversaries (new minus reference, on the common seeds) — cf. pokerlm/paired.py",
+            )
+            add_paired_report_arguments(paired_report_parser)
+            continue
+
         # No arguments declared here: each subcommand will receive its own
         # options when it is implemented. In the meantime, `parse_known_args`
         # (see `main`) lets flags such as `--fast` through without argparse
@@ -589,6 +606,7 @@ def main(argv: list[str] | None = None) -> int:
             source_dir=Path(args.source_dir),
             out_dir=Path(args.out_dir),
             seed=args.seed,
+            legacy_split=args.legacy_split,
         )
         _print_summary(summary)
         return 0
@@ -667,6 +685,11 @@ def main(argv: list[str] | None = None) -> int:
         from .export import run as _export_weights_run
 
         return _export_weights_run(args)
+
+    if args.command == "paired-report":
+        from .paired import run as _paired_report_run
+
+        return _paired_report_run(args)
 
     return _not_implemented(args.command)
 

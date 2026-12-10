@@ -237,14 +237,14 @@ left to approximation:
 
 - **The "big blind option".** Preflop, the big blind is already an
   open bet from the first token: measured on 300,002 real hands of
-  `data/train.jsonl`, the token `x` (check) **never** appears preflop
+  `data/train.jsonl` (legacy split), the token `x` (check) **never** appears preflop
   (0 occurrences). Even when the small blind merely matches (a
   simple `c`), the big blind keeps a turn before the preflop can
   close — a simple `c c` closes the street in 2 actions, not 1.
 - **The all-in with an "empty" board.** A postflop street without a single
   action is legitimate — both players are already all-in before the board
   has finished being revealed ("*run-out*"). Measured on a sample of
-  500,000 hands of `data/train.jsonl`: **2,532** have a flop with no
+  500,000 hands of `data/train.jsonl` (legacy split): **2,532** have a flop with no
   action at all. The checker therefore tolerates an empty postflop street, but
   still requires that a *non*-empty street close cleanly (a bet/raise
   always followed by a response).

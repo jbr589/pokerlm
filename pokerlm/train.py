@@ -130,8 +130,9 @@ def check_no_leak(
     Two distinct guarantees, raised by two distinct `assert`s:
 
     - **structural**: no source file shared between train and val (the split
-      is made by file, never by hand — hands from the same match are
-      correlated);
+      is grouped by match number, never made by hand — hands from the same
+      match are correlated; `--legacy-split` restores the former by-file
+      split, see `data/acpc-overlap/`);
     - **textual**: no val line whose exact text already appears in train (the
       bot-vs-bot corpus produces a real rate of textual collisions, 47.1%
       measured on the full corpus; `build.py` already removes those lines from

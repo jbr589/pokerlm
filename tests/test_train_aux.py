@@ -236,13 +236,13 @@ class TestI4ReferenceCountsCitedByTheDecision:
         assert EXPECTED_TRAIN_LINES == 5_760_000
 
     def test_grep_c_on_the_real_file_lands_on_i4(self):
-        """Recount actually run on the complete `data/train.jsonl`, with the
-        same command as the decision (§ 7.3: never a sample
+        """Recount actually run on the complete `data/legacy/train.jsonl` (the
+        legacy split the decision counted on), with the same command as the decision (§ 7.3: never a sample
         extrapolation). Skipped if the real file is not present (CI without
         the large data)."""
-        train_path = REPO_ROOT / "data" / "train.jsonl"
+        train_path = REPO_ROOT / "data" / "legacy" / "train.jsonl"
         if not train_path.exists():
-            pytest.skip("data/train.jsonl absent (large data not present)")
+            pytest.skip("data/legacy/train.jsonl absent (large data not present)")
 
         counts = {}
         for street in ("FLOP", "TURN", "RIVER"):
@@ -256,13 +256,14 @@ class TestI4ReferenceCountsCitedByTheDecision:
         assert sum(counts.values()) == EXPECTED_POSITIONS_TOTAL
 
     def test_convert_full_on_the_real_file_lands_exactly_on_i4(self):
-        """`convert_full()` itself, replayed on the complete `data/train.jsonl`
+        """`convert_full()` itself, replayed on the complete
+        `data/legacy/train.jsonl` (the legacy split the decision counted on)
         and written to `tmp_path` (never to the dedicated path — this test must
         neither depend on, nor overwrite, the output already produced for the
         report). Skipped if the real file is absent."""
-        train_path = REPO_ROOT / "data" / "train.jsonl"
+        train_path = REPO_ROOT / "data" / "legacy" / "train.jsonl"
         if not train_path.exists():
-            pytest.skip("data/train.jsonl absent (large data not present)")
+            pytest.skip("data/legacy/train.jsonl absent (large data not present)")
 
         with tempfile.TemporaryDirectory() as tmp:
             out_path = Path(tmp) / "train-aux-recount.jsonl"

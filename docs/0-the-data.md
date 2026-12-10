@@ -2,9 +2,9 @@
 
 Before talking about the tokenizer or the model, we need poker hands. This chapter
 explains where they come from, why they are heads-up, and above all
-why the train/val/test split is made by **file** rather than
-by **hand** — the easiest decision to get wrong in this whole project, and
-the one that would make any learning measurement (chapter 5)
+why the train/val/test split is made by **match number** rather than
+by **hand** or by **file** — the easiest decision to get wrong in this whole
+project, and the one that would make any learning measurement (chapter 5)
 misleading if it were made badly.
 
 ## 1. Origin of the corpus: PHH Dataset (Zenodo), ACPC subset
@@ -150,7 +150,7 @@ therefore determines the SB/BB role by the actual order of action (first actor o
 preflop = SB), not by the index of the blinds array — see
 `_parse_one_hand()` in that file.
 
-## 5. Leak no. 1: why the split is made by file
+## 5. Leak no. 1: why the split is made by match number
 
 A `.phhs` file is **one match** between two specific bots, with a
 fixed-seed card generator. All the hands of a given file
@@ -168,10 +168,33 @@ dozens of times, with the same follow-up `c` (`HyperboreanNL-BR` raises in the S
 were made hand by hand**, some of these nearly identical hands would end up
 in train, the others in val — the model would "validate well" simply because
 it had already seen this exact pattern of match, not because it generalises to
-a style of play never encountered. `pokerlm/data/build.py::_split_files()`
-therefore assigns each **whole file** to one split (80/10/10), shuffled
-deterministically (fixed seed, `20260730`) before cutting — never any
-hand-by-hand shuffling.
+a style of play never encountered. A split by **file** removes that leak, but not
+the next one, which this project first missed and then measured.
+
+**What the first split got wrong.** The first version of
+`pokerlm/data/build.py` assigned each file to a split on its own (80/10/10,
+seed `20260730`). Both files of a match replay the same cards, and so do the
+matches that carry **the same number** under the ten bot pairings: a match
+number says which deals were dealt, not which bots played them. Counting the
+deals (the two hands plus the revealed board) that two splits share —
+`python -m pokerlm.data.overlap`, reported in `data/acpc-overlap/` — showed that, on
+that split by file, 64.03% of the validation deals and 61.15% of the test deals
+had a confirmed twin in `train`, against 0 confirmed pairs between matches of
+different numbers (what chance alone produces). 94.22% of the confirmed
+pairs across splits came from the same number under another pairing, 5.78% from
+the `fwd`/`rev` files of one match.
+
+**The correction.** `pokerlm/data/build.py::split_files_grouped()` now assigns all the
+files of one match number (every pairing, `fwd` and `rev`) to one split: 60
+groups, 48 / 6 / 6, that is 960 / 120 / 120 files, shuffled deterministically
+(fixed seed, `20260730`) before cutting — never any hand-by-hand shuffling. The
+overlap report counts 0 shared deal on this split. `python -m pokerlm
+build-data --legacy-split` regenerates the original split by file
+(`pokerlm/data/build.py::_split_files()`), whose `train.jsonl`, `val.jsonl` and
+`test.jsonl` are the corpus the reference checkpoint was trained on: its published
+results were obtained on that corpus, where `val` overlaps `train`, and are
+**not** recomputed on the grouped split (the checkpoint is not retrained). The
+chapters that evaluate the checkpoint say so where they do.
 
 ## 6. Leak no. 2: why val/test are deduplicated against train
 
@@ -220,16 +243,21 @@ on those lines by **pure memorisation**, without having learned anything
 generalisable — and the verdict of chapter 5 (whether the model has learned
 anything) would be wrong in this particular case. `pokerlm/data/build.py::build()`
 therefore removes from `val.jsonl` and `test.jsonl` every line whose exact text
-already appears in `train.jsonl`, after the split by file (structural
+already appears in `train.jsonl`, after the split by match number (structural
 uniqueness `(src, hand_id, seat)`, for its part, never needs to be
 touched up: it is guaranteed by construction — a file contributes to
 a single split, and each hand produces only two lines there, one per
-seat).
+seat). This filter works on the **text** of a line; it is not the same
+guarantee as the split of section 5, which keeps the same **deal** out of two
+splits.
 
 **What this filter costs, and why that is intended.** On the corpus built
-here (§7), this removal makes `val.jsonl` lose 352,055 lines (48.9% of its
-720,000 lines before filtering) and `test.jsonl` 378,844 (52.6%) — nearly
-half of each held-out split disappears. This is not a miss: it is
+here (§7), this removal makes `val.jsonl` lose 271,889 lines (37.8% of its
+720,000 lines before filtering) and `test.jsonl` 274,205 (38.1%) — more than a
+third of each held-out split disappears. (On the corpus of the original split by
+file, built with `--legacy-split`, the figures were 352,055 lines (48.9%) for `val`
+and 378,844 (52.6%) for `test`: part of what that filter removed there were
+the deals that `val` and `test` shared with `train`, section 5.) This is not a miss: it is
 the explicit price of an honest measurement. What *remains* in
 `val.jsonl`/`test.jsonl` after this filtering is, by construction, the
 **rarest** part of their original distribution (everything that resembled
@@ -245,13 +273,33 @@ train, but deliberately biased towards its least frequent cases.
 Building the corpus (fixed seed `20260730` for reproducibility — `make
 data` invokes exactly this command, `python -m pokerlm build-data`).
 **Not admissible in a `console` fence** in the sense of `check-docs`: the command
-parses 1,200 files in ~3-4 minutes (not a candidate for a gate that
+parses 1,200 files in ~3-5 minutes (not a candidate for a gate that
 must stay instantaneous), and its output contains a duration that varies from one
 run to the next — exactly the two exclusion criteria established in
-chapter 5 (§9). Output actually obtained, pasted as it was:
+chapter 5 (§9). The default split is by match number (section 5). Output actually
+obtained, pasted as it was:
 
 ```text
-$ time python -m pokerlm build-data
+$ python -m pokerlm build-data
+Hands per split (files -> CPN lines, 2 perspectives/hand):
+  train :  960 files -> 5,760,000 lines
+  val   :  120 files ->   448,111 lines
+  test  :  120 files ->   445,795 lines
+  total : 6,653,906 lines
+
+Hero SB/BB breakdown: {'SB': 50.00410285327145, 'BB': 49.99589714672855}
+Textual collision rate measured (before val/test dedup): 47.1%
+Lines removed from val/test for textual overlap with train: val=271889, test=274205
+Parse duration: 229.4 s
+Outputs written to: data
+```
+
+The corpus the reference checkpoint was trained on is the one of the original
+split by file, regenerated with `--legacy-split` (written here under `data/legacy/` so
+that it does not replace the corpus above):
+
+```text
+$ python -m pokerlm build-data --legacy-split --out-dir data/legacy
 Hands per split (files -> CPN lines, 2 perspectives/hand):
   train :  960 files -> 5,760,000 lines
   val   :  120 files ->   367,945 lines
@@ -261,34 +309,30 @@ Hands per split (files -> CPN lines, 2 perspectives/hand):
 Hero SB/BB breakdown: {'SB': 50.00322301352228, 'BB': 49.99677698647772}
 Textual collision rate measured (before val/test dedup): 47.1%
 Lines removed from val/test for textual overlap with train: val=352055, test=378844
-Parse duration: 203.4 s
-Outputs written to: data
-
-real	3m44.061s
-user	3m39.446s
-sys	0m3.155s
+Parse duration: 281.0 s
+Outputs written to: data/legacy
 ```
 
 **Reproducibility verified by two independent runs**, not
-assumed: the command above was run a second time (`make
-data`, 3m48s this time — parse duration varies with the load on the
-machine, identical result). The two runs produce `.jsonl` files that are
-identical **byte for byte**:
+assumed: the first command above was run a second time (parse duration varies
+with the load on the machine, 253.6 s this time, identical result). The two
+runs produce `.jsonl` files that are identical **byte for byte** (the original
+split by file had been checked the same way, 3m44s then 3m48s):
 
 ```console requires=data/train.jsonl,data/val.jsonl,data/test.jsonl
 $ md5sum data/train.jsonl data/val.jsonl data/test.jsonl   # run 1
-03c75d800294b191a606ee1e864e2948  data/train.jsonl
-df63660c5afb5d41282ae09c9134a2ac  data/val.jsonl
-4e5cbe43ec0a7a3eb94cb06f8869a3bd  data/test.jsonl
+09671ab7e369799a5b56ed0fd2107900  data/train.jsonl
+50b3a9362d3c1ae139816d55a4a27cf1  data/val.jsonl
+bd418c8abd371f4268cfe2d4b4b3ffad  data/test.jsonl
 
 $ md5sum data/train.jsonl data/val.jsonl data/test.jsonl   # run 2, after a second `make data`
-03c75d800294b191a606ee1e864e2948  data/train.jsonl
-df63660c5afb5d41282ae09c9134a2ac  data/val.jsonl
-4e5cbe43ec0a7a3eb94cb06f8869a3bd  data/test.jsonl
+09671ab7e369799a5b56ed0fd2107900  data/train.jsonl
+50b3a9362d3c1ae139816d55a4a27cf1  data/val.jsonl
+bd418c8abd371f4268cfe2d4b4b3ffad  data/test.jsonl
 ```
 
-The SHA-256 fingerprints of the run currently on disk are in
-`data/CHECKSUMS.txt` (not excluded by `.gitignore` — it is a `.txt`, not
+The SHA-256 fingerprints of the two corpora (the default split, and the one built
+with `--legacy-split`) are in `data/CHECKSUMS.txt` (not excluded by `.gitignore` — it is a `.txt`, not
 a `.jsonl`): a future `make data` can be compared against it without having to
 reparse to check that it still produces the same corpus.
 
@@ -303,16 +347,32 @@ cachedir: .pytest_cache
 rootdir: ...
 configfile: pyproject.toml
 plugins: anyio-4.14.2
-collecting ... collected 6 items
+collecting ... collected 22 items
 
-tests/test_data.py::TestHeroSeatRepair::test_hero_position_split_between_45_and_55_percent PASSED [ 16%]
-tests/test_data.py::TestStructuralUniqueness::test_no_duplicate_src_hand_id_seat_triplet PASSED [ 33%]
-tests/test_data.py::TestSplitByFile::test_src_sets_are_disjoint_across_splits PASSED [ 50%]
-tests/test_data.py::TestTextualDedupValTest::test_no_textual_overlap_between_train_and_val_or_test PASSED [ 66%]
-tests/test_data.py::TestTagsHeadsUp::test_no_mtt_or_6max_tag PASSED      [ 83%]
-tests/test_data.py::TestVolume::test_at_least_three_million_lines_total PASSED [100%]
+tests/test_data.py::TestHeroSeatRepair::test_hero_position_split_between_45_and_55_percent PASSED [  4%]
+tests/test_data.py::TestStructuralUniqueness::test_no_duplicate_src_hand_id_seat_triplet PASSED [  9%]
+tests/test_data.py::TestSplitByFile::test_src_sets_are_disjoint_across_splits PASSED [ 13%]
+tests/test_data.py::TestTextualDedupValTest::test_no_textual_overlap_between_train_and_val_or_test PASSED [ 18%]
+tests/test_data.py::TestTagsHeadsUp::test_no_mtt_or_6max_tag PASSED      [ 22%]
+tests/test_data.py::TestVolume::test_at_least_three_million_lines_total PASSED [ 27%]
+tests/test_data.py::TestGroupKey::test_fwd_and_rev_of_a_match_share_a_group PASSED [ 31%]
+tests/test_data.py::TestGroupKey::test_group_is_pairing_plus_match_number PASSED [ 36%]
+tests/test_data.py::TestGroupKey::test_number_key_is_shared_across_pairings PASSED [ 40%]
+tests/test_data.py::TestGroupKey::test_a_file_off_the_pattern_is_its_own_group PASSED [ 45%]
+tests/test_data.py::TestGroupedSplit::test_a_match_number_is_never_spread_over_two_splits PASSED [ 50%]
+tests/test_data.py::TestGroupedSplit::test_every_file_lands_in_exactly_one_split_with_all_its_siblings PASSED [ 54%]
+tests/test_data.py::TestGroupedSplit::test_proportions_are_80_10_10_of_the_match_numbers PASSED [ 59%]
+tests/test_data.py::TestGroupedSplit::test_split_is_deterministic_and_does_not_depend_on_the_input_order PASSED [ 63%]
+tests/test_data.py::TestGroupedSplit::test_the_legacy_split_can_spread_a_match PASSED [ 68%]
+tests/test_data.py::TestLegacySplitSwitch::test_select_split_legacy_is_the_original_order PASSED [ 72%]
+tests/test_data.py::TestLegacySplitSwitch::test_select_split_defaults_to_grouped PASSED [ 77%]
+tests/test_data.py::TestLegacySplitSwitch::test_cli_exposes_the_legacy_switch PASSED [ 81%]
+tests/test_data.py::TestLegacySplitSwitch::test_build_end_to_end_on_a_tiny_corpus PASSED [ 86%]
+tests/test_data.py::TestGroupedCorpus::test_match_numbers_are_disjoint_across_splits PASSED [ 90%]
+tests/test_data.py::TestChecksumsFile::test_two_blocks_of_three_fingerprints PASSED [ 95%]
+tests/test_data.py::TestChecksumsFile::test_legacy_block_is_last_and_pinned_by_the_weight_edit_preregistration PASSED [100%]
 
-============================== 6 passed in 18.66s ==============================
+============================== 22 passed in 29.86s ==============================
 ```
 
 **Blocks that require a file absent from the repository.** The raw corpus
@@ -339,8 +399,8 @@ without a GPU. The full convention is in `pokerlm/checkdocs.py`.
 | Format | `.phhs` — multi-hand TOML, ACPC action grammar |
 | Topology | Heads-up 200 BB (`starting_stacks=[400,400]`, `blinds_or_straddles=[1,2]`) — never 6-max or MTT |
 | SB bias | Fixed by emitting both perspectives; SB/BB role determined by the actual order of action, not by the index of the blinds array |
-| Split | By source file (whole match), 80/10/10 (960/120/120 files), seed `20260730` |
+| Split | By match number (every pairing, `fwd` and `rev`), 80/10/10 of the 60 numbers (960/120/120 files), seed `20260730`; the original split by file (`--legacy-split`) shared 64.03% of the `val` deals and 61.15% of the `test` deals with `train`, the grouped split shares none (`data/acpc-overlap/`) |
 | Textual collision | 47.1% measured on the full corpus (7,200,000 lines before dedup) — a property of the corpus, no threshold |
-| Dedup | Structural `(src, hand_id, seat)` by construction; textual val/test **against train only** — 352,055 lines removed from val (48.9%), 378,844 from test (52.6%) |
-| Final volume | train 5,760,000 · val 367,945 · test 341,156 · total 6,469,101 lines |
-| Reproducibility | Verified by two independent runs of `make data`, `.jsonl` identical byte for byte (fingerprints in `data/CHECKSUMS.txt`) |
+| Dedup | Structural `(src, hand_id, seat)` by construction; textual val/test **against train only** — 271,889 lines removed from val (37.8%), 274,205 from test (38.1%) (`--legacy-split`: 352,055 and 378,844) |
+| Final volume | train 5,760,000 · val 448,111 · test 445,795 · total 6,653,906 lines (`--legacy-split`: 5,760,000 · 367,945 · 341,156 · 6,469,101) |
+| Reproducibility | Verified by two independent runs of `build-data` on each split, `.jsonl` identical byte for byte (fingerprints in `data/CHECKSUMS.txt`) |

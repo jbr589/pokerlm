@@ -207,7 +207,7 @@ thinks, and that can be demonstrated:
 
 **The 52 prompts are out of the training domain, 100%.** They describe
 6-max tables at 100 BB. The corpus is *exclusively* heads-up at 200 BB.
-Counted in the 1.4 GB of `data/train.jsonl`:
+Counted in the 1.4 GB of `data/train.jsonl` on the legacy split (`data/legacy/train.jsonl`):
 
 | token | occurrences in the corpus | bench prompts that use it |
 |---|---|---|
@@ -220,7 +220,7 @@ Counted in the 1.4 GB of `data/train.jsonl`:
 **And 13 of the 38 errors are the model correctly applying a rule
 it really learned.** It answers `[SHOWDOWN]` — "the hand is over".
 Twelve of these thirteen prompts contain a fold before the decision point.
-In heads-up, a fold **ends** the hand: in `data/train.jsonl`, out of
+In heads-up, a fold **ends** the hand: in the legacy split's `data/legacy/train.jsonl`, out of
 4,550,430 preflop folds, `[SHOWDOWN]` immediately follows **4,550,430 times,
 that is 100.00%**.
 The model learned this rule perfectly. The bench presents it with a six-player
@@ -240,6 +240,18 @@ all written in the exact language of the corpus.
 > Translating the other 46 would have corrupted the labels: "KJo UTG → fold"
 > is true in 6-max and false in heads-up. Rewriting the expected answers after
 > seeing the model's would no longer be a measurement.
+
+**What the 14/52 measures, and what it cannot say about a duel.** Two differences separate this bench from the games
+played elsewhere in the repository (the duplicate-deal duels of the README and of `data/*/RESULTS.md`):
+
+- *The situations.* All 52 prompts are written for 100 BB and 42 of them for six players (the `[6MAX]` row of the table
+  above, which can be recounted in `pokerlm/bench/bench_easy.py`); the duels are played heads-up at 200 BB, the only game
+  the model has read.
+- *The decision.* The bench takes the **greedy** argmax of the next token over the whole vocabulary and scores its type:
+  nothing prevents that token from being `[SHOWDOWN]` or a card (13 of the 38 errors above are `[SHOWDOWN]`). In a duel,
+  the engine first masks every token that is not a legal action, and the model then **samples** among the legal ones at a
+  temperature (`pokerlm/ui/agent.py`). The 14/52 therefore does not test that legality layer, and a duel does not test
+  the bench's situations: the two figures are two instruments, and neither predicts the other.
 
 ## 4. The probe: rho = +0.9100
 
@@ -331,8 +343,10 @@ hand strength and aggression, the model could not have learned it from them. Thi
 ceiling can be measured: the same statistic, applied to the real
 opening frequency of the SB in the corpus, over **2,880,000 hands**.
 
-```console requires=checkpoints/pokerlm-reference.pt,data/train.jsonl
-$ python -m pokerlm eval --checkpoint checkpoints/pokerlm-reference.pt --seed 20260730 --corpus-only
+*(Evaluated on the legacy split: this checkpoint was trained on it, see `data/acpc-overlap/`. Regenerate it with `python -m pokerlm build-data --legacy-split --out-dir data/legacy`.)*
+
+```console requires=checkpoints/pokerlm-reference.pt,data/legacy/train.jsonl
+$ python -m pokerlm eval --checkpoint checkpoints/pokerlm-reference.pt --seed 20260730 --corpus-only --train-path data/legacy/train.jsonl
 Model       : checkpoints/pokerlm-reference.pt
 Parameters  : 2,737,536
 Prompt      : first identifier = 1 ([BOS]), last = [PREFLOP] — verified, not assumed
@@ -428,7 +442,12 @@ What is not:
   entirely out of domain, it does not allow a conclusion;
 - **the bench remains below the baseline** (14/52 against 16/52). A model can
   perfectly well rank 169 hands by strength and remain unable to play a
-  table it has never seen.
+  table it has never seen;
+- **the 14/52 is not a duel result.** It scores the type of the greedy next token on 52 prompts written for 100 BB (42 of
+  them six-player), whereas a duel is heads-up at 200 BB and samples among the legal actions (§3, last paragraph before
+  the probe). The same model can therefore sit below an always-fold baseline on the bench and ahead of an always-fold
+  opponent in a duel without contradiction: the two measure different things, and the bench does not test the
+  legality layer.
 
 The honest conclusion lies in the gap between these two findings. The same
 model, the same hour, the same weights: **27%** on an out-of-domain

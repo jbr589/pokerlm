@@ -141,6 +141,8 @@ dilution towards the bottom of the map is `1/(t+1)`, nothing more.
 Same hand, same command, but on the checkpoint trained for 200 steps — and on
 layer 4, head 0:
 
+*(Built on the legacy split, see `data/acpc-overlap/`: `runs/demo/full.pt` is trained on the first 4,096 hands of `data/legacy/train.jsonl`, as in chapters 2 and 4.)*
+
 ```console requires=runs/demo/full.pt
 $ python -m pokerlm inspect "[NLH] [CASH] [200BB] [HU] [HERO] SB Ad As [PREFLOP] r 3 x c [FLOP] Ah 7c 2d x b 2 x c [TURN] Kd x x [SHOWDOWN] [WIN]" --layer 4 --head 0 --checkpoint runs/demo/full.pt
 Model: checkpoint runs/demo/full.pt

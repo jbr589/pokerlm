@@ -4,6 +4,86 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4] - 2026-12-10
+
+### Added
+
+- `python -m pokerlm paired-report <dir> --reference <dir_ref>` (`pokerlm/paired.py`): for a new run of PokerLM against
+  opponents, prints the **paired difference** to a reference run on the same adversaries and the same seeds, with its
+  bootstrap interval, its Holm-adjusted p-value and its minimum detectable difference, side by side with the individual
+  intervals. It stops with exit code 2 if an adversary or a seed is missing instead of merging silently. `league
+  --report` is unchanged.
+- `python -m pokerlm build-data --legacy-split`, which restores the original split by file. Its output is identical to
+  the original one, whose SHA-256 are pinned by the weight-editing pre-registration, and `data/CHECKSUMS.txt` now holds
+  two blocks (the default split, then the legacy one).
+- A measurement of the overlap between the ACPC splits (`pokerlm/data/overlap.py`), with its command and its output under
+  `data/acpc-overlap/` (`RESULTS.md`, `overlap.json`). See "Fixed".
+- The exploitation experiment (a bounded overlay on the output distribution, against known opponents) is now published
+  in the repository: its code (`pokerlm/exploit/`), pre-registration, frozen configuration, sheets, per-pair scores,
+  manifests, reports, committed samples and tests (`tests/test_exploit_*.py`), under `data/exploit/`. Its verdict
+  is `below_threshold`: the overlay did not improve on the reference against these opponents, and the safety
+  statement concerns an overlay that moves the action distribution very little (see
+  [`data/exploit/RESULTS.md`](data/exploit/RESULTS.md), "Publication (0.1.4)"). Like the weight-editing experiment,
+  it is part of the repository but **not** of the wheel or the source distribution. The order of writing (freeze,
+  then holdout sheets, then measurement) is attested by the private forge only: the public repository holds one commit
+  per version and carries no public timestamp of that order. A post hoc, read-only control
+  (`data/exploit/audit-sheet-hash.txt`) ties each journal to the committed sheet it used (23 cells: 16 green, 0 red,
+  7 not applicable); it does not date anything.
+
+### Changed
+
+- **What the gate replays.** The README no longer says that every claim is replayed at every `make check`. It now
+  separates what is recomputed from committed journals by separate commands, what is replayed with the weights, what
+  is skipped for lack of a published artefact (each with an explicit `SKIP` line) and what is only described. The
+  counts are those printed by `python -m pokerlm check-docs`: 80 `console` commands, of which 21 are verified by
+  `make check-ci` (`--skip-requires`), 45 with the reference checkpoint in `checkpoints/` and 35 skipped, 0 divergences.
+- **Variance.** The reports and the README said that the luck of the cards disappears inside a duplicate pair. They now
+  say that pairing reduces the variance without removing it: the cards are balanced between the two players, but the
+  same deal can end as a small pot in one orientation and as an all-in in the other. The older wording survives in
+  three docstrings that are not edited (see "Notes").
+- **Limits written down** in the reports of the rule-based opponents, the Claude bench, the weight-editing experiment
+  and the exploitation experiment: what the intervals, p-values and minimum detectable differences are and are not; the
+  three rule-based opponents share one decision engine, so a loss to two aggressive profiles does not isolate
+  aggression; the `bench_easy` score does not predict the duels; pilot and anchor deals are not all new; the placebo
+  sheet of `tight-aggressive` is nearly the same input as the real one. Each of these reports ends with an
+  "Erratum (0.1.4)" that lists every change of prose. No figure, interval, p-value, verdict, journal or `meta.json`
+  was changed.
+- **Code fingerprint of the Claude bench.** The report said that the `code_sha256` recorded by the journals is the one
+  of the code of the release. It is the one of the version that produced them (tags `v0.1.1` and `v0.1.2`); the current
+  code gives the value recorded by the rule-based campaign. The report now says so.
+- The package version is 0.1.4.
+
+### Fixed
+
+- **The training corpus was split by file, so deals were shared between `train`, `val` and `test`.** The 1,200 ACPC
+  files are 10 bot pairings x 60 match numbers x 2 directions; the files of one match number replay the same deals under
+  every pairing, and the two directions of a match replay the same cards. The original split gave each file to a split
+  on its own. Measured by `data/acpc-overlap/RESULTS.md`: on that split, **64.03 % of the validation deals and 61.15 % of
+  the test deals have a confirmed twin in `train`**. `build-data` now groups the files by match number (every pairing,
+  both directions): 60 groups, 48 / 6 / 6, that is 960 / 120 / 120 files, and the measured intersection is **0** deals
+  for the three pairs of splits. `--legacy-split` restores the original behaviour.
+- **What this means for the published results.** The reference checkpoint was trained, and its validation loss, its
+  generation and its evaluation figures were computed, on the **original split**. This release does not retrain it and
+  does not recompute those figures: they are kept and attached to the legacy split, and a validation or test figure
+  obtained on that split must be read knowing that most of those deals also appear in `train`. The descriptive counts
+  of the corpus (sizes, deduplication) are regenerated on the new default split, with the legacy ones next to them. The
+  weight-editing experiment, whose sets and hashes are pinned to the original split, is unchanged.
+- The README no longer says that the whole public history is a single commit: it holds one commit per version.
+
+### Notes
+
+- Weight-editing experiment: the 0.0191 of the selection and the 0.0207 of the verdict are not a replication on new
+  hands, because the grid read the same validation hands and the same set O. The vetoes are **not an independent
+  validation**, and the KL veto is raised because non-inferiority is not shown, not because its 0.0429 exceeds its
+  margin of 0.0500. `E_wins` stands.
+- The code of `pokerlm/league/`, `pokerlm/llm/`, `pokerlm/exploit/` and `pokerlm/weightedit/` is **frozen** in this
+  release: the hashes recorded by the journals and the attestations of the experiments are recomputed from that code,
+  so an edit, even of a comment, would change them. This is why three docstrings that keep the older wording
+  (`pokerlm/league/match.py`, `pokerlm/league/report.py`, `pokerlm/weightedit/duel.py`) are not edited; the reports say
+  how to read them. The new `paired-report` lives in its own module for the same reason.
+- The journals of `claude-bench` and `claude-bench-x` record a `code_sha256` that differs from the one of the current
+  code: they are tied to the tag of the version that produced them (`v0.1.1` and `v0.1.2`), not to this release.
+
 ## [0.1.3] - 2026-12-09
 
 ### Added

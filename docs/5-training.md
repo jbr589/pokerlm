@@ -66,7 +66,7 @@ two guarantees before the first line of training code
 `pokerlm/data/build.py` already guarantees both when building
 the corpus. Re-checking them here is not redundant: a silent
 regression at this precise spot — a wrong file path,
-a split rebuilt differently — would invalidate the whole verdict of the project
+a split regenerated differently — would invalidate the whole verdict of the project
 without any test noticing, since the symptom would be an
 **abnormally low** val loss, wrongly read as good news.
 `tests/test_train.py` checks that `check_no_leak()` does trigger when
@@ -102,9 +102,12 @@ Chapter 0 measured **47.1%** textual collision on the full corpus
 (`docs/0-the-data.md` §6): two distinct hands often produce the
 same short CPN sequence once the amounts are snapped into buckets. The
 anti-leak filter of `build.py` therefore removes from `val.jsonl`/`test.jsonl` every
-line whose text already appears in `train.jsonl` — that is **352,055
+line whose text already appears in `train.jsonl` — on the corpus this chapter
+trains on (the original split by file, built again with `--legacy-split`, see
+`docs/0-the-data.md` §5), that is **352,055
 lines** removed from val (48.9% of its 720,000 lines before filtering) and
-**378,844** from test (52.6%).
+**378,844** from test (52.6%). That split lets `val` share deals with `train`
+(`data/acpc-overlap/`): the val loss reported below was measured on it.
 
 What *remains* in `val.jsonl` is therefore, by construction, the **rarest**
 part of its original distribution: everything that resembled a sequence
@@ -133,8 +136,8 @@ frequent patterns.
 `estimate_steps()` computes the number of steps from the **real** average length
 of the tokenised sequences of the loaded train set — never a hard-coded
 constant. On the full run: **21.10 target tokens per hand** on
-average (measured over the 5,760,000 hands of `train.jsonl`, not estimated on a
-sample), for a target of 60,000,000 tokens:
+average (measured over the 5,760,000 hands of the legacy-split `train.jsonl` this
+run used, not estimated on a sample), for a target of 60,000,000 tokens:
 
 ```
 88,850 steps × 32 sequences/step × 21.10 tokens/sequence ≈ 60,000,258 expected tokens

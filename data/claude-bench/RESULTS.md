@@ -27,13 +27,16 @@ Read the limits at the end before quoting a number.
 ## Protocol
 
 - **Unit and pairing.** The unit is the duplicate pair: the same deal (the same `seed`) is played twice, the
-  seats swapped (`direct`, then `mirror`), so the luck of the cards cancels inside the pair. The pair score of a
+  seats swapped (`direct`, then `mirror`). The cards are balanced between the two players, so pairing **reduces the
+  variance** of the score; it does not remove it, because the same deal can end as a small pot in one orientation and as
+  an all-in in the other. The pair score of a
   player is its net big blinds in `direct` (seat 0) plus its net big blinds in `mirror` (seat 1).
   `BB/100 = 100 * sum of pair scores / (2 * pairs)`.
 - **Seeds and sample size.** 750 pairs per cell, seeds 1000 to 1749, **identical for every cell**. The sample
   size and the seeds were fixed before any result was read, and were not extended afterwards. Each cell was played
   in two fragments with different run ids and disjoint seeds (`claude-bench-a`: 1000 to 1374,
-  `claude-bench-b`: 1375 to 1749); the report merges the fragments of a cell by (player, opponent).
+  `claude-bench-b`: 1375 to 1749); the report merges the fragments of a cell by (player, opponent). The pilot started at
+  the same `seed_base` 1000, so its first deals are not new (see "Limits").
 - **Players.** "Small" is `claude-haiku-4-5` and "large" is `claude-opus-4-8`. The small model is also the model
   of the earlier league measurement under `data/token-maxing/` (same id, same prompt, same seeds), so its cell
   doubles as an anchor (see "August line and anchor").
@@ -238,6 +241,21 @@ in the `meta.json` of the PokerLM cells).
 - **The PokerLM row is derived.** It is the opposite of the free-opponent rows against PokerLM, not a separate
   play-through: the two are the same hands.
 - **The pilot's output-token threshold** was exceeded and accepted (see above).
+- **What the intervals, p-values and MDE are.** The 95 % intervals are individual, one per cell, by bootstrap over
+  pairs. A p-value is a count of bootstrap replications on the other side of 0 (an approximation, with a floor of
+  2/10,001 here), not an exact test. The MDE is nominal, at 80 % power, computed from the observed standard error: it is
+  not a bound on the real effect. C1 to C4 are already paired contrasts on the seeds shared by the two cells; there is
+  no paired difference to another PokerLM checkpoint, because only one was played. Non-inferiority is not tested: an
+  "inconclusive gap" is never to be read as "equal".
+- **Not all seeds are new.** The pilot (`data/claude-bench/pilot/`, 10 pairs per cell, `seed_base` 1000 in its
+  `meta.json` files) starts at the same `seed_base` as the campaign (1000): its 10 deals, seeds 1000 to 1009, are the
+  first 10 of the 750 deals of every campaign cell. They were played again with new calls, so the answers are not the
+  same, but the deals are, and the pilot was read before the campaign: the statement that the seeds and the sample size
+  were fixed before any result was read concerns the campaign, not these 10 deals. The August anchor (`claude-haiku-4-5`
+  in `data/token-maxing/league`) used the same seeds 1000 to 1749 by design, so it shares every deal with that cell and is
+  not an independent sample. The exploratory extension uses seeds 1750 to 3249, which appear in neither the pilot, the
+  campaign nor the August league; but it was decided after the campaign results were read, so it is exploratory (see its
+  section) and not a confirmation.
 - **Not reproducible from this repository**: (1) the balance of the provider console, which the author read after
   the campaign (45.21 USD consumed, equal to the ledger to the cent); (2) the vendor pricing page, quoted by date
   in `campaign.toml`, which changes.
@@ -270,10 +288,16 @@ directory: expected); `data/claude-bench/pilot`: **80 OK, 0 KO**, 0 skipped. Rea
 exit status.
 
 The checkpoint is not needed to read these results. To check it, `sha256sum` of `pokerlm-reference.pt` must give the
-value in `campaign.toml` (`checkpoint_sha256`); the `code_sha256` recorded in the `meta.json` files is the one that
-`python3 -c "from pokerlm.league.campaign import code_sha256; print(code_sha256())"` prints for the code of this
-release (the bump to 0.1.1 does not change it: it covers `pokerlm/league` and `pokerlm/llm`). The `meta.json` files
-record `package_version` 0.1.0, the version the campaign ran on.
+value in `campaign.toml` (`checkpoint_sha256`). The `code_sha256` recorded in the `meta.json` files
+(`f73ae2d6bdb267d8d499dee853414bd74fc17972555125cdf5bcaf5d3a15b426`, in every `meta.json` of `data/claude-bench`, of its
+`pilot/` and of `data/claude-bench-x`) is the hash of the code of the **version that produced the journals**, not of the
+current release. It is the value that `python3 -c "from pokerlm.league.campaign import code_sha256; print(code_sha256())"`
+prints on the tags `v0.1.1` and `v0.1.2`, where `pokerlm/league/` and `pokerlm/llm/` are byte-identical. The tag
+`v0.1.0` has no `campaign.py`; the same rule (the `*.py` files of `league/` then `llm/`, in name order) gives
+`30d97ac8d5fcc99e0c96e56d1cad2ae1300eb05bfcfcdf3b3f69e3da524fe306` on its files. The current code and the tag `v0.1.3`,
+which added `pokerlm/league/rulebots.py`, give `c5b5bca5ac7f489b13bf93a176fe4f949640ebc57af5030cf96d2dfce28ad018`, the
+value recorded by `data/rule-bots`. The `meta.json` files of `data/claude-bench` record `package_version` 0.1.0 and
+those of `data/claude-bench-x` 0.1.2: the version string of the working tree when each was played, not a tag.
 
 To play a cell again (this calls a paid API with **your own** key; the full campaign cost about 45 USD at the prices
 above, and the answers of a real model are not deterministic, so a new run will not match these lines):
@@ -347,3 +371,25 @@ python3 data/claude-bench/descriptive_counts.py data/claude-bench-x --ledger dat
 
 `--verify-journals data/claude-bench-x` prints **3,000 OK, 0 KO**, 0 aborted lines, 0 skipped for missing
 actions, and 3,000 "skipped, not a deal line" (the lines of `ledger.jsonl`, which sits in the directory: expected).
+
+## Erratum (0.1.4)
+
+Changes of prose made in release 0.1.4 after an external review. No figure, interval, p-value, verdict, journal or
+`meta.json` was changed.
+
+- **Pairing and variance.** "Protocol", "Unit and pairing" said that the luck of the cards "cancels" inside the pair.
+  It now says that pairing reduces the variance: the cards are balanced between the two players, but the same deal can
+  end as a small pot in one orientation and as an all-in in the other. The older wording survives in three docstrings
+  that are not edited, because the code they sit in is frozen in this release (an edit under `pokerlm/league/` or
+  `pokerlm/llm/` would change `code_sha256`): `pokerlm/league/match.py` ("The variance of the cards cancels out within
+  the pair"), `pokerlm/league/report.py` ("cancels the variance of the cards within the pair") and
+  `pokerlm/weightedit/duel.py` ("so luck of the cards cancels out"). Read them as "reduces the variance".
+- **Seeds.** "Protocol", "Seeds and sample size" now says that the pilot started at the same `seed_base` as the
+  campaign.
+- **Limits.** Two limits added: "What the intervals, p-values and MDE are" and "Not all seeds are new" (the 10 pilot
+  deals, the August anchor, the exploratory extension).
+- **Code fingerprint.** "Reproduce": the old text said that the `code_sha256` of the `meta.json` files is the one
+  printed for "the code of this release" and that the bump to 0.1.1 does not change it. That was wrong for the current
+  release: `pokerlm/league/rulebots.py`, added in 0.1.3, changes it. The value `f73ae2d6...` is the code of the
+  version that produced the journals, found on the tags `v0.1.1` and `v0.1.2`; the current code gives `c5b5bca5...`.
+  The paragraph now says so, with the value of each tag.
