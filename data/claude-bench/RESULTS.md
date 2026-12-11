@@ -393,3 +393,17 @@ Changes of prose made in release 0.1.4 after an external review. No figure, inte
   release: `pokerlm/league/rulebots.py`, added in 0.1.3, changes it. The value `f73ae2d6...` is the code of the
   version that produced the journals, found on the tags `v0.1.1` and `v0.1.2`; the current code gives `c5b5bca5...`.
   The paragraph now says so, with the value of each tag.
+
+## Erratum (0.1.5)
+
+Change of prose made in release 0.1.5. No figure, interval, p-value, verdict, journal or `meta.json` was changed; the
+text above is left as it was written.
+
+- **Code fingerprint.** "Reproduce" and the 0.1.4 erratum say that the current code gives `c5b5bca5...`
+  (`c5b5bca5ac7f489b13bf93a176fe4f949640ebc57af5030cf96d2dfce28ad018`). That is the value of the tags `v0.1.3` and
+  `v0.1.4`, and of the journals of `data/rule-bots`; it is no longer the value of the current code, which prints
+  `a7695756d4b648dbcf5c7365ae5f782c500a33c589f10c1208ebfc11266f5f1b` (recomputed for this release; pinned by
+  `tests/test_paired_report.py::test_the_hashed_code_keeps_its_attestations`). The only change under the hash is
+  `bootstrap_bb100_samples` in `pokerlm/league/report.py`, now drawn by batches from the same seeded generator to
+  bound memory, with the same samples to the bit (`tests/test_league_bootstrap_batches.py`). The value recorded in the
+  `meta.json` files of this directory, `f73ae2d6...`, is unchanged and still the one of the tags `v0.1.1` and `v0.1.2`.

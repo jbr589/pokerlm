@@ -1,0 +1,90 @@
+{
+  "constants": {
+    "BENCH_BOOT": 20270106,
+    "BENCH_DRAW": 20270108,
+    "BENCH_HASH": 20270107,
+    "source": "pokerlm/benchhu/inventory.py",
+    "status": "virgin"
+  },
+  "ranges": {
+    "data": {
+      "first": 1,
+      "last": 3249,
+      "source": "data/claude-bench, data/claude-bench-x (committed journals)",
+      "status": "consulted"
+    },
+    "duel": {
+      "first": 40000,
+      "last": 41999,
+      "source": "duel seeds of the weight-edit campaign (no committed journal)",
+      "status": "consulted"
+    },
+    "exploit-dev": {
+      "first": 50000,
+      "last": 51999,
+      "source": "dev seeds of the exploit campaign (no committed journal)",
+      "status": "consulted"
+    },
+    "exploit-measure": {
+      "first": 100000,
+      "last": 119999,
+      "source": "data/exploit/measure",
+      "status": "consulted"
+    },
+    "exploit-safety": {
+      "first": 130000,
+      "last": 149999,
+      "source": "data/exploit/safety",
+      "status": "consulted"
+    },
+    "follow": {
+      "first": 71000,
+      "last": 79999,
+      "source": "data/bench-hu-v1/protocol.toml [seeds]",
+      "status": "tuning"
+    },
+    "follow-ext": {
+      "first": 200000,
+      "last": 329999,
+      "source": "data/bench-hu-v1/protocol.toml [seeds]",
+      "status": "virgin"
+    },
+    "pilot": {
+      "first": 70000,
+      "last": 70999,
+      "source": "data/bench-hu-v1/protocol.toml [seeds]",
+      "status": "tuning"
+    },
+    "rule-bots": {
+      "first": 20000,
+      "last": 21999,
+      "source": "data/rule-bots",
+      "status": "consulted"
+    },
+    "spare": {
+      "first": 170000,
+      "last": 179999,
+      "source": "data/bench-hu-v1/protocol.toml [seeds]",
+      "status": "virgin"
+    },
+    "test": {
+      "first": 160000,
+      "last": 169999,
+      "source": "data/bench-hu-v1/protocol.toml [seeds]",
+      "status": "reserved"
+    },
+    "test-ext": {
+      "first": 400000,
+      "last": 529999,
+      "source": "data/bench-hu-v1/protocol.toml [seeds]",
+      "status": "virgin"
+    },
+    "weight-edit": {
+      "first": 60000,
+      "last": 61999,
+      "source": "weight-edit campaign (no committed journal)",
+      "status": "consulted"
+    }
+  },
+  "version": 1
+}

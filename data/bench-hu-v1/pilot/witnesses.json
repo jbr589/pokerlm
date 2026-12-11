@@ -1,0 +1,562 @@
+{
+  "command": "python -m pokerlm.benchhu witnesses",
+  "control_a": {
+    "aborted": 0,
+    "every_pair_exactly_zero": true,
+    "logs_identical": true,
+    "ok": true,
+    "pair_scores": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pairs": 20,
+    "seeds": [
+      70000,
+      70019
+    ]
+  },
+  "deltas": [
+    0.46875,
+    3.75
+  ],
+  "fold_more": {
+    "cells": {
+      "fold-more-1": [
+        {
+          "cell": "tight-aggressive",
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "gain": 0.0,
+          "mde": 0.0,
+          "n_pairs": 1000,
+          "nonzero_pairs": 0,
+          "p": 1.0,
+          "primary": true,
+          "se": 0.0
+        },
+        {
+          "cell": "maniac",
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "gain": 0.0,
+          "mde": 0.0,
+          "n_pairs": 1000,
+          "nonzero_pairs": 0,
+          "p": 1.0,
+          "primary": true,
+          "se": 0.0
+        },
+        {
+          "cell": "bluff-lo",
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "gain": 0.0,
+          "mde": 0.0,
+          "n_pairs": 1000,
+          "nonzero_pairs": 0,
+          "p": null,
+          "primary": false,
+          "se": 0.0
+        },
+        {
+          "cell": "bluff-hi",
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "gain": 0.0,
+          "mde": 0.0,
+          "n_pairs": 1000,
+          "nonzero_pairs": 0,
+          "p": null,
+          "primary": false,
+          "se": 0.0
+        }
+      ],
+      "fold-more-2": [
+        {
+          "cell": "tight-aggressive",
+          "ci_high": 31.5,
+          "ci_low": -16.5,
+          "gain": 5.0,
+          "mde": 36.558946830767695,
+          "n_pairs": 1000,
+          "nonzero_pairs": 2,
+          "p": 0.9299070092990701,
+          "primary": true,
+          "se": 11.85814553864202
+        },
+        {
+          "cell": "maniac",
+          "ci_high": 47.5,
+          "ci_low": -60.0,
+          "gain": -5.0,
+          "mde": 85.45279548543868,
+          "n_pairs": 1000,
+          "nonzero_pairs": 10,
+          "p": 0.8845115488451155,
+          "primary": true,
+          "se": 27.717201215910006
+        },
+        {
+          "cell": "bluff-lo",
+          "ci_high": 31.5,
+          "ci_low": -16.5,
+          "gain": 5.0,
+          "mde": 36.558946830767695,
+          "n_pairs": 1000,
+          "nonzero_pairs": 2,
+          "p": null,
+          "primary": false,
+          "se": 11.85814553864202
+        },
+        {
+          "cell": "bluff-hi",
+          "ci_high": 31.5,
+          "ci_low": -34.5,
+          "gain": -1.0,
+          "mde": 48.03404183335329,
+          "n_pairs": 1000,
+          "nonzero_pairs": 2,
+          "p": null,
+          "primary": false,
+          "se": 15.580171428509436
+        }
+      ]
+    },
+    "d_lot": {
+      "delta1": {
+        "delta": 0.46875,
+        "flags": [
+          "premium_regression"
+        ],
+        "global_cand": 0.7089955061453977,
+        "global_ref": 0.7340807413352655,
+        "strata": {
+          "middle": {
+            "ci_high": -0.06408890951021882,
+            "ci_low": -0.07332599242694965,
+            "delta_continue": -0.06885334273448933,
+            "flag": null,
+            "n": 1758
+          },
+          "premium": {
+            "ci_high": -0.012926818541295564,
+            "ci_low": -0.05374161804901526,
+            "delta_continue": -0.029681904804122528,
+            "flag": "premium_regression",
+            "n": 102
+          },
+          "weak": {
+            "ci_high": -0.01972087019253917,
+            "ci_low": -0.025538695416487612,
+            "delta_continue": -0.022459421444219103,
+            "flag": null,
+            "n": 2118
+          }
+        }
+      },
+      "delta2": {
+        "delta": 3.75,
+        "flags": [
+          "premium_regression"
+        ],
+        "global_cand": 0.5449620137217879,
+        "global_ref": 0.7340807413352655,
+        "strata": {
+          "middle": {
+            "ci_high": -0.40411400602678554,
+            "ci_low": -0.46841896137152783,
+            "delta_continue": -0.4365669970424351,
+            "flag": null,
+            "n": 1758
+          },
+          "premium": {
+            "ci_high": -0.38333515081726005,
+            "ci_low": -0.5563432541562499,
+            "delta_continue": -0.47228149963041843,
+            "flag": "premium_regression",
+            "n": 102
+          },
+          "weak": {
+            "ci_high": -0.05655097985377896,
+            "ci_low": -0.07638591816080026,
+            "delta_continue": -0.06562309527931375,
+            "flag": null,
+            "n": 2118
+          }
+        }
+      }
+    },
+    "duels": {
+      "ref-fold-more-1": {
+        "cell": "ref-fold-more-1",
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "gain": 0.0,
+        "n_pairs": 1000,
+        "nonzero_pairs": 0,
+        "se": 0.0
+      },
+      "ref-fold-more-2": {
+        "cell": "ref-fold-more-2",
+        "ci_high": 22.5,
+        "ci_low": -15.0,
+        "gain": 3.0,
+        "n_pairs": 1000,
+        "nonzero_pairs": 3,
+        "se": 9.031753571293482
+      }
+    },
+    "situations": {
+      "deltas": [
+        0.46875,
+        3.75
+      ],
+      "duels": {
+        "fold-more-1": {
+          "delta": 0.46875,
+          "fold_more_seat": {
+            "biased_fold": 0,
+            "changed": 0,
+            "faced": 3,
+            "plain_fold": 0
+          },
+          "gain": 0.0,
+          "journal_pairs_tsv": "pilot-ref-fold-more-1",
+          "nonzero_pairs": 0,
+          "pairs": 1000,
+          "reference_seat": {
+            "faced": 3
+          },
+          "se": 0.0
+        },
+        "fold-more-2": {
+          "delta": 3.75,
+          "fold_more_seat": {
+            "biased_fold": 3,
+            "changed": 3,
+            "faced": 3,
+            "plain_fold": 0
+          },
+          "gain": 3.0,
+          "journal_pairs_tsv": "pilot-ref-fold-more-2",
+          "nonzero_pairs": 3,
+          "pairs": 1000,
+          "reference_seat": {
+            "faced": 3
+          },
+          "se": 9.031753571293482
+        }
+      }
+    }
+  },
+  "n_boot": 2000,
+  "noise_floor": {
+    "t07": {
+      "cells": [
+        {
+          "cell": "tight-aggressive",
+          "ci_high": 33.02562499999999,
+          "ci_low": -8.350624999999999,
+          "gain": 11.925,
+          "mde": 32.9155085570965,
+          "n_pairs": 1000,
+          "nonzero_pairs": 74,
+          "p": 0.2525747425257474,
+          "primary": true,
+          "se": 10.676371306735229
+        },
+        {
+          "cell": "maniac",
+          "ci_high": 113.37687499999997,
+          "ci_low": -6.375624999999999,
+          "gain": 52.625,
+          "mde": 94.89348440515538,
+          "n_pairs": 1000,
+          "nonzero_pairs": 122,
+          "p": 0.08299170082991701,
+          "primary": true,
+          "se": 30.77935351786938
+        },
+        {
+          "cell": "bluff-lo",
+          "ci_high": 24.875,
+          "ci_low": -12.226249999999999,
+          "gain": 6.55,
+          "mde": 29.47409500764062,
+          "n_pairs": 1000,
+          "nonzero_pairs": 69,
+          "p": null,
+          "primary": false,
+          "se": 9.560125181894508
+        },
+        {
+          "cell": "bluff-hi",
+          "ci_high": 27.4,
+          "ci_low": -12.625625,
+          "gain": 7.7,
+          "mde": 31.6956234701384,
+          "n_pairs": 1000,
+          "nonzero_pairs": 75,
+          "p": null,
+          "primary": false,
+          "se": 10.28069319903345
+        }
+      ],
+      "duel_against_reference": null
+    },
+    "t09": {
+      "cells": [
+        {
+          "cell": "tight-aggressive",
+          "ci_high": -8.54937500000001,
+          "ci_low": -52.600625,
+          "gain": -28.25,
+          "mde": 35.035902779605685,
+          "n_pairs": 1000,
+          "nonzero_pairs": 65,
+          "p": 0.001999800019998,
+          "primary": true,
+          "se": 11.364135738413243
+        },
+        {
+          "cell": "maniac",
+          "ci_high": 27.352499999999964,
+          "ci_low": -93.85249999999999,
+          "gain": -34.275,
+          "mde": 94.89133443586468,
+          "n_pairs": 1000,
+          "nonzero_pairs": 123,
+          "p": 0.26477352264773524,
+          "primary": true,
+          "se": 30.778656160561173
+        },
+        {
+          "cell": "bluff-lo",
+          "ci_high": -3.65,
+          "ci_low": -51.7,
+          "gain": -25.4,
+          "mde": 38.31586663393942,
+          "n_pairs": 1000,
+          "nonzero_pairs": 57,
+          "p": null,
+          "primary": false,
+          "se": 12.42801454559599
+        },
+        {
+          "cell": "bluff-hi",
+          "ci_high": 10.0,
+          "ci_low": -41.875,
+          "gain": -15.85,
+          "mde": 40.39443191123504,
+          "n_pairs": 1000,
+          "nonzero_pairs": 62,
+          "p": null,
+          "primary": false,
+          "se": 13.102211471558741
+        }
+      ],
+      "duel_against_reference": {
+        "cell": "ref-t09",
+        "ci_high": 32.32624999999999,
+        "ci_low": -36.250625,
+        "gain": -0.9,
+        "n_pairs": 1000,
+        "nonzero_pairs": 102,
+        "se": 17.53272901138287
+      }
+    }
+  },
+  "null": {
+    "amendment_1": {
+      "accepted": true,
+      "cells": [
+        {
+          "cell": "tight-aggressive",
+          "gain": -83.325,
+          "se": 41.88600012392424,
+          "z": -1.989328170593373
+        },
+        {
+          "cell": "maniac",
+          "gain": -75.725,
+          "se": 81.4725590444553,
+          "z": -0.9294540503960461
+        },
+        {
+          "cell": "bluff-lo",
+          "gain": -78.95,
+          "se": 39.36807708020539,
+          "z": -2.005431960498186
+        },
+        {
+          "cell": "bluff-hi",
+          "gain": -95.95,
+          "se": 49.407600209466345,
+          "z": -1.9420089134710954
+        },
+        {
+          "cell": "duel-b",
+          "gain": -0.275,
+          "se": 27.38632067173199,
+          "z": -0.010041509529385359
+        }
+      ],
+      "cells_ok": true,
+      "n_excluded_seeds": 0,
+      "n_seeds": 1000,
+      "opponents_only": {
+        "n_seeds": 1000,
+        "pooled_gain": -83.4875,
+        "pooled_se": 40.29411421639933,
+        "pooled_z": -2.071952731151523
+      },
+      "pooled_gain": -66.845,
+      "pooled_ok": true,
+      "pooled_se": 33.57105727947605,
+      "pooled_threshold": 2.5758293035489,
+      "pooled_z": -1.9911496812126395,
+      "rule": "duels.accept_null_paired (Amendment 1, 2026-12-10, secondary reading), k = 5 cells, pooled = compute_stat of the per-seed mean of the cells",
+      "threshold": 3.090232306167813
+    },
+    "cells": [
+      {
+        "cell": "tight-aggressive",
+        "ci_high": -0.7243750000000091,
+        "ci_low": -165.100625,
+        "gain": -83.325,
+        "mde": 129.13554201995728,
+        "n_pairs": 1000,
+        "nonzero_pairs": 561,
+        "p": 0.04659534046595341,
+        "primary": true,
+        "se": 41.88600012392424
+      },
+      {
+        "cell": "maniac",
+        "ci_high": 84.92562499999998,
+        "ci_low": -237.976875,
+        "gain": -75.725,
+        "mde": 251.1818517125337,
+        "n_pairs": 1000,
+        "nonzero_pairs": 754,
+        "p": 0.35376462353764626,
+        "primary": true,
+        "se": 81.4725590444553
+      },
+      {
+        "cell": "bluff-lo",
+        "ci_high": -0.5481250000000273,
+        "ci_low": -156.75187499999998,
+        "gain": -78.95,
+        "mde": 121.37272494377017,
+        "n_pairs": 1000,
+        "nonzero_pairs": 530,
+        "p": null,
+        "primary": false,
+        "se": 39.36807708020539
+      },
+      {
+        "cell": "bluff-hi",
+        "ci_high": 1.9268749999999728,
+        "ci_low": -194.72625,
+        "gain": -95.95,
+        "mde": 152.32481531008102,
+        "n_pairs": 1000,
+        "nonzero_pairs": 615,
+        "p": null,
+        "primary": false,
+        "se": 49.407600209466345
+      }
+    ],
+    "correlation": {
+      "cells": [
+        "tight-aggressive",
+        "maniac",
+        "bluff-lo",
+        "bluff-hi",
+        "duel-b"
+      ],
+      "mean_off_diagonal": 0.3548089054967738,
+      "pearson": [
+        [
+          0.9999999999999999,
+          0.2161628192344829,
+          0.8849017324920978,
+          0.7839639444045375,
+          0.11098663409736165
+        ],
+        [
+          0.21616281923448294,
+          1.0,
+          0.22579867841302018,
+          0.19841508829342192,
+          0.13434308163571068
+        ],
+        [
+          0.8849017324920978,
+          0.22579867841302018,
+          0.9999999999999999,
+          0.7481261096670921,
+          0.12850693454146633
+        ],
+        [
+          0.7839639444045375,
+          0.19841508829342192,
+          0.7481261096670921,
+          1.0,
+          0.11688403218854664
+        ],
+        [
+          0.11098663409736165,
+          0.13434308163571068,
+          0.12850693454146633,
+          0.11688403218854664,
+          1.0
+        ]
+      ]
+    },
+    "duel_control_b": {
+      "cell": "control-b",
+      "ci_high": 52.62749999999996,
+      "ci_low": -54.32875,
+      "gain": -0.275,
+      "n_pairs": 1000,
+      "nonzero_pairs": 658,
+      "se": 27.38632067173199
+    },
+    "tagged_rule": {
+      "accepted": false,
+      "cells_ok": true,
+      "pooled_ok": false,
+      "pooled_z": -2.9164460854958434,
+      "rule": "duels.accept_null (BC12 as tagged), k = 5 cells, the cells pooled as if independent",
+      "threshold": 3.090232306167813,
+      "z": [
+        -1.989328170593373,
+        -0.9294540503960461,
+        -2.005431960498186,
+        -1.9420089134710954,
+        -0.010041509529385359
+      ]
+    }
+  },
+  "version": 1
+}

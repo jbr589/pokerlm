@@ -4,6 +4,83 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] - 2026-12-11
+
+### Added
+
+- The distillation experiment (training one weight matrix of the reference model towards the strategy of an equilibrium
+  solver on turn and river boards) is now published in the repository: its code (`pokerlm/distill/`), pre-registration
+  and amendments, frozen configuration, calibration, decision, tables, per-arm descriptive outputs and tests
+  (`tests/test_distill_*.py`), under `data/distill/`. The verdict, in the words of the report: "the pre-registered claim
+  "C1 and no veto" holds on the imitation of the solver; nothing more is claimed." The same report says: "It is not
+  evidence of better play." (see [`data/distill/RESULTS.md`](data/distill/RESULTS.md), "Verdict": the league and the
+  duels show "no distinguishable difference", most of the gain is shared with a coarse base, and only one tier of
+  training trees was read).
+- The heads-up decision benchmark `bench-hu-v1` (a secondary instrument: imitation fidelity, costly decisions and duel
+  loss, never aggregated) is now published in the repository: its code (`pokerlm/benchhu/`), protocol, freeze,
+  diagnostics, decision table and tests (`tests/test_benchhu_*.py`), under `data/bench-hu-v1/`. It has no report of its
+  own; its readings on the distilled models are in the "Bench HU v1" section of
+  [`data/distill/RESULTS.md`](data/distill/RESULTS.md): "The bench thus sees the same as the league: no distinguishable
+  difference in play between the students and the reference." Its stage-0 reading of the bet-size encoding is in
+  [`data/bench-hu-v1/DECISION-STAGE0.md`](data/bench-hu-v1/DECISION-STAGE0.md): "The decision `d` is therefore EXPECTED,
+  and the table cannot tell a mild encoding loss from a severe one."
+- The bet-encoding experiment (the strategic cost of a collision between bet amounts, turn and river facing a first bet)
+  is now published in the repository: its code (`pokerlm/betenc/`), pre-registration, sizes, decision, reports and tests
+  (`tests/test_betenc_*.py`), under `data/bet-encoding/`. Its verdict is `indeterminate`, cause `strong-mute`, scope
+  `turn+river`: "It does **not** say that collisions are harmless, and it does not say that they are costly." (see
+  [`data/bet-encoding/d5/RESULTS.md`](data/bet-encoding/d5/RESULTS.md), "Verdict" and "What the cause says, and what it
+  does not say"). Like the weight-editing and exploitation experiments, the three experiments are part of the repository
+  but **not** of the wheel or the source distribution.
+
+### Changed
+
+- **Code fingerprint of the league.** The `code_sha256` of the league code (`pokerlm/league/*.py`, `pokerlm/llm/*.py`)
+  is now `a7695756d4b648dbcf5c7365ae5f782c500a33c589f10c1208ebfc11266f5f1b`, no longer `c5b5bca5…`, which is the value of
+  the code of the tag `v0.1.4`. The only change under the hash is the bootstrap of `pokerlm/league/report.py`, which now
+  draws its resamples in batches (bounded memory) from the same seeded generator and gives the same samples to the bit.
+  No journal and no `meta.json` was rewritten: the journals keep the fingerprint of the code that wrote them, which they
+  replay at the tag `v0.1.4`. The reports of the league campaigns now carry an "Erratum (0.1.5)" that says so
+  (see [`data/rule-bots/RESULTS.md`](data/rule-bots/RESULTS.md)).
+- The seed-range judge of the exploitation guards (`tests/test_exploit_guards.py`, E8) now also declares the seed ranges
+  of the distillation development deals and of the heads-up benchmark (eight ranges added to its `EXISTING` table), and
+  the snapshot assertion `max(seeds) <= 21999`, which turned red as soon as any later experiment committed a journal
+  with a higher seed, is removed: the law it checks is the per-range loop (no committed seed inside a range of the
+  exploitation experiment) and the pairwise disjointness of all the ranges, both unchanged.
+- The package version is 0.1.5.
+
+### Notes
+
+- The three experiments are published in the repository, outside the wheel and the source distribution. Their reports do
+  not fingerprint their own code the way the league does, so they are not "frozen" in the sense of the league. The
+  distillation records the hashes of its inputs (`frozen.toml` recomputes from `preregistration.toml`,
+  `calibration.toml` and `targets-manifest.json`) and the `code_sha256` of the league code, not a hash of
+  `pokerlm/distill/`. The bet-encoding decision names the commit of its instrument, not a hash of files. The run records
+  of the benchmark readings (not published) carry the fingerprint of `pokerlm/benchhu/` that this release prints, except
+  the four reference cells of the follow-up, played earlier. The code of `pokerlm/benchhu/` also changed after the
+  freeze of `bench-hu-v1` (two corrections in `pokerlm/benchhu/paired.py`, pinned by
+  `tests/test_benchhu_paired_sign.py`): the freeze replay of `data/bench-hu-v1/FREEZE.md` is silent only on the tree of
+  the freeze and reports a difference on this release. The "Erratum (0.1.5)" of
+  [`data/distill/RESULTS.md`](data/distill/RESULTS.md) gives the details; the sealed files were not touched.
+- A review of the command lines of `pokerlm/distill/` and `pokerlm/benchhu/` made for this release found weaknesses
+  (for example reads or guards that do not refuse a rerun, a stale tier or an incomplete input; a seal that checks no
+  frozen file; deals aborted and counted 0.0; readers that fail on a torn line; and the `pilot` command, which records a
+  wrong temperature, 0.8 instead of the 0.9 played by the proxy of the duel, and no dose in its registry of versions,
+  a registry that is not published). The code is frozen and was not changed; the "Erratum (0.1.5)" of
+  [`data/distill/RESULTS.md`](data/distill/RESULTS.md) lists them under "Known weaknesses of the frozen command lines
+  (release review)" and states, for each, that the published readings were not affected.
+- No weight and no output of the solver is published: not the trained students, not the targets, not the solver dumps.
+  The reference checkpoint stays the asset of the release `v0.1.0`.
+- The league journals and the journals of the loss breakdown of the distillation (`data/distill/league/` and
+  `data/distill/loss-dev/`, 87.4 MB and 9.7 MB) are **not** in the repository. They can be regenerated; the replay of
+  the league (`league --verify-journals`) and the reading of the loss breakdown need them, so those two checks are not
+  available from a clone, while the tables, the pre-registration and the verdict files are.
+- For the distillation, the heads-up benchmark and the bet-size encoding, the chronology of the pre-registrations and
+  the tags or commits that their reports cite are attested by the private forge only: they are not in the public
+  history. What a clone can check are the recorded SHA-256 fingerprints (`frozen.toml`, the `*.sha256` files,
+  `manifest.json`), not the dates.
+- The solver of the distillation, TexasSolver (AGPL-3.0), is cited by its pinned commit; it is neither redistributed nor
+  linked, and this repository holds only an adapter.
+
 ## [0.1.4] - 2026-12-10
 
 ### Added

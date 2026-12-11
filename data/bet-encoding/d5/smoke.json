@@ -1,0 +1,128 @@
+{
+  "command": "python -m pokerlm.betenc d5 smoke",
+  "explicit_allin": {
+    "hours": 0.0029322222222222223,
+    "responder_raise_line": "set_bet_sizes oop,turn,raise,50,100,159.769254",
+    "solver_sha256": "0286e5cbd6528ff0ac507fe3550d2942a576cc96e4fd57f3294abb77648d2554",
+    "stack_bb": 120.0,
+    "threads": 4,
+    "timeout_s": 600.0,
+    "tree": {
+      "checks": {
+        "allin_once": true,
+        "amount_ok": true,
+        "bettor_second": true,
+        "exploitability_logged": true,
+        "ok": true,
+        "root_readable": true,
+        "street": "turn"
+      },
+      "config_sha256": "0811f9c2fed0885e8f0fd5ea8d4433c72f493f46c5b3d0d02729caf5a69b52aa",
+      "dump_bytes": 163510226,
+      "exit_status": 0,
+      "last_checkpoint": {
+        "exploitability_pct": 0.44472333788871765,
+        "iteration": 70,
+        "time_ms": 4398.0
+      },
+      "outcome": "solved",
+      "read_seconds": 2.748,
+      "solver_rss_kb": 719144,
+      "solver_seconds": 7.808,
+      "street": "turn",
+      "timed_out": false
+    }
+  },
+  "hours": 0.007016944444444444,
+  "scope": "turn+river",
+  "solver_sha256": "0286e5cbd6528ff0ac507fe3550d2942a576cc96e4fd57f3294abb77648d2554",
+  "stack_below_both_raises": {
+    "hours": 0.0016133333333333334,
+    "raise_lines_at_the_stack": 1,
+    "responder_raise_line": "set_bet_sizes oop,turn,raise,50,100",
+    "solver_sha256": "0286e5cbd6528ff0ac507fe3550d2942a576cc96e4fd57f3294abb77648d2554",
+    "stack_bb": 44.0,
+    "threads": 4,
+    "timeout_s": 600.0,
+    "tree": {
+      "checks": {
+        "allin_once": true,
+        "amount_ok": true,
+        "bettor_second": true,
+        "exploitability_logged": true,
+        "ok": true,
+        "root_readable": true,
+        "street": "turn"
+      },
+      "config_sha256": "ffaad78a0d8a289a1ff9e45479a136f6c4fd11351b1fd22cf64a450926b2ae8f",
+      "dump_bytes": 69717055,
+      "exit_status": 0,
+      "last_checkpoint": {
+        "exploitability_pct": 0.3482450544834137,
+        "iteration": 50,
+        "time_ms": 892.0
+      },
+      "outcome": "solved",
+      "read_seconds": 0.845,
+      "solver_rss_kb": 389224,
+      "solver_seconds": 4.963,
+      "street": "turn",
+      "timed_out": false
+    }
+  },
+  "threads": 10,
+  "timeout_s": 600.0,
+  "trees": {
+    "river": {
+      "checks": {
+        "allin_once": true,
+        "amount_ok": true,
+        "bettor_second": true,
+        "exploitability_logged": true,
+        "ok": true,
+        "root_readable": true,
+        "street": "river"
+      },
+      "config_sha256": "a13dbab2ad927f5c0f43d2a4bdc83d2902741667fd6ad912b5ec1ed74bd9643d",
+      "dump_bytes": 228886,
+      "exit_status": 0,
+      "last_checkpoint": {
+        "exploitability_pct": 0.2503618001937866,
+        "iteration": 30,
+        "time_ms": 14.0
+      },
+      "outcome": "solved",
+      "read_seconds": 0.003,
+      "solver_rss_kb": 111304,
+      "solver_seconds": 2.814,
+      "street": "river",
+      "timed_out": false
+    },
+    "turn": {
+      "checks": {
+        "allin_once": true,
+        "amount_ok": true,
+        "bettor_second": true,
+        "exploitability_logged": true,
+        "ok": true,
+        "root_readable": true,
+        "street": "turn"
+      },
+      "config_sha256": "0f67fdbebd0a46854ee2f2dbf758734b8cc3a6c47ecc5799842aecccc46216aa",
+      "dump_bytes": 111825698,
+      "exit_status": 0,
+      "last_checkpoint": {
+        "exploitability_pct": 0.4283107817173004,
+        "iteration": 60,
+        "time_ms": 713.0
+      },
+      "outcome": "solved",
+      "read_seconds": 1.25,
+      "solver_rss_kb": 543304,
+      "solver_seconds": 4.83,
+      "street": "turn",
+      "timed_out": false
+    }
+  },
+  "version": 1
+}

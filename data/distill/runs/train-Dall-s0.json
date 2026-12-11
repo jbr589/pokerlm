@@ -1,0 +1,16 @@
+{
+  "arm": "Dall",
+  "device": "cuda",
+  "diverged": false,
+  "final_loss": 1.5378068397150724,
+  "seconds": 145.72362232208252,
+  "seed": 0,
+  "sha256": "74efe80e0e09566c13453c600e209b835fe76f4bc396b826a5871cf0fa813d31",
+  "steps": 3000,
+  "tier": 1000,
+  "tokens": {
+    "anchor": 4046997,
+    "items": 8943465,
+    "replay": 4046997
+  }
+}

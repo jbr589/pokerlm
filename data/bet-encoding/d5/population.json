@@ -1,0 +1,105 @@
+{
+  "command": "python -m pokerlm.betenc d5 population",
+  "corpus": {
+    "deals": 179327,
+    "lines": 367945,
+    "unsupported_lines": 0
+  },
+  "extreme_vs_random": {
+    "decisions_in_those_groups_share": 0.7171785352683091,
+    "extreme_score": 1.7725125685939758,
+    "groups_with_extreme_score_below_2": 186,
+    "random_pair_score": 0.42174941398934546,
+    "ratio": 4.202762374528763
+  },
+  "frequency_per_100_deals": {
+    "f_joueur": 1.6522888354793197,
+    "f_rue": {
+      "river": 0.6881283911513604,
+      "turn": 0.9641604443279596
+    },
+    "f_tot": 3.3045776709586394
+  },
+  "groups_by_street": {
+    "river": 127,
+    "turn": 109
+  },
+  "identical_pair_share": {
+    "all": 0.5517571088533343,
+    "certainty": 0.5897325481060963,
+    "sampled": 0.45400127367191795
+  },
+  "parity": {
+    "checked_against": "data/bench-hu-v1/diagnostics/D1-acpc.json",
+    "deals_expected_from_contract": 179327,
+    "deals_ok": true,
+    "expected": {
+      "coll_info": 5926,
+      "corpus_lines": 367945,
+      "decisions": 32874,
+      "groups": 660,
+      "groups_touched": 236,
+      "groups_with_mask_difference": 13
+    },
+    "got": {
+      "coll_info": 5926,
+      "corpus_lines": 367945,
+      "decisions": 32874,
+      "groups": 660,
+      "groups_touched": 236,
+      "groups_with_mask_difference": 13
+    },
+    "ok": true
+  },
+  "resolution_bb_per_100": {
+    "pot_20": 0.16522888354793197,
+    "pot_35": 0.289150546208881,
+    "pot_50": 0.4130722088698299,
+    "pot_80": 0.6609155341917279
+  },
+  "s2": {
+    "coll_info": 5926,
+    "decisions": 32874,
+    "groups": 660,
+    "groups_touched": 236,
+    "groups_with_mask_difference": 13
+  },
+  "strata": {
+    "certainty-river": {
+      "decisions": 1564,
+      "groups": 18
+    },
+    "certainty-turn": {
+      "decisions": 2704,
+      "groups": 22
+    },
+    "sampled-river": {
+      "decisions": 904,
+      "groups": 109
+    },
+    "sampled-turn": {
+      "decisions": 754,
+      "groups": 87
+    }
+  },
+  "t_r": {
+    "river": 2468,
+    "turn": 3458
+  },
+  "thresholds": {
+    "go_requires_mean_floor_cost_bb": 3.026105298683767,
+    "null_conforming_nu_max_bb": 0.7565263246709417,
+    "w_fort_bb": 0.605
+  },
+  "version": 1,
+  "weights": {
+    "kish": 47.611364640869,
+    "max_n_g": 394,
+    "others_after_40": {
+      "decisions": 1658,
+      "max_n_g": 34
+    },
+    "top20_share": 0.5556868039149511,
+    "top40_share": 0.7202159973000337
+  }
+}

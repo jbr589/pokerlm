@@ -1,0 +1,342 @@
+{
+  "bots": {
+    "BluffBot4": {
+      "flop-bet": {
+        "call": 8260,
+        "fold": 5152,
+        "n": 14488,
+        "raise": 1076,
+        "rates": {
+          "call": 0.5701270016565434,
+          "fold": 0.3556046383213694,
+          "raise": 0.07426836002208724
+        }
+      },
+      "pre-big": {
+        "call": 180,
+        "fold": 164,
+        "n": 387,
+        "raise": 43,
+        "rates": {
+          "call": 0.46511627906976744,
+          "fold": 0.42377260981912146,
+          "raise": 0.1111111111111111
+        }
+      },
+      "pre-open": {
+        "call": 7238,
+        "fold": 7,
+        "n": 10899,
+        "raise": 3654,
+        "rates": {
+          "call": 0.6640976236351959,
+          "fold": 0.0006422607578676942,
+          "raise": 0.3352601156069364
+        }
+      },
+      "river-bet": {
+        "call": 3740,
+        "fold": 4082,
+        "n": 8363,
+        "raise": 541,
+        "rates": {
+          "call": 0.44720793973454503,
+          "fold": 0.4881023556140141,
+          "raise": 0.06468970465144087
+        }
+      },
+      "turn-bet": {
+        "call": 5842,
+        "fold": 5554,
+        "n": 11987,
+        "raise": 591,
+        "rates": {
+          "call": 0.4873613080837574,
+          "fold": 0.46333527988654377,
+          "raise": 0.04930341202969884
+        }
+      }
+    },
+    "HyperboreanNL-BR": {
+      "flop-bet": {
+        "call": 10127,
+        "fold": 5822,
+        "n": 21696,
+        "raise": 5747,
+        "rates": {
+          "call": 0.4667680678466077,
+          "fold": 0.268344395280236,
+          "raise": 0.26488753687315636
+        }
+      },
+      "pre-big": {
+        "call": 51,
+        "fold": 80,
+        "n": 202,
+        "raise": 71,
+        "rates": {
+          "call": 0.2524752475247525,
+          "fold": 0.39603960396039606,
+          "raise": 0.35148514851485146
+        }
+      },
+      "pre-open": {
+        "call": 25305,
+        "fold": 25,
+        "n": 27930,
+        "raise": 2600,
+        "rates": {
+          "call": 0.9060150375939849,
+          "fold": 0.0008950948800572861,
+          "raise": 0.09308986752595776
+        }
+      },
+      "river-bet": {
+        "call": 3527,
+        "fold": 4422,
+        "n": 9388,
+        "raise": 1439,
+        "rates": {
+          "call": 0.37569237324243715,
+          "fold": 0.4710268427780145,
+          "raise": 0.15328078397954836
+        }
+      },
+      "turn-bet": {
+        "call": 5801,
+        "fold": 5656,
+        "n": 12982,
+        "raise": 1525,
+        "rates": {
+          "call": 0.4468494839007857,
+          "fold": 0.43568017254660296,
+          "raise": 0.11747034355261131
+        }
+      }
+    },
+    "HyperboreanNL-Eqm": {
+      "flop-bet": {
+        "call": 10649,
+        "fold": 5601,
+        "n": 17784,
+        "raise": 1534,
+        "rates": {
+          "call": 0.5987966711650922,
+          "fold": 0.3149460188933873,
+          "raise": 0.08625730994152046
+        }
+      },
+      "pre-big": {
+        "call": 89,
+        "fold": 178,
+        "n": 308,
+        "raise": 41,
+        "rates": {
+          "call": 0.288961038961039,
+          "fold": 0.577922077922078,
+          "raise": 0.1331168831168831
+        }
+      },
+      "pre-open": {
+        "call": 11302,
+        "fold": 12,
+        "n": 14469,
+        "raise": 3155,
+        "rates": {
+          "call": 0.781118252816366,
+          "fold": 0.0008293593199253577,
+          "raise": 0.21805238786370862
+        }
+      },
+      "river-bet": {
+        "call": 4088,
+        "fold": 4619,
+        "n": 10330,
+        "raise": 1623,
+        "rates": {
+          "call": 0.3957405614714424,
+          "fold": 0.44714424007744435,
+          "raise": 0.15711519845111327
+        }
+      },
+      "turn-bet": {
+        "call": 7024,
+        "fold": 5402,
+        "n": 13298,
+        "raise": 872,
+        "rates": {
+          "call": 0.5281997292825988,
+          "fold": 0.4062265002255978,
+          "raise": 0.06557377049180328
+        }
+      }
+    },
+    "Tartanian3": {
+      "flop-bet": {
+        "call": 22378,
+        "fold": 23834,
+        "n": 51436,
+        "raise": 5224,
+        "rates": {
+          "call": 0.43506493506493504,
+          "fold": 0.46337195738393344,
+          "raise": 0.1015631075511315
+        }
+      },
+      "pre-big": {
+        "call": 1185,
+        "fold": 50,
+        "n": 1250,
+        "raise": 15,
+        "rates": {
+          "call": 0.948,
+          "fold": 0.04,
+          "raise": 0.012
+        }
+      },
+      "pre-open": {
+        "call": 7260,
+        "fold": 3,
+        "n": 10006,
+        "raise": 2743,
+        "rates": {
+          "call": 0.725564661203278,
+          "fold": 0.00029982010793523883,
+          "raise": 0.2741355186887867
+        }
+      },
+      "river-bet": {
+        "call": 5200,
+        "fold": 4467,
+        "n": 10304,
+        "raise": 637,
+        "rates": {
+          "call": 0.5046583850931677,
+          "fold": 0.43352096273291924,
+          "raise": 0.06182065217391304
+        }
+      },
+      "turn-bet": {
+        "call": 7160,
+        "fold": 16187,
+        "n": 24327,
+        "raise": 980,
+        "rates": {
+          "call": 0.2943231800057549,
+          "fold": 0.665392362395692,
+          "raise": 0.04028445759855305
+        }
+      }
+    },
+    "Tartanian3RM": {
+      "flop-bet": {
+        "call": 9131,
+        "fold": 10050,
+        "n": 20954,
+        "raise": 1773,
+        "rates": {
+          "call": 0.4357640545957812,
+          "fold": 0.479622029206834,
+          "raise": 0.08461391619738474
+        }
+      },
+      "pre-big": {
+        "call": 201,
+        "fold": 100,
+        "n": 318,
+        "raise": 17,
+        "rates": {
+          "call": 0.6320754716981132,
+          "fold": 0.31446540880503143,
+          "raise": 0.05345911949685535
+        }
+      },
+      "pre-open": {
+        "call": 7945,
+        "fold": 5,
+        "n": 11004,
+        "raise": 3054,
+        "rates": {
+          "call": 0.7220101781170484,
+          "fold": 0.0004543802253725918,
+          "raise": 0.27753544165757904
+        }
+      },
+      "river-bet": {
+        "call": 5436,
+        "fold": 4729,
+        "n": 10822,
+        "raise": 657,
+        "rates": {
+          "call": 0.5023101090371466,
+          "fold": 0.436980225466642,
+          "raise": 0.06070966549621142
+        }
+      },
+      "turn-bet": {
+        "call": 6182,
+        "fold": 5628,
+        "n": 12757,
+        "raise": 947,
+        "rates": {
+          "call": 0.4845966920122286,
+          "fold": 0.4411695539703692,
+          "raise": 0.0742337540174022
+        }
+      }
+    }
+  },
+  "command": "python -m pokerlm.benchhu diag d4",
+  "corpus": "val.jsonl",
+  "identity": "the big blind of a hand is the first player listed in the source log, the small blind the second (checked on the hole cards of every line)",
+  "lines": 367945,
+  "lines_with_cards_mismatch": 0,
+  "lines_without_identity": 0,
+  "max_pairwise_tv": {
+    "flop-bet": {
+      "bots": [
+        "HyperboreanNL-BR",
+        "Tartanian3RM"
+      ],
+      "tv": 0.21127763392659804
+    },
+    "pre-big": {
+      "bots": [
+        "HyperboreanNL-BR",
+        "Tartanian3"
+      ],
+      "tv": 0.6955247524752475
+    },
+    "pre-open": {
+      "bots": [
+        "BluffBot4",
+        "HyperboreanNL-BR"
+      ],
+      "tv": 0.24217024808097865
+    },
+    "river-bet": {
+      "bots": [
+        "HyperboreanNL-BR",
+        "Tartanian3"
+      ],
+      "tv": 0.1289660118507306
+    },
+    "turn-bet": {
+      "bots": [
+        "HyperboreanNL-Eqm",
+        "Tartanian3"
+      ],
+      "tv": 0.2591658621700942
+    }
+  },
+  "min_n_for_spread": 30,
+  "situations": {
+    "flop-bet": "flop, facing a bet",
+    "pre-big": "preflop, facing a raise above 30 BB in total",
+    "pre-open": "preflop, the big blind facing the first raise of the hand, 2 BB < raise <= 6 BB in total",
+    "river-bet": "river, facing a bet",
+    "turn-bet": "turn, facing a bet"
+  },
+  "unsupported_lines": 0,
+  "version": 1
+}

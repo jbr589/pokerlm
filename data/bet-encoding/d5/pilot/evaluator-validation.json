@@ -1,0 +1,29 @@
+{
+  "command": "python -m pokerlm.betenc d5 pilot-report",
+  "gap_limit_pct_of_pot": 0.25,
+  "rule": "trees stopped by the accuracy only: |recomputed - logged| <= gap limit and recomputed <= value limit, per street; trees that ran to I_MAX are reported apart",
+  "scope": "turn+river",
+  "streets": {
+    "river": {
+      "i_max_share": 0.0,
+      "i_max_trees": [],
+      "max_gap_pct_of_pot": 1.8e-05,
+      "max_value_pct_of_pot": 0.490151,
+      "stopped_at_i_max": 0,
+      "stopped_by_accuracy": 26,
+      "trees": 26,
+      "valid": true
+    },
+    "turn": {
+      "i_max_share": 0.0,
+      "i_max_trees": [],
+      "max_gap_pct_of_pot": 1.7e-05,
+      "max_value_pct_of_pot": 0.496646,
+      "stopped_at_i_max": 0,
+      "stopped_by_accuracy": 36,
+      "trees": 36,
+      "valid": true
+    }
+  },
+  "value_limit_pct_of_pot": 1.0
+}

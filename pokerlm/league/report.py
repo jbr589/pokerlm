@@ -86,6 +86,10 @@ BOOTSTRAP_RESAMPLES = 10_000
 #: one call to the next (see the module docstring §).
 BOOTSTRAP_SEED = 20261008
 
+#: Number of drawn indices held at once by `bootstrap_bb100_samples` (2**22: about 32 MiB of indices plus 32 MiB of
+#: gathered scores); a batch is never less than one whole resample, i.e. `n_pairs` indices.
+BOOTSTRAP_BATCH_ELEMENTS = 1 << 22
+
 #: Bounds of the 95% confidence interval.
 _CI_LOW_PCT = 2.5
 _CI_HIGH_PCT = 97.5
@@ -239,15 +243,26 @@ def bootstrap_bb100_samples(
     seed: int = BOOTSTRAP_SEED,
 ) -> Optional[np.ndarray]:
     """The `resamples` bootstrap draws of the BB/100 of `pair_scores` (resampling
-    PAIRS with replacement, fixed seed) — `None` if fewer than 2 pairs."""
+    PAIRS with replacement, fixed seed) — `None` if fewer than 2 pairs.
+
+    The draws are made by batches of whole resamples (rows), at most
+    `max(BOOTSTRAP_BATCH_ELEMENTS, n_pairs)` indices at a time (one row when a
+    row alone is larger than the bound), from ONE generator: the
+    generator's stream does not depend on how the `(resamples, n_pairs)` draw is
+    cut into rows, and every row is summed on its own, so the samples are the
+    ones of a single `(resamples, n_pairs)` draw, to the bit, in bounded memory."""
     n_pairs = len(pair_scores)
     if n_pairs < 2:
         return None
     pairs_array = np.asarray(pair_scores, dtype=np.float64)
     n_hands = 2 * n_pairs  # a pair = 2 hands, see the module docstring §
     rng = np.random.default_rng(seed)
-    indices = rng.integers(0, n_pairs, size=(resamples, n_pairs))
-    resampled_sums = pairs_array[indices].sum(axis=1)
+    rows = max(1, BOOTSTRAP_BATCH_ELEMENTS // n_pairs)
+    resampled_sums = np.empty(resamples, dtype=np.float64)
+    for start in range(0, resamples, rows):
+        stop = min(start + rows, resamples)
+        indices = rng.integers(0, n_pairs, size=(stop - start, n_pairs))
+        resampled_sums[start:stop] = pairs_array[indices].sum(axis=1)
     return 100.0 * resampled_sums / n_hands
 
 
@@ -1021,6 +1036,7 @@ def format_vs_pokerlm_report(directory: Path) -> str:
 
 
 __all__ = [
+    "BOOTSTRAP_BATCH_ELEMENTS",
     "BOOTSTRAP_RESAMPLES",
     "BOOTSTRAP_SEED",
     "ModelReport",

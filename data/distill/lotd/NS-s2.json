@@ -1,0 +1,36 @@
+{
+  "candidate_sha256": "5125b8454e688cd049556652a852f313a545b6a1264449ae9f12fbb6ed279dd6",
+  "flags": [],
+  "global_cand": 0.7481599216562782,
+  "global_ref": 0.7340807413352655,
+  "histories": [
+    40.0,
+    60.0,
+    120.0
+  ],
+  "label": "descriptive, outside the verdict",
+  "lot": "follow",
+  "strata": {
+    "middle": {
+      "ci_high": 0.033918179505747874,
+      "ci_low": 0.02257019818118923,
+      "delta_continue": 0.02798431645334321,
+      "flag": null,
+      "n": 1758
+    },
+    "premium": {
+      "ci_high": 0.04401039864248314,
+      "ci_low": 0.0029292604700793244,
+      "delta_continue": 0.019440150878503246,
+      "flag": null,
+      "n": 102
+    },
+    "weak": {
+      "ci_high": -0.0009484565024406934,
+      "ci_low": -0.0036113410748419583,
+      "delta_continue": -0.0022296556902198293,
+      "flag": null,
+      "n": 2118
+    }
+  }
+}

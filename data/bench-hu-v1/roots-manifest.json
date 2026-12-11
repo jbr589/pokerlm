@@ -1,0 +1,504 @@
+{
+  "classes": [
+    "2c9cTdQd",
+    "6c7d7hJs",
+    "6c7cTcKc",
+    "3c5dJcJh",
+    "3c8dQdAc",
+    "7c7dTcKc",
+    "4c5cJdAc",
+    "4c5d7c9h",
+    "5c9dJdKh",
+    "4c4d5h9s",
+    "2c3d8hKh",
+    "7cTdThKc",
+    "4c9dQcQd",
+    "3c6c8cKc",
+    "6c8dTcAh",
+    "2c9dTcKd",
+    "6c9cJcJd",
+    "5c8c9dAh",
+    "7c7dQcKh",
+    "6c7cKcKd",
+    "7cTcQdQh",
+    "2c3d4d8d",
+    "2c7d9hJh",
+    "2c3d4h7d",
+    "4c5d9cTc",
+    "2c5cTdQh",
+    "2c3d9dKh",
+    "6cTcAdAh",
+    "4c7dQhAd"
+  ],
+  "classes_sha256": "4929af7808859834053f626d0702dc9230a03f161abae8b911a7d4c5d5102ba1",
+  "command": "python -m pokerlm.benchhu roots --splits",
+  "date": "2026-12-10",
+  "flop": {
+    "2c3d4d8d": "8a4a2b",
+    "2c3d4h7d": "7a4b2c",
+    "2c3d8hKh": "8a3b2c",
+    "2c3d9dKh": "9a3a2b",
+    "2c5cTdQh": "QaTb2c",
+    "2c7d9hJh": "Ja9a2b",
+    "2c9cTdQd": "QaTa2b",
+    "2c9dTcKd": "Ta9b2a",
+    "3c5dJcJh": "Ja5b3c",
+    "3c6c8cKc": "Ka8a6a",
+    "3c8dQdAc": "AaQb8b",
+    "4c4d5h9s": "9a4b4c",
+    "4c5cJdAc": "AaJb5a",
+    "4c5d7c9h": "9a5b4c",
+    "4c5d9cTc": "9a5b4a",
+    "4c7dQhAd": "Qa7b4c",
+    "4c9dQcQd": "Qa9a4b",
+    "5c8c9dAh": "Aa8b5b",
+    "5c9dJdKh": "Ja9a5b",
+    "6c7cKcKd": "KaKb7a",
+    "6c7cTcKc": "Ka7a6a",
+    "6c7d7hJs": "7a7b6c",
+    "6c8dTcAh": "Ta8b6a",
+    "6c9cJcJd": "Ja9b6b",
+    "6cTcAdAh": "AaAb6c",
+    "7c7dQcKh": "KaQb7b",
+    "7c7dTcKc": "Ta7a7b",
+    "7cTcQdQh": "QaQbTc",
+    "7cTdThKc": "TaTb7c"
+  },
+  "flops_shared_with_a_class_of_the_tiers_reported_not_filtered": [
+    "2c3d4d8d",
+    "2c3d4h7d",
+    "2c3d8hKh",
+    "2c3d9dKh",
+    "2c5cTdQh",
+    "2c9cTdQd",
+    "2c9dTcKd",
+    "3c5dJcJh",
+    "3c6c8cKc",
+    "3c8dQdAc",
+    "4c4d5h9s",
+    "4c5cJdAc",
+    "4c5d7c9h",
+    "4c5d9cTc",
+    "4c7dQhAd",
+    "4c9dQcQd",
+    "5c8c9dAh",
+    "5c9dJdKh",
+    "6c7cKcKd",
+    "6c7cTcKc",
+    "6c7d7hJs",
+    "6c8dTcAh",
+    "6c9cJcJd",
+    "6cTcAdAh",
+    "7c7dQcKh",
+    "7c7dTcKc",
+    "7cTcQdQh",
+    "7cTdThKc"
+  ],
+  "generation": {
+    "call": "from pokerlm.distill import generate; ctx = <_context of pokerlm.distill.__main__>; generate.generate(ctx, 'tr', trees, resume=True)",
+    "command": "python -m pokerlm.benchhu roots --generate --manifest data/bench-hu-v1/roots-manifest.json --work <WORKB>/roots-work --solver <pinned binary> --ckpt <reference checkpoint> --threads 10 --nice 10",
+    "trees": "[(class, line) for class in classes for line in ('L1', 'L2', 'L3')]",
+    "work": "a directory of its own (never WORK/targets/tr of the campaign); files land in <work>/targets/tr/"
+  },
+  "historical_rank_of_first_tree": {
+    "2c3d4d8d": 11372,
+    "2c3d4h7d": 11374,
+    "2c3d8hKh": 11355,
+    "2c3d9dKh": 11378,
+    "2c5cTdQh": 11377,
+    "2c7d9hJh": 11373,
+    "2c9cTdQd": 11338,
+    "2c9dTcKd": 11364,
+    "3c5dJcJh": 11347,
+    "3c6c8cKc": 11362,
+    "3c8dQdAc": 11349,
+    "4c4d5h9s": 11354,
+    "4c5cJdAc": 11351,
+    "4c5d7c9h": 11352,
+    "4c5d9cTc": 11375,
+    "4c7dQhAd": 11382,
+    "4c9dQcQd": 11360,
+    "5c8c9dAh": 11367,
+    "5c9dJdKh": 11353,
+    "6c7cKcKd": 11370,
+    "6c7cTcKc": 11343,
+    "6c7d7hJs": 11342,
+    "6c8dTcAh": 11363,
+    "6c9cJcJd": 11366,
+    "6cTcAdAh": 11381,
+    "7c7dQcKh": 11368,
+    "7c7dTcKc": 11350,
+    "7cTcQdQh": 11371,
+    "7cTdThKc": 11356
+  },
+  "n": 29,
+  "n_from_sizes": 29,
+  "overlaps": {
+    "trees_in_the_largest_tier": 0,
+    "with_T_classes": 0,
+    "with_T_or_V_flops": 0,
+    "with_T_or_V_flops_by_the_campaign_filter": 0,
+    "with_V_classes": 0,
+    "with_tier_classes": 0
+  },
+  "rule": "classes of Tr, best historical rank first, none of whose 3 trees is in tier_trees(10000) and whose flop (up to suit permutation) is not the flop of the instance of a class of T or V (AMENDMENT-3 section 1)",
+  "split": {
+    "T": 134,
+    "Tr": 16231,
+    "V": 67,
+    "seed": 20270101
+  },
+  "tier": 10000,
+  "tier_trees": 10000,
+  "trees": [
+    [
+      "2c9cTdQd",
+      "L1"
+    ],
+    [
+      "2c9cTdQd",
+      "L2"
+    ],
+    [
+      "2c9cTdQd",
+      "L3"
+    ],
+    [
+      "6c7d7hJs",
+      "L1"
+    ],
+    [
+      "6c7d7hJs",
+      "L2"
+    ],
+    [
+      "6c7d7hJs",
+      "L3"
+    ],
+    [
+      "6c7cTcKc",
+      "L1"
+    ],
+    [
+      "6c7cTcKc",
+      "L2"
+    ],
+    [
+      "6c7cTcKc",
+      "L3"
+    ],
+    [
+      "3c5dJcJh",
+      "L1"
+    ],
+    [
+      "3c5dJcJh",
+      "L2"
+    ],
+    [
+      "3c5dJcJh",
+      "L3"
+    ],
+    [
+      "3c8dQdAc",
+      "L1"
+    ],
+    [
+      "3c8dQdAc",
+      "L2"
+    ],
+    [
+      "3c8dQdAc",
+      "L3"
+    ],
+    [
+      "7c7dTcKc",
+      "L1"
+    ],
+    [
+      "7c7dTcKc",
+      "L2"
+    ],
+    [
+      "7c7dTcKc",
+      "L3"
+    ],
+    [
+      "4c5cJdAc",
+      "L1"
+    ],
+    [
+      "4c5cJdAc",
+      "L2"
+    ],
+    [
+      "4c5cJdAc",
+      "L3"
+    ],
+    [
+      "4c5d7c9h",
+      "L1"
+    ],
+    [
+      "4c5d7c9h",
+      "L2"
+    ],
+    [
+      "4c5d7c9h",
+      "L3"
+    ],
+    [
+      "5c9dJdKh",
+      "L1"
+    ],
+    [
+      "5c9dJdKh",
+      "L2"
+    ],
+    [
+      "5c9dJdKh",
+      "L3"
+    ],
+    [
+      "4c4d5h9s",
+      "L1"
+    ],
+    [
+      "4c4d5h9s",
+      "L2"
+    ],
+    [
+      "4c4d5h9s",
+      "L3"
+    ],
+    [
+      "2c3d8hKh",
+      "L1"
+    ],
+    [
+      "2c3d8hKh",
+      "L2"
+    ],
+    [
+      "2c3d8hKh",
+      "L3"
+    ],
+    [
+      "7cTdThKc",
+      "L1"
+    ],
+    [
+      "7cTdThKc",
+      "L2"
+    ],
+    [
+      "7cTdThKc",
+      "L3"
+    ],
+    [
+      "4c9dQcQd",
+      "L1"
+    ],
+    [
+      "4c9dQcQd",
+      "L2"
+    ],
+    [
+      "4c9dQcQd",
+      "L3"
+    ],
+    [
+      "3c6c8cKc",
+      "L1"
+    ],
+    [
+      "3c6c8cKc",
+      "L2"
+    ],
+    [
+      "3c6c8cKc",
+      "L3"
+    ],
+    [
+      "6c8dTcAh",
+      "L1"
+    ],
+    [
+      "6c8dTcAh",
+      "L2"
+    ],
+    [
+      "6c8dTcAh",
+      "L3"
+    ],
+    [
+      "2c9dTcKd",
+      "L1"
+    ],
+    [
+      "2c9dTcKd",
+      "L2"
+    ],
+    [
+      "2c9dTcKd",
+      "L3"
+    ],
+    [
+      "6c9cJcJd",
+      "L1"
+    ],
+    [
+      "6c9cJcJd",
+      "L2"
+    ],
+    [
+      "6c9cJcJd",
+      "L3"
+    ],
+    [
+      "5c8c9dAh",
+      "L1"
+    ],
+    [
+      "5c8c9dAh",
+      "L2"
+    ],
+    [
+      "5c8c9dAh",
+      "L3"
+    ],
+    [
+      "7c7dQcKh",
+      "L1"
+    ],
+    [
+      "7c7dQcKh",
+      "L2"
+    ],
+    [
+      "7c7dQcKh",
+      "L3"
+    ],
+    [
+      "6c7cKcKd",
+      "L1"
+    ],
+    [
+      "6c7cKcKd",
+      "L2"
+    ],
+    [
+      "6c7cKcKd",
+      "L3"
+    ],
+    [
+      "7cTcQdQh",
+      "L1"
+    ],
+    [
+      "7cTcQdQh",
+      "L2"
+    ],
+    [
+      "7cTcQdQh",
+      "L3"
+    ],
+    [
+      "2c3d4d8d",
+      "L1"
+    ],
+    [
+      "2c3d4d8d",
+      "L2"
+    ],
+    [
+      "2c3d4d8d",
+      "L3"
+    ],
+    [
+      "2c7d9hJh",
+      "L1"
+    ],
+    [
+      "2c7d9hJh",
+      "L2"
+    ],
+    [
+      "2c7d9hJh",
+      "L3"
+    ],
+    [
+      "2c3d4h7d",
+      "L1"
+    ],
+    [
+      "2c3d4h7d",
+      "L2"
+    ],
+    [
+      "2c3d4h7d",
+      "L3"
+    ],
+    [
+      "4c5d9cTc",
+      "L1"
+    ],
+    [
+      "4c5d9cTc",
+      "L2"
+    ],
+    [
+      "4c5d9cTc",
+      "L3"
+    ],
+    [
+      "2c5cTdQh",
+      "L1"
+    ],
+    [
+      "2c5cTdQh",
+      "L2"
+    ],
+    [
+      "2c5cTdQh",
+      "L3"
+    ],
+    [
+      "2c3d9dKh",
+      "L1"
+    ],
+    [
+      "2c3d9dKh",
+      "L2"
+    ],
+    [
+      "2c3d9dKh",
+      "L3"
+    ],
+    [
+      "6cTcAdAh",
+      "L1"
+    ],
+    [
+      "6cTcAdAh",
+      "L2"
+    ],
+    [
+      "6cTcAdAh",
+      "L3"
+    ],
+    [
+      "4c7dQhAd",
+      "L1"
+    ],
+    [
+      "4c7dQhAd",
+      "L2"
+    ],
+    [
+      "4c7dQhAd",
+      "L3"
+    ]
+  ],
+  "version": 1
+}

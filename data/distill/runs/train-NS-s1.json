@@ -1,0 +1,16 @@
+{
+  "arm": "NS",
+  "device": "cuda",
+  "diverged": false,
+  "final_loss": 1.0628713369369507,
+  "seconds": 56.2243287563324,
+  "seed": 1,
+  "sha256": "84880289fd599d54f56fb27f7e03b8174ac803281dd9b4b25d3275a56d7b32e0",
+  "steps": 3000,
+  "tier": 1000,
+  "tokens": {
+    "anchor": 4048229,
+    "items": 0,
+    "replay": 4048229
+  }
+}

@@ -1,0 +1,176 @@
+# Machine-readable twin of PROTOCOL.md: the protocol of the heads-up decision benchmark (v1) of PokerLM.
+# Written 2026-12-09, BEFORE any measurement. This file holds what depends on no development data (contract BC1-BC6,
+# BC9-BC12). The thresholds of BC7/BC8 and the two doses of the fold-more witness were added by a later commit (the
+# sections [thresholds], [lot_d] and the doses of [witnesses]), before the tag `bench-hu-protocol`, and before any read of
+# the pilot, the follow-up or the test.
+# `python -m pokerlm.benchhu verify --protocol` compares this file with the constants of the code, key by key.
+version = 1
+question = "three distinct questions, three families of metrics, never aggregated: imitation fidelity, costly decisions, duel loss"
+status = "secondary and exploratory with respect to the verdict of the distillation campaign (verdict, vetoes, Holm and escalation rule unchanged)"
+
+[seeds]
+# Inclusive bounds. Disjoint from each other and from every range already spent (1-3249, 20000-21999, 40000-41999,
+# 50000-51999, 60000-61999, 100000-119999, 130000-149999, 20270101-20270105).
+pilot = [70000, 70999]
+follow = [71000, 79999]
+test = [160000, 169999]
+spare = [170000, 179999]
+follow_ext = [200000, 329999]
+test_ext = [400000, 529999]
+control_a = [70000, 70019]
+
+[constants]
+BENCH_BOOT = 20270106
+BENCH_HASH = 20270107
+BENCH_DRAW = 20270108
+seal_tag = "bench-hu-v1"
+protocol_tag = "bench-hu-protocol"
+
+[roles]
+pilot = "sizing, witnesses, controls of the harness"
+follow = "reads at every checkpoint: cells against the opponents and duels between versions, same seed prefix 71000 + i"
+test = "ONE read per final candidate, all cells; refused without the seal, refused a second time"
+
+[statistic]
+pair = "duplicate_pair_net_bb (direct + mirror)"
+difference = "d(s) = pair_candidate(s) - pair_reference(s)"
+gain = "50 * mean(d) BB/100"
+interval = "pokerlm.league.report.compute_stat(d, alpha), called as is"
+reference = "same checkpoint as the candidate's base, temperature 0.8"
+fidelity = "root-level delta KL_ref - KL_cand, cluster bootstrap (weightedit.metrics.cluster_ratio_samples), seed BENCH_BOOT"
+
+[primary_family]
+cells = ["tight-aggressive", "maniac"]
+correction = "holm"
+alpha = 0.05
+mde_alpha = 0.025
+descriptive = ["bluff-lo", "bluff-hi", "overbet-polar", "duels between versions", "strata of D", "lot G", "lot S"]
+
+[sizing]
+delta_util = 20.0
+sizing_alpha = 0.025
+power = 0.80
+follow_cap = 9000
+test_cap = 10000
+floor = 500
+reduction_floor = 2000
+extension_cap = 130000
+rule = "n = min(cap, n_required), floor 500; above the cap the cell is declared under-powered with the MDE reached, never raised silently"
+sd_d = "standard deviation of the pair differences, per cell, MAXIMUM over the proxy candidates"
+primary_final = "for the primary cells of the final candidates only: n = n_required (seeds 200000 + i at the follow-up, 400000 + i at the test), within the hour ceiling"
+roots_alpha = 0.025
+roots_max_classes = 60
+roots_target_relative_mde = 0.15
+
+[bots]
+# Opponents outside rulebots.PROFILES, instances of pokerlm.exploit.bots.ExploitBotAgent(name, params, index).
+# Base = tight-aggressive. `bluff-lo` and `bluff-hi` differ by the bluff frequency alone.
+# Fingerprint: pokerlm.benchhu.bots.bots_params_sha256() (parameters, indices, preflop table, shared constants).
+params_sha256 = "f151b0f53ef7715ead3d4a792d3fa579a6580004174d0ac46c31d32338a4ba93"
+development = ["tight-aggressive", "maniac", "bluff-lo", "bluff-hi"]
+reserved = "overbet-polar"
+
+[bots.params.bluff-lo]
+index = 6
+open = 0.30
+continue = 0.15
+reraise = 0.08
+sb_raise = 0.30
+value = 0.62
+value_raise = 0.62
+call_margin = 0.00
+bluff = 0.00
+bet_pot_fraction = 0.66
+raise_multiple = 3.0
+mc_samples = 1000
+
+[bots.params.bluff-hi]
+index = 7
+open = 0.30
+continue = 0.15
+reraise = 0.08
+sb_raise = 0.30
+value = 0.62
+value_raise = 0.62
+call_margin = 0.00
+bluff = 0.30
+bet_pot_fraction = 0.66
+raise_multiple = 3.0
+mc_samples = 1000
+
+[bots.params.overbet-polar]
+index = 8
+open = 0.50
+continue = 0.28
+reraise = 0.12
+sb_raise = 0.50
+value = 0.58
+value_raise = 0.72
+call_margin = -0.03
+bluff = 0.18
+bet_pot_fraction = 1.50
+raise_multiple = 4.0
+mc_samples = 1000
+
+[duels]
+instrument = "pokerlm.weightedit.duel.duel_agents, then compute_stat"
+registry = "bench-reads.jsonl, lines of kind duel"
+control_a = "same draw stream on both seats: action logs identical and every pair exactly 0.0 (a control of the harness, not a statistic), replayed on 70000-70019 before every run outside the test"
+control_b = "different draw streams: aggregated acceptance rule of BC12"
+follow = "seeds 71000 + i, i < N_duel <= 9000"
+test = "one read of the final candidate against the reference on 160000 + i, inside the sealed read"
+draw_offset = "DrawOffsetAgent seeds the draw with seed ^ offset; offset = BENCH_DRAW on the second seat for control (b)"
+
+[hours]
+# Declared in sizes.toml after the pilot.
+rule = "H = pilot + reference on the follow-up + follow-up reads + extended primary reads + reserved roots + diagnostics, plus a 25 percent margin, rounded up to the hour"
+margin = 0.25
+overflow = "an overflow stops the benchmark (partial states labelled exploratory) and never conditions the verdict of the distillation campaign"
+reduction_order = "cells declared under-powered first, floor 2000 pairs, never the protocol"
+
+[witnesses]
+null = "the reference with another draw stream (DrawOffsetAgent, BENCH_DRAW)"
+# The tagged rule below is kept as written; Amendment 1 (2026-12-10, AMENDMENT-1.md) supersedes its pooled condition for
+# every read after that date and leaves the rest of BC12 unchanged.
+null_acceptance = "family of k cells at the 1 percent level (Bonferroni), |gain_i| <= z(1 - 0.01 / (2k)) * SE_i for all, and the pooled mean compatible with 0 at 1 percent"
+null_acceptance_status = "tagged rule, superseded by Amendment 1 for reads after 2026-12-10 (the verdict of the tagged rule on the pilot is kept and reported)"
+amendment_1 = "pooled mean = the z of the per-seed mean over the k cells of the null witness, by compute_stat, on the seeds present in every cell (a missing seed is excluded and counted); condition per cell and threshold unchanged"
+amendment_1_date = "2026-12-10"
+amendment_1_file = "AMENDMENT-1.md"
+amendment_1_family_level = 0.01
+noise_floor = ["t07 (temperature 0.7)", "t09 (temperature 0.9)"]
+fold_more = "the reference plus a logit bias on the fold token f facing a preflop raise above 30 BB in total, two doses delta1 < delta2"
+dose_rule = "bisection on the diagnostic lot D, tolerance 0.05, never on the pilot, the follow-up or the test"
+dose_targets = "mean P(fold) of the middle stratum of lot D: about 0.50 at delta1, about 0.85 at delta2 (reference 0.44)"
+dose_stratum = "middle"
+dose_stratum_note = "the weak stratum folds 0.93 of the time facing these raises with the reference, above both example targets"
+expected = "D raises premium_regression at delta2; the gain against maniac and tight-aggressive is reported as measured"
+# Calibrated on D by `python -m pokerlm.benchhu doses` (diagnostics/doses.json), written by the commit of the thresholds,
+# before the tag bench-hu-protocol.
+delta1 = 0.46875
+delta2 = 3.75
+
+[lot_d]
+# Preflop roots of lot D: the big blind facing a small-blind raise to R BB, every combo of the 1326.
+follow_histories = [40.0, 60.0, 120.0]
+test_histories = [31.0, 80.0, 200.0]
+strata = "premium (34 combos), weak (classes strictly below the median equity against a random hand), middle (the rest)"
+
+[thresholds]
+# The thresholds retained by the ex-ante liveness rule (decision-table.toml [table]) and the fingerprints of the files
+# they come from. `python -m pokerlm.benchhu verify --protocol` compares them with those files.
+tau_d = 0.05
+tau_c = 0.2
+tau_r = 0.03
+tau_obj = 0.15
+decision_table_sha256 = "94ebcec63c15f934777a870201858cd58ea5d6dbf7d8a030152c9f860e1cb727"
+liveness_sha256 = "fc9d6f7ab34ef31dc504596ee869d696a37b8f3505242ab51ec58577a36d12ab"
+d1_acpc_sha256 = "c0fc36951846f5e4b61f41b7b896bdabc7646bf73be0cd69f2db9f28812b176f"
+d2_sha256 = "2d8ad49da6c69318051fcca6fa2c474ca8b5d61fa02f585529e3e9574836f765"
+doses_sha256 = "d935338341da179bd64fc354c2f4098da178b849c00397eded51005573cb7dbe"
+
+[sources_audit]
+sample_cap_mb = 5
+transfer_cap_mb = 100
+decisions = ["integrate", "reserve-for-test", "duplicate", "to-clarify"]
+rule = "a source reserved for the test never serves tuning; no external sample in the repository"

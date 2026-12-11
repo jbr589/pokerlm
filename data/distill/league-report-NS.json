@@ -1,0 +1,76 @@
+{
+  "escalation": {
+    "allowed": false,
+    "reasons": [
+      "no paired interval is entirely above 0 against tight-aggressive or maniac: study the bet abstraction and the state coverage, not more trees"
+    ]
+  },
+  "note": "paired differences in BB/100 from PokerLM's side; the KL is measured at T = 1 and the league is played at T = 0.8",
+  "paired": {
+    "always-fold": {
+      "ci95": [
+        0.0,
+        0.0875
+      ],
+      "delta_bb100": 0.0375,
+      "excluded_seeds": [],
+      "inconclusive_gap": true,
+      "mde_bb100_conservative": 1.3482297254752058,
+      "n_deals": 2000,
+      "n_excluded": 0,
+      "sd_pair_reference": 0.3043617387813669
+    },
+    "maniac": {
+      "ci95": [
+        -44.52697916666666,
+        24.34416666666666
+      ],
+      "delta_bb100": -8.670833333333336,
+      "excluded_seeds": [],
+      "inconclusive_gap": true,
+      "mde_bb100_conservative": 196.86156204555198,
+      "n_deals": 2000,
+      "n_excluded": 0,
+      "sd_pair_reference": 44.44133384040422
+    },
+    "random-legal": {
+      "ci95": [
+        -49.160312499999996,
+        70.95989583333333
+      ],
+      "delta_bb100": 11.479166666666666,
+      "excluded_seeds": [],
+      "inconclusive_gap": true,
+      "mde_bb100_conservative": 298.3535735527978,
+      "n_deals": 2000,
+      "n_excluded": 0,
+      "sd_pair_reference": 67.35307099549182
+    },
+    "tight-aggressive": {
+      "ci95": [
+        -15.537916666666666,
+        11.569166666666652
+      ],
+      "delta_bb100": -1.9625,
+      "excluded_seeds": [],
+      "inconclusive_gap": true,
+      "mde_bb100_conservative": 92.0368313167639,
+      "n_deals": 2000,
+      "n_excluded": 0,
+      "sd_pair_reference": 20.777238093919163
+    },
+    "tight-passive": {
+      "ci95": [
+        -16.041770833333334,
+        3.1379166666666656
+      ],
+      "delta_bb100": -5.466666666666666,
+      "excluded_seeds": [],
+      "inconclusive_gap": true,
+      "mde_bb100_conservative": 55.33756074867558,
+      "n_deals": 2000,
+      "n_excluded": 0,
+      "sd_pair_reference": 12.492408297443491
+    }
+  }
+}

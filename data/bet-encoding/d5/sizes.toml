@@ -1,0 +1,17 @@
+# D5 sizes of the main read, written by `d5 sizes` from the pilot (pure rule `sizing.choose`)
+cap_pairs = 844   # NON-IDENTICAL pairs (two trees each), with the capacity margin
+M_cert_turn = 40
+M_cert_river = 40
+n_S_turn = 10
+n_S_river = 10
+expected_pairs = 54.29850019260607
+se = 0.00298371
+mde = 0.00835911
+# descriptive projection (hours of the solver, cap 6 h; the capacity margin is 25 %)
+witness_trees_left = 36
+main_trees_expected = 108.597
+seconds_per_tree = 9.76051
+hours_used = 0.180662
+projected_hours = 0.572701
+projected_hours_with_margin = 0.67071
+extreme_trees_at_most = 24

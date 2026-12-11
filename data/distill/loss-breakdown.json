@@ -1,0 +1,2949 @@
+{
+  "adversaries": {
+    "always-fold": {
+      "cells": {
+        "preflop|none": {
+          "mean_net_bb": 0.71025,
+          "n_hands": 4000,
+          "share_hands": 1.0,
+          "share_of_lost_bb": 1.0,
+          "share_of_total": 1.0,
+          "sum_net_bb": 2841.0
+        }
+      },
+      "in_slice": {
+        "n_hands": 0,
+        "share_hands": 0.0,
+        "share_of_lost_bb": 0.0,
+        "share_of_total": 0.0,
+        "sum_net_bb": 0.0
+      },
+      "n_hands": 4000,
+      "total_net_bb": 2841.0
+    },
+    "maniac": {
+      "cells": {
+        "flop|a": {
+          "mean_net_bb": -105.5,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.019931232524748734,
+          "share_of_total": 0.04669381251659733,
+          "sum_net_bb": -527.5
+        },
+        "flop|b_120x": {
+          "mean_net_bb": -60.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0022670596236681025,
+          "share_of_total": 0.005311144551650881,
+          "sum_net_bb": -60.0
+        },
+        "flop|b_15x": {
+          "mean_net_bb": -7.5,
+          "n_hands": 18,
+          "share_hands": 0.0045,
+          "share_of_lost_bb": 0.00510088415325323,
+          "share_of_total": 0.011950075241214482,
+          "sum_net_bb": -135.0
+        },
+        "flop|b_20x": {
+          "mean_net_bb": -10.0,
+          "n_hands": 83,
+          "share_hands": 0.02075,
+          "share_of_lost_bb": 0.03136099146074208,
+          "share_of_total": 0.07347083296450385,
+          "sum_net_bb": -830.0
+        },
+        "flop|b_2x": {
+          "mean_net_bb": -0.6033057851239669,
+          "n_hands": 121,
+          "share_hands": 0.03025,
+          "share_of_lost_bb": 0.00411849164966372,
+          "share_of_total": 0.006461892537841905,
+          "sum_net_bb": -73.0
+        },
+        "flop|b_5x": {
+          "mean_net_bb": -2.5476190476190474,
+          "n_hands": 294,
+          "share_hands": 0.0735,
+          "share_of_lost_bb": 0.028583843421748658,
+          "share_of_total": 0.06630078781977516,
+          "sum_net_bb": -749.0
+        },
+        "flop|b_60x": {
+          "mean_net_bb": -30.0,
+          "n_hands": 29,
+          "share_hands": 0.00725,
+          "share_of_lost_bb": 0.03287236454318749,
+          "share_of_total": 0.07701159599893777,
+          "sum_net_bb": -870.0
+        },
+        "flop|b_7.5x": {
+          "mean_net_bb": -3.5,
+          "n_hands": 74,
+          "share_hands": 0.0185,
+          "share_of_lost_bb": 0.009786140708833976,
+          "share_of_total": 0.022926440647959637,
+          "sum_net_bb": -259.0
+        },
+        "flop|none": {
+          "mean_net_bb": 1.0,
+          "n_hands": 22,
+          "share_hands": 0.0055,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0019474196689386564,
+          "sum_net_bb": 22.0
+        },
+        "flop|r_10x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00022670596236681024,
+          "share_of_total": 0.0005311144551650881,
+          "sum_net_bb": -6.0
+        },
+        "flop|r_120x": {
+          "mean_net_bb": -52.78888888888889,
+          "n_hands": 45,
+          "share_hands": 0.01125,
+          "share_of_lost_bb": 0.08975666893372629,
+          "share_of_total": 0.21027706470744445,
+          "sum_net_bb": -2375.5
+        },
+        "flop|r_30x": {
+          "mean_net_bb": -14.444444444444445,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.004911962517947555,
+          "share_of_total": 0.011507479861910242,
+          "sum_net_bb": -130.0
+        },
+        "flop|r_60x": {
+          "mean_net_bb": -22.214285714285715,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.005875462858006499,
+          "share_of_total": 0.013764716296361865,
+          "sum_net_bb": -155.5
+        },
+        "flop|r_7.5x": {
+          "mean_net_bb": -3.857142857142857,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.0010201768306506462,
+          "share_of_total": 0.0023900150482428963,
+          "sum_net_bb": -27.0
+        },
+        "preflop|a": {
+          "mean_net_bb": -120.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.004534119247336205,
+          "share_of_total": 0.010622289103301761,
+          "sum_net_bb": -120.0
+        },
+        "preflop|none": {
+          "mean_net_bb": 0.6195524146054181,
+          "n_hands": 849,
+          "share_hands": 0.21225,
+          "share_of_lost_bb": 0.0020025693342401573,
+          "share_of_total": -0.046561033902806054,
+          "sum_net_bb": 526.0
+        },
+        "preflop|r_10x": {
+          "mean_net_bb": -3.1257861635220126,
+          "n_hands": 159,
+          "share_hands": 0.03975,
+          "share_of_lost_bb": 0.018778810549384115,
+          "share_of_total": 0.04399398070284146,
+          "sum_net_bb": -497.0
+        },
+        "preflop|r_120x": {
+          "mean_net_bb": -30.0,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.00793470868283836,
+          "share_of_total": 0.018589005930778082,
+          "sum_net_bb": -210.0
+        },
+        "preflop|r_15x": {
+          "mean_net_bb": -4.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00015113730824454016,
+          "share_of_total": 0.00035407630344339204,
+          "sum_net_bb": -4.0
+        },
+        "preflop|r_2.5x": {
+          "mean_net_bb": -0.6133257403189066,
+          "n_hands": 878,
+          "share_hands": 0.2195,
+          "share_of_lost_bb": 0.029509559434746466,
+          "share_of_total": 0.04766752235106665,
+          "sum_net_bb": -538.5
+        },
+        "preflop|r_3.5x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 129,
+          "share_hands": 0.03225,
+          "share_of_lost_bb": 0.00487417819088642,
+          "share_of_total": 0.011418960786049393,
+          "sum_net_bb": -129.0
+        },
+        "preflop|r_30x": {
+          "mean_net_bb": -8.839285714285714,
+          "n_hands": 28,
+          "share_hands": 0.007,
+          "share_of_lost_bb": 0.009351620947630923,
+          "share_of_total": 0.021908471275559883,
+          "sum_net_bb": -247.5
+        },
+        "preflop|r_60x": {
+          "mean_net_bb": -20.0,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0030227461648908035,
+          "share_of_total": 0.007081526068867841,
+          "sum_net_bb": -80.0
+        },
+        "preflop|r_7.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.0008501473588755384,
+          "share_of_total": 0.00199167920686908,
+          "sum_net_bb": -22.5
+        },
+        "river|a": {
+          "mean_net_bb": -93.04,
+          "n_hands": 25,
+          "share_hands": 0.00625,
+          "share_of_lost_bb": 0.08788634474420011,
+          "share_of_total": 0.20589537045233247,
+          "sum_net_bb": -2326.0
+        },
+        "river|b_10x": {
+          "mean_net_bb": -5.681818181818182,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.00236152044132094,
+          "share_of_total": 0.005532442241303,
+          "sum_net_bb": -62.5
+        },
+        "river|b_120x": {
+          "mean_net_bb": -100.83333333333333,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.01142975893599335,
+          "share_of_total": 0.026777020447906523,
+          "sum_net_bb": -302.5
+        },
+        "river|b_15x": {
+          "mean_net_bb": -7.2631578947368425,
+          "n_hands": 57,
+          "share_hands": 0.01425,
+          "share_of_lost_bb": 0.01653064308924658,
+          "share_of_total": 0.03664689740639108,
+          "sum_net_bb": -414.0
+        },
+        "river|b_20x": {
+          "mean_net_bb": -7.269230769230769,
+          "n_hands": 13,
+          "share_hands": 0.00325,
+          "share_of_lost_bb": 0.004760825209703015,
+          "share_of_total": 0.008365052668850138,
+          "sum_net_bb": -94.5
+        },
+        "river|b_2x": {
+          "mean_net_bb": 1.0,
+          "n_hands": 8,
+          "share_hands": 0.002,
+          "share_of_lost_bb": 0.00018892163530567522,
+          "share_of_total": -0.0007081526068867841,
+          "sum_net_bb": 8.0
+        },
+        "river|b_30x": {
+          "mean_net_bb": -15.5,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.004099599486133152,
+          "share_of_total": 0.009604319730902009,
+          "sum_net_bb": -108.5
+        },
+        "river|b_40x": {
+          "mean_net_bb": -22.466666666666665,
+          "n_hands": 45,
+          "share_hands": 0.01125,
+          "share_of_lost_bb": 0.038199954658807524,
+          "share_of_total": 0.08949278569531734,
+          "sum_net_bb": -1011.0
+        },
+        "river|b_5x": {
+          "mean_net_bb": -2.3555555555555556,
+          "n_hands": 45,
+          "share_hands": 0.01125,
+          "share_of_lost_bb": 0.004609687901458475,
+          "share_of_total": 0.00938302204124989,
+          "sum_net_bb": -106.0
+        },
+        "river|b_60x": {
+          "mean_net_bb": -34.65625,
+          "n_hands": 32,
+          "share_hands": 0.008,
+          "share_of_lost_bb": 0.04190281871079876,
+          "share_of_total": 0.09816765512968044,
+          "sum_net_bb": -1109.0
+        },
+        "river|b_7.5x": {
+          "mean_net_bb": 5.0,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.00041562759767248546,
+          "share_of_total": -0.0017703815172169604,
+          "sum_net_bb": 20.0
+        },
+        "river|b_80x": {
+          "mean_net_bb": -61.875,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.009351620947630923,
+          "share_of_total": 0.021908471275559883,
+          "sum_net_bb": -247.5
+        },
+        "river|none": {
+          "mean_net_bb": 3.0,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0023900150482428963,
+          "sum_net_bb": 27.0
+        },
+        "river|r_10x": {
+          "mean_net_bb": 17.666666666666668,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0004534119247336205,
+          "share_of_total": -0.004691511020624945,
+          "sum_net_bb": 53.0
+        },
+        "river|r_120x": {
+          "mean_net_bb": -121.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.009162699312325247,
+          "share_of_total": 0.02146587589625564,
+          "sum_net_bb": -242.5
+        },
+        "river|r_15x": {
+          "mean_net_bb": -7.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0005667649059170256,
+          "share_of_total": 0.0013277861379127202,
+          "sum_net_bb": -15.0
+        },
+        "river|r_2.5x": {
+          "mean_net_bb": 3.25,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0028768699654775605,
+          "sum_net_bb": 32.5
+        },
+        "river|r_30x": {
+          "mean_net_bb": -13.333333333333334,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0015113730824454017,
+          "share_of_total": 0.0035407630344339207,
+          "sum_net_bb": -40.0
+        },
+        "river|r_60x": {
+          "mean_net_bb": -26.61111111111111,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.009049346331141843,
+          "share_of_total": 0.0212003186686731,
+          "sum_net_bb": -239.5
+        },
+        "river|r_7.5x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00011335298118340512,
+          "share_of_total": 0.00026555722758254404,
+          "sum_net_bb": -3.0
+        },
+        "showdown|a": {
+          "mean_net_bb": 7.407407407407407,
+          "n_hands": 27,
+          "share_hands": 0.00675,
+          "share_of_lost_bb": 0.09068238494672409,
+          "share_of_total": -0.017703815172169603,
+          "sum_net_bb": 200.0
+        },
+        "showdown|b_10x": {
+          "mean_net_bb": 9.45,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.0012090984659563213,
+          "share_of_total": -0.008365052668850138,
+          "sum_net_bb": 94.5
+        },
+        "showdown|b_120x": {
+          "mean_net_bb": 60.333333333333336,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.014358044283231315,
+          "share_of_total": -0.03204390546162698,
+          "sum_net_bb": 362.0
+        },
+        "showdown|b_15x": {
+          "mean_net_bb": 5.421052631578948,
+          "n_hands": 57,
+          "share_hands": 0.01425,
+          "share_of_lost_bb": 0.019062193002342628,
+          "share_of_total": -0.027352394441002036,
+          "sum_net_bb": 309.0
+        },
+        "showdown|b_20x": {
+          "mean_net_bb": 28.037037037037038,
+          "n_hands": 27,
+          "share_hands": 0.00675,
+          "share_of_lost_bb": 0.00457190357439734,
+          "share_of_total": -0.06700894042666194,
+          "sum_net_bb": 757.0
+        },
+        "showdown|b_2x": {
+          "mean_net_bb": 4.882352941176471,
+          "n_hands": 51,
+          "share_hands": 0.01275,
+          "share_of_lost_bb": 0.0021914909695458324,
+          "share_of_total": -0.022041249889351154,
+          "sum_net_bb": 249.0
+        },
+        "showdown|b_30x": {
+          "mean_net_bb": 40.0,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.024785341241037442,
+          "sum_net_bb": 280.0
+        },
+        "showdown|b_40x": {
+          "mean_net_bb": 20.76851851851852,
+          "n_hands": 54,
+          "share_hands": 0.0135,
+          "share_of_lost_bb": 0.04027809264716995,
+          "share_of_total": -0.09927414357794105,
+          "sum_net_bb": 1121.5
+        },
+        "showdown|b_5x": {
+          "mean_net_bb": 9.490384615384615,
+          "n_hands": 104,
+          "share_hands": 0.026,
+          "share_of_lost_bb": 0.005667649059170256,
+          "share_of_total": -0.087368327874657,
+          "sum_net_bb": 987.0
+        },
+        "showdown|b_60x": {
+          "mean_net_bb": 29.603448275862068,
+          "n_hands": 29,
+          "share_hands": 0.00725,
+          "share_of_lost_bb": 0.03427038464444948,
+          "share_of_total": -0.07599362662653802,
+          "sum_net_bb": 858.5
+        },
+        "showdown|b_7.5x": {
+          "mean_net_bb": 9.409090909090908,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.0008312551953449709,
+          "share_of_total": -0.00916172435159777,
+          "sum_net_bb": 103.5
+        },
+        "showdown|b_80x": {
+          "mean_net_bb": 122.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.021687173585907764,
+          "sum_net_bb": 245.0
+        },
+        "showdown|none": {
+          "mean_net_bb": 4.418032786885246,
+          "n_hands": 61,
+          "share_hands": 0.01525,
+          "share_of_lost_bb": 0.001738079044812212,
+          "share_of_total": -0.02385589094449854,
+          "sum_net_bb": 269.5
+        },
+        "showdown|r_10x": {
+          "mean_net_bb": 18.25,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.00037784327061135043,
+          "share_of_total": -0.016154731344604763,
+          "sum_net_bb": 182.5
+        },
+        "showdown|r_120x": {
+          "mean_net_bb": 72.0,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.022670596236681023,
+          "share_of_total": -0.06373373461981056,
+          "sum_net_bb": 720.0
+        },
+        "showdown|r_15x": {
+          "mean_net_bb": 18.0,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.004780030096485793,
+          "sum_net_bb": 54.0
+        },
+        "showdown|r_2.5x": {
+          "mean_net_bb": 6.2823529411764705,
+          "n_hands": 85,
+          "share_hands": 0.02125,
+          "share_of_lost_bb": 0.0024559812589737776,
+          "share_of_total": -0.04726918650969284,
+          "sum_net_bb": 534.0
+        },
+        "showdown|r_3.5x": {
+          "mean_net_bb": 7.7727272727272725,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.0010768533212423487,
+          "share_of_total": -0.007568380986102505,
+          "sum_net_bb": 85.5
+        },
+        "showdown|r_30x": {
+          "mean_net_bb": 19.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.0011335298118340512,
+          "share_of_total": -0.008409312206780562,
+          "sum_net_bb": 95.0
+        },
+        "showdown|r_60x": {
+          "mean_net_bb": -63.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0023804126048515076,
+          "share_of_total": 0.005576701779233425,
+          "sum_net_bb": -63.0
+        },
+        "showdown|r_7.5x": {
+          "mean_net_bb": 10.625,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0037620607240860405,
+          "sum_net_bb": 42.5
+        },
+        "turn|a": {
+          "mean_net_bb": -84.625,
+          "n_hands": 12,
+          "share_hands": 0.003,
+          "share_of_lost_bb": 0.03836998413058263,
+          "share_of_total": 0.08989112153669115,
+          "sum_net_bb": -1015.5
+        },
+        "turn|b_10x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.0015869417365676718,
+          "share_of_total": 0.0037178011861556167,
+          "sum_net_bb": -42.0
+        },
+        "turn|b_120x": {
+          "mean_net_bb": -121.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.009162699312325247,
+          "share_of_total": 0.02146587589625564,
+          "sum_net_bb": -242.5
+        },
+        "turn|b_15x": {
+          "mean_net_bb": -7.642045454545454,
+          "n_hands": 88,
+          "share_hands": 0.022,
+          "share_of_lost_bb": 0.025409959948613316,
+          "share_of_total": 0.05952907851642029,
+          "sum_net_bb": -672.5
+        },
+        "turn|b_20x": {
+          "mean_net_bb": -10.642857142857142,
+          "n_hands": 28,
+          "share_hands": 0.007,
+          "share_of_lost_bb": 0.011259729464218242,
+          "share_of_total": 0.02637868460653271,
+          "sum_net_bb": -298.0
+        },
+        "turn|b_2x": {
+          "mean_net_bb": 0.7142857142857143,
+          "n_hands": 21,
+          "share_hands": 0.00525,
+          "share_of_lost_bb": 0.0007179022141615657,
+          "share_of_total": -0.0013277861379127202,
+          "sum_net_bb": 15.0
+        },
+        "turn|b_30x": {
+          "mean_net_bb": -15.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.002833824529585128,
+          "share_of_total": 0.006638930689563601,
+          "sum_net_bb": -75.0
+        },
+        "turn|b_40x": {
+          "mean_net_bb": -22.5,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.005951031512128769,
+          "share_of_total": 0.013941754448083562,
+          "sum_net_bb": -157.5
+        },
+        "turn|b_5x": {
+          "mean_net_bb": -2.630841121495327,
+          "n_hands": 107,
+          "share_hands": 0.02675,
+          "share_of_lost_bb": 0.011240837300687674,
+          "share_of_total": 0.024918119854828717,
+          "sum_net_bb": -281.5
+        },
+        "turn|b_60x": {
+          "mean_net_bb": -30.074074074074073,
+          "n_hands": 27,
+          "share_hands": 0.00675,
+          "share_of_lost_bb": 0.030680873573641652,
+          "share_of_total": 0.07187748959900858,
+          "sum_net_bb": -812.0
+        },
+        "turn|b_7.5x": {
+          "mean_net_bb": -3.5,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.0013224514471397264,
+          "share_of_total": 0.0030981676551296803,
+          "sum_net_bb": -35.0
+        },
+        "turn|b_80x": {
+          "mean_net_bb": -37.5,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.004250736794377692,
+          "share_of_total": 0.009958396034345401,
+          "sum_net_bb": -112.5
+        },
+        "turn|none": {
+          "mean_net_bb": 3.3333333333333335,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0017703815172169604,
+          "sum_net_bb": 20.0
+        },
+        "turn|r_10x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00022670596236681024,
+          "share_of_total": 0.0005311144551650881,
+          "sum_net_bb": -6.0
+        },
+        "turn|r_120x": {
+          "mean_net_bb": -113.15,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.0427529660696743,
+          "share_of_total": 0.10015933433654953,
+          "sum_net_bb": -1131.5
+        },
+        "turn|r_15x": {
+          "mean_net_bb": -7.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0002644902894279453,
+          "share_of_total": 0.0006196335310259361,
+          "sum_net_bb": -7.0
+        },
+        "turn|r_2.5x": {
+          "mean_net_bb": 2.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.00022129768965212004,
+          "sum_net_bb": 2.5
+        },
+        "turn|r_30x": {
+          "mean_net_bb": -14.5,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.0038351091967052066,
+          "share_of_total": 0.008984686199876073,
+          "sum_net_bb": -101.5
+        },
+        "turn|r_60x": {
+          "mean_net_bb": -24.083333333333332,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.005459835260334014,
+          "share_of_total": 0.012791006461892539,
+          "sum_net_bb": -144.5
+        },
+        "turn|r_7.5x": {
+          "mean_net_bb": -4.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0003022746164890803,
+          "share_of_total": 0.0007081526068867841,
+          "sum_net_bb": -8.0
+        }
+      },
+      "in_slice": {
+        "n_hands": 266,
+        "share_hands": 0.0665,
+        "share_of_lost_bb": 0.2767135192322225,
+        "share_of_total": 0.12357262990174382,
+        "sum_net_bb": -1396.0
+      },
+      "n_hands": 4000,
+      "total_net_bb": -11297.0
+    },
+    "random-legal": {
+      "cells": {
+        "flop|a": {
+          "mean_net_bb": -25.838983050847457,
+          "n_hands": 59,
+          "share_hands": 0.01475,
+          "share_of_lost_bb": 0.0356616529041615,
+          "share_of_total": 0.27034935272211386,
+          "sum_net_bb": -1524.5
+        },
+        "flop|b_10x": {
+          "mean_net_bb": -3.0869565217391304,
+          "n_hands": 23,
+          "share_hands": 0.00575,
+          "share_of_lost_bb": 0.0016608575639196238,
+          "share_of_total": 0.01259088490867175,
+          "sum_net_bb": -71.0
+        },
+        "flop|b_120x": {
+          "mean_net_bb": -11.553191489361701,
+          "n_hands": 47,
+          "share_hands": 0.01175,
+          "share_of_lost_bb": 0.012702051509976841,
+          "share_of_total": 0.09629366909026423,
+          "sum_net_bb": -543.0
+        },
+        "flop|b_15x": {
+          "mean_net_bb": -4.96,
+          "n_hands": 25,
+          "share_hands": 0.00625,
+          "share_of_lost_bb": 0.0029006526468455403,
+          "share_of_total": 0.021989714488384465,
+          "sum_net_bb": -124.0
+        },
+        "flop|b_2.5x": {
+          "mean_net_bb": -1.5,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.00014035416033123581,
+          "share_of_total": 0.001064018442986345,
+          "sum_net_bb": -6.0
+        },
+        "flop|b_20x": {
+          "mean_net_bb": -6.720588235294118,
+          "n_hands": 34,
+          "share_hands": 0.0085,
+          "share_of_lost_bb": 0.005345154272614564,
+          "share_of_total": 0.04052136903706331,
+          "sum_net_bb": -228.5
+        },
+        "flop|b_2x": {
+          "mean_net_bb": -2.0,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.00018713888044164775,
+          "share_of_total": 0.0014186912573151268,
+          "sum_net_bb": -8.0
+        },
+        "flop|b_3.5x": {
+          "mean_net_bb": -2.53125,
+          "n_hands": 16,
+          "share_hands": 0.004,
+          "share_of_lost_bb": 0.0009473905822358418,
+          "share_of_total": 0.007182124490157829,
+          "sum_net_bb": -40.5
+        },
+        "flop|b_30x": {
+          "mean_net_bb": -8.038461538461538,
+          "n_hands": 26,
+          "share_hands": 0.0065,
+          "share_of_lost_bb": 0.004889003251538048,
+          "share_of_total": 0.03706330909735769,
+          "sum_net_bb": -209.0
+        },
+        "flop|b_3x": {
+          "mean_net_bb": -1.85,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.00043275866102131043,
+          "share_of_total": 0.003280723532541231,
+          "sum_net_bb": -18.5
+        },
+        "flop|b_40x": {
+          "mean_net_bb": -6.953488372093023,
+          "n_hands": 43,
+          "share_hands": 0.01075,
+          "share_of_lost_bb": 0.006994315656506585,
+          "share_of_total": 0.053023585742152865,
+          "sum_net_bb": -299.0
+        },
+        "flop|b_4x": {
+          "mean_net_bb": -1.8076923076923077,
+          "n_hands": 13,
+          "share_hands": 0.00325,
+          "share_of_lost_bb": 0.0005497204612973402,
+          "share_of_total": 0.0041674055683631845,
+          "sum_net_bb": -23.5
+        },
+        "flop|b_5x": {
+          "mean_net_bb": -2.3461538461538463,
+          "n_hands": 13,
+          "share_hands": 0.00325,
+          "share_of_lost_bb": 0.0007134669816837821,
+          "share_of_total": 0.005408760418513921,
+          "sum_net_bb": -30.5
+        },
+        "flop|b_60x": {
+          "mean_net_bb": -15.21951219512195,
+          "n_hands": 41,
+          "share_hands": 0.01025,
+          "share_of_lost_bb": 0.014596832674448525,
+          "share_of_total": 0.11065791807057988,
+          "sum_net_bb": -624.0
+        },
+        "flop|b_7.5x": {
+          "mean_net_bb": -2.966666666666667,
+          "n_hands": 15,
+          "share_hands": 0.00375,
+          "share_of_lost_bb": 0.0010409600224566657,
+          "share_of_total": 0.007891470118815393,
+          "sum_net_bb": -44.5
+        },
+        "flop|b_80x": {
+          "mean_net_bb": -10.547619047619047,
+          "n_hands": 42,
+          "share_hands": 0.0105,
+          "share_of_lost_bb": 0.010362815504456245,
+          "share_of_total": 0.07856002837382514,
+          "sum_net_bb": -443.0
+        },
+        "flop|none": {
+          "mean_net_bb": 1.85,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.003280723532541231,
+          "sum_net_bb": 18.5
+        },
+        "flop|r_10x": {
+          "mean_net_bb": -1.7,
+          "n_hands": 20,
+          "share_hands": 0.005,
+          "share_of_lost_bb": 0.0027135137664038925,
+          "share_of_total": 0.006029437843589289,
+          "sum_net_bb": -34.0
+        },
+        "flop|r_120x": {
+          "mean_net_bb": -77.66176470588235,
+          "n_hands": 34,
+          "share_hands": 0.0085,
+          "share_of_lost_bb": 0.07591990455917097,
+          "share_of_total": 0.468256783117574,
+          "sum_net_bb": -2640.5
+        },
+        "flop|r_15x": {
+          "mean_net_bb": -5.705882352941177,
+          "n_hands": 17,
+          "share_hands": 0.00425,
+          "share_of_lost_bb": 0.004023485929495427,
+          "share_of_total": 0.017201631494945913,
+          "sum_net_bb": -97.0
+        },
+        "flop|r_2.5x": {
+          "mean_net_bb": 1.25,
+          "n_hands": 12,
+          "share_hands": 0.003,
+          "share_of_lost_bb": 0.00017544270041404476,
+          "share_of_total": -0.0026600461074658627,
+          "sum_net_bb": 15.0
+        },
+        "flop|r_20x": {
+          "mean_net_bb": -5.454545454545454,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.003742777608832955,
+          "share_of_total": 0.01064018442986345,
+          "sum_net_bb": -60.0
+        },
+        "flop|r_2x": {
+          "mean_net_bb": 2.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0007093456286575634,
+          "sum_net_bb": 4.0
+        },
+        "flop|r_3.5x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 14,
+          "share_hands": 0.0035,
+          "share_of_lost_bb": 0.000736859341738988,
+          "share_of_total": 0.002482709700301472,
+          "sum_net_bb": -14.0
+        },
+        "flop|r_30x": {
+          "mean_net_bb": -9.859375,
+          "n_hands": 32,
+          "share_hands": 0.008,
+          "share_of_lost_bb": 0.014456478514117289,
+          "share_of_total": 0.05594963646036531,
+          "sum_net_bb": -315.5
+        },
+        "flop|r_3x": {
+          "mean_net_bb": 1.0,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.00014035416033123581,
+          "share_of_total": -0.001064018442986345,
+          "sum_net_bb": 6.0
+        },
+        "flop|r_40x": {
+          "mean_net_bb": -21.64814814814815,
+          "n_hands": 27,
+          "share_hands": 0.00675,
+          "share_of_lost_bb": 0.0184097873634471,
+          "share_of_total": 0.10365312998758645,
+          "sum_net_bb": -584.5
+        },
+        "flop|r_4x": {
+          "mean_net_bb": 0.0,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.00028070832066247163,
+          "share_of_total": -0.0,
+          "sum_net_bb": 0.0
+        },
+        "flop|r_5x": {
+          "mean_net_bb": -3.235294117647059,
+          "n_hands": 17,
+          "share_hands": 0.00425,
+          "share_of_lost_bb": 0.0017544270041404478,
+          "share_of_total": 0.009753502394041496,
+          "sum_net_bb": -55.0
+        },
+        "flop|r_60x": {
+          "mean_net_bb": -32.38333333333333,
+          "n_hands": 30,
+          "share_hands": 0.0075,
+          "share_of_lost_bb": 0.03126388921378278,
+          "share_of_total": 0.1722823195602057,
+          "sum_net_bb": -971.5
+        },
+        "flop|r_7.5x": {
+          "mean_net_bb": -3.25,
+          "n_hands": 18,
+          "share_hands": 0.0045,
+          "share_of_lost_bb": 0.002245666565299773,
+          "share_of_total": 0.010374179819116865,
+          "sum_net_bb": -58.5
+        },
+        "flop|r_80x": {
+          "mean_net_bb": -44.015625,
+          "n_hands": 32,
+          "share_hands": 0.008,
+          "share_of_lost_bb": 0.042305083159839996,
+          "share_of_total": 0.2497783294910445,
+          "sum_net_bb": -1408.5
+        },
+        "preflop|a": {
+          "mean_net_bb": -4.8405172413793105,
+          "n_hands": 232,
+          "share_hands": 0.058,
+          "share_of_lost_bb": 0.026269620341996303,
+          "share_of_total": 0.19914878524561092,
+          "sum_net_bb": -1123.0
+        },
+        "preflop|none": {
+          "mean_net_bb": 0.38872832369942195,
+          "n_hands": 346,
+          "share_hands": 0.0865,
+          "share_of_lost_bb": 0.0012397950829259165,
+          "share_of_total": -0.02385174676361057,
+          "sum_net_bb": 134.5
+        },
+        "preflop|r_10x": {
+          "mean_net_bb": -1.0916030534351144,
+          "n_hands": 131,
+          "share_hands": 0.03275,
+          "share_of_lost_bb": 0.004514725490654752,
+          "share_of_total": 0.02535910622450789,
+          "sum_net_bb": -143.0
+        },
+        "preflop|r_120x": {
+          "mean_net_bb": -3.1235632183908044,
+          "n_hands": 174,
+          "share_hands": 0.0435,
+          "share_of_lost_bb": 0.012713747690004445,
+          "share_of_total": 0.09638233729384643,
+          "sum_net_bb": -543.5
+        },
+        "preflop|r_15x": {
+          "mean_net_bb": -1.6130952380952381,
+          "n_hands": 168,
+          "share_hands": 0.042,
+          "share_of_lost_bb": 0.006339329574960818,
+          "share_of_total": 0.04805816634154992,
+          "sum_net_bb": -271.0
+        },
+        "preflop|r_2.5x": {
+          "mean_net_bb": -0.8581081081081081,
+          "n_hands": 74,
+          "share_hands": 0.0185,
+          "share_of_lost_bb": 0.0016608575639196238,
+          "share_of_total": 0.011260861854938818,
+          "sum_net_bb": -63.5
+        },
+        "preflop|r_20x": {
+          "mean_net_bb": -1.2080924855491328,
+          "n_hands": 173,
+          "share_hands": 0.04325,
+          "share_of_lost_bb": 0.0062925448548504055,
+          "share_of_total": 0.03706330909735769,
+          "sum_net_bb": -209.0
+        },
+        "preflop|r_2x": {
+          "mean_net_bb": -0.9788732394366197,
+          "n_hands": 142,
+          "share_hands": 0.0355,
+          "share_of_lost_bb": 0.003298322767784042,
+          "share_of_total": 0.024649760595850327,
+          "sum_net_bb": -139.0
+        },
+        "preflop|r_3.5x": {
+          "mean_net_bb": -0.7954545454545454,
+          "n_hands": 66,
+          "share_hands": 0.0165,
+          "share_of_lost_bb": 0.001473718683477976,
+          "share_of_total": 0.00931016137613052,
+          "sum_net_bb": -52.5
+        },
+        "preflop|r_30x": {
+          "mean_net_bb": -1.3313253012048192,
+          "n_hands": 166,
+          "share_hands": 0.0415,
+          "share_of_lost_bb": 0.007275023977169057,
+          "share_of_total": 0.03919134598333038,
+          "sum_net_bb": -221.0
+        },
+        "preflop|r_3x": {
+          "mean_net_bb": -0.8840579710144928,
+          "n_hands": 69,
+          "share_hands": 0.01725,
+          "share_of_lost_bb": 0.0015672881236988,
+          "share_of_total": 0.010817520837027842,
+          "sum_net_bb": -61.0
+        },
+        "preflop|r_40x": {
+          "mean_net_bb": -1.9545454545454546,
+          "n_hands": 154,
+          "share_hands": 0.0385,
+          "share_of_lost_bb": 0.007041100376616997,
+          "share_of_total": 0.05337825855648164,
+          "sum_net_bb": -301.0
+        },
+        "preflop|r_4x": {
+          "mean_net_bb": -0.8591549295774648,
+          "n_hands": 71,
+          "share_hands": 0.01775,
+          "share_of_lost_bb": 0.001614072843809212,
+          "share_of_total": 0.010817520837027842,
+          "sum_net_bb": -61.0
+        },
+        "preflop|r_5x": {
+          "mean_net_bb": -1.2647058823529411,
+          "n_hands": 102,
+          "share_hands": 0.0255,
+          "share_of_lost_bb": 0.0037193852487777492,
+          "share_of_total": 0.022876396524206418,
+          "sum_net_bb": -129.0
+        },
+        "preflop|r_60x": {
+          "mean_net_bb": -2.1067961165048543,
+          "n_hands": 206,
+          "share_hands": 0.0515,
+          "share_of_lost_bb": 0.012959367470584108,
+          "share_of_total": 0.07696400070934563,
+          "sum_net_bb": -434.0
+        },
+        "preflop|r_7.5x": {
+          "mean_net_bb": -1.2941176470588236,
+          "n_hands": 136,
+          "share_hands": 0.034,
+          "share_of_lost_bb": 0.00446794077054434,
+          "share_of_total": 0.03121120766093279,
+          "sum_net_bb": -176.0
+        },
+        "preflop|r_80x": {
+          "mean_net_bb": -2.194300518134715,
+          "n_hands": 193,
+          "share_hands": 0.04825,
+          "share_of_lost_bb": 0.009906664483379728,
+          "share_of_total": 0.07510196843411952,
+          "sum_net_bb": -423.5
+        },
+        "river|a": {
+          "mean_net_bb": -47.333333333333336,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.009965145383517744,
+          "share_of_total": 0.0755453094520305,
+          "sum_net_bb": -426.0
+        },
+        "river|b_10x": {
+          "mean_net_bb": -12.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.001403541603312358,
+          "share_of_total": 0.01064018442986345,
+          "sum_net_bb": -60.0
+        },
+        "river|b_120x": {
+          "mean_net_bb": -37.529411764705884,
+          "n_hands": 17,
+          "share_hands": 0.00425,
+          "share_of_lost_bb": 0.02084259280918852,
+          "share_of_total": 0.11314062777088137,
+          "sum_net_bb": -638.0
+        },
+        "river|b_15x": {
+          "mean_net_bb": -9.25,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0008655173220426209,
+          "share_of_total": 0.006561447065082462,
+          "sum_net_bb": -37.0
+        },
+        "river|b_20x": {
+          "mean_net_bb": -26.125,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.002444501625769024,
+          "share_of_total": 0.018531654548678844,
+          "sum_net_bb": -104.5
+        },
+        "river|b_30x": {
+          "mean_net_bb": -15.416666666666666,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.0031462724274252027,
+          "share_of_total": 0.016403617662706153,
+          "sum_net_bb": -92.5
+        },
+        "river|b_3x": {
+          "mean_net_bb": 9.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0015960276644795177,
+          "sum_net_bb": 9.0
+        },
+        "river|b_40x": {
+          "mean_net_bb": -5.5,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.002491286345879436,
+          "share_of_total": 0.005852101436424898,
+          "sum_net_bb": -33.0
+        },
+        "river|b_4x": {
+          "mean_net_bb": -9.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0002222274205244567,
+          "share_of_total": 0.0016846958680617132,
+          "sum_net_bb": -9.5
+        },
+        "river|b_60x": {
+          "mean_net_bb": -13.961538461538462,
+          "n_hands": 13,
+          "share_hands": 0.00325,
+          "share_of_lost_bb": 0.008982666261199092,
+          "share_of_total": 0.03218655790033694,
+          "sum_net_bb": -181.5
+        },
+        "river|b_7.5x": {
+          "mean_net_bb": -13.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0003157968607452806,
+          "share_of_total": 0.0023940414967192764,
+          "sum_net_bb": -13.5
+        },
+        "river|b_80x": {
+          "mean_net_bb": -39.22727272727273,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.013427214671688227,
+          "share_of_total": 0.07652065969143465,
+          "sum_net_bb": -431.5
+        },
+        "river|r_10x": {
+          "mean_net_bb": -1.125,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0009006058621254298,
+          "share_of_total": 0.0007980138322397589,
+          "sum_net_bb": -4.5
+        },
+        "river|r_120x": {
+          "mean_net_bb": -98.0,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.016678752719361856,
+          "share_of_total": 0.10427380741266182,
+          "sum_net_bb": -588.0
+        },
+        "river|r_15x": {
+          "mean_net_bb": -33.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.001555591943671197,
+          "share_of_total": 0.01179287107643199,
+          "sum_net_bb": -66.5
+        },
+        "river|r_20x": {
+          "mean_net_bb": 1.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.001590680483754006,
+          "share_of_total": -0.0008866820358219542,
+          "sum_net_bb": 5.0
+        },
+        "river|r_30x": {
+          "mean_net_bb": 65.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.011526866465685405,
+          "sum_net_bb": 65.0
+        },
+        "river|r_40x": {
+          "mean_net_bb": -50.75,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.002374324545603406,
+          "share_of_total": 0.017999645327185673,
+          "sum_net_bb": -101.5
+        },
+        "river|r_60x": {
+          "mean_net_bb": 5.6,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.007473859037638308,
+          "share_of_total": -0.009930838801205887,
+          "sum_net_bb": 56.0
+        },
+        "river|r_80x": {
+          "mean_net_bb": -40.57142857142857,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.012292685209010737,
+          "share_of_total": 0.050363539634687,
+          "sum_net_bb": -284.0
+        },
+        "showdown|a": {
+          "mean_net_bb": 77.27272727272727,
+          "n_hands": 88,
+          "share_hands": 0.022,
+          "share_of_lost_bb": 0.12164027228707104,
+          "share_of_total": -1.2058875687178578,
+          "sum_net_bb": 6800.0
+        },
+        "showdown|b_10x": {
+          "mean_net_bb": -17.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00040936630096610445,
+          "share_of_total": 0.00310338712537684,
+          "sum_net_bb": -17.5
+        },
+        "showdown|b_120x": {
+          "mean_net_bb": 80.60526315789474,
+          "n_hands": 19,
+          "share_hands": 0.00475,
+          "share_of_lost_bb": 0.017310346440852418,
+          "share_of_total": -0.2715907075722646,
+          "sum_net_bb": 1531.5
+        },
+        "showdown|b_15x": {
+          "mean_net_bb": 9.125,
+          "n_hands": 8,
+          "share_hands": 0.002,
+          "share_of_lost_bb": 0.002245666565299773,
+          "share_of_total": -0.012945557723000533,
+          "sum_net_bb": 73.0
+        },
+        "showdown|b_20x": {
+          "mean_net_bb": 30.666666666666668,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.03262989891824792,
+          "sum_net_bb": 184.0
+        },
+        "showdown|b_3.5x": {
+          "mean_net_bb": 9.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0016846958680617132,
+          "sum_net_bb": 9.5
+        },
+        "showdown|b_30x": {
+          "mean_net_bb": 18.717391304347824,
+          "n_hands": 23,
+          "share_hands": 0.00575,
+          "share_of_lost_bb": 0.010222461344125008,
+          "share_of_total": -0.07634332328427026,
+          "sum_net_bb": 430.5
+        },
+        "showdown|b_40x": {
+          "mean_net_bb": 35.625,
+          "n_hands": 16,
+          "share_hands": 0.004,
+          "share_of_lost_bb": 0.006421202835154039,
+          "share_of_total": -0.10108175208370278,
+          "sum_net_bb": 570.0
+        },
+        "showdown|b_4x": {
+          "mean_net_bb": -16.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0009123020421530328,
+          "share_of_total": 0.005852101436424898,
+          "sum_net_bb": -33.0
+        },
+        "showdown|b_5x": {
+          "mean_net_bb": 5.5,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0003508854008280895,
+          "share_of_total": -0.0039014009576165986,
+          "sum_net_bb": 22.0
+        },
+        "showdown|b_60x": {
+          "mean_net_bb": 29.625,
+          "n_hands": 16,
+          "share_hands": 0.004,
+          "share_of_lost_bb": 0.01453835177431051,
+          "share_of_total": -0.08405745699592126,
+          "sum_net_bb": 474.0
+        },
+        "showdown|b_7.5x": {
+          "mean_net_bb": 2.4166666666666665,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.0008538211420150179,
+          "share_of_total": -0.0025713779038836673,
+          "sum_net_bb": 14.5
+        },
+        "showdown|b_80x": {
+          "mean_net_bb": 74.57692307692308,
+          "n_hands": 26,
+          "share_hands": 0.0065,
+          "share_of_lost_bb": 0.01887763456455122,
+          "share_of_total": -0.34385529349175387,
+          "sum_net_bb": 1939.0
+        },
+        "showdown|r_10x": {
+          "mean_net_bb": 17.0,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.0005146319212145313,
+          "share_of_total": -0.018088313530767865,
+          "sum_net_bb": 102.0
+        },
+        "showdown|r_120x": {
+          "mean_net_bb": 114.01785714285714,
+          "n_hands": 28,
+          "share_hands": 0.007,
+          "share_of_lost_bb": 0.015041287515497439,
+          "share_of_total": -0.5661464798723178,
+          "sum_net_bb": 3192.5
+        },
+        "showdown|r_15x": {
+          "mean_net_bb": 12.166666666666666,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0005848090013801493,
+          "share_of_total": -0.006472778861500266,
+          "sum_net_bb": 36.5
+        },
+        "showdown|r_20x": {
+          "mean_net_bb": 31.708333333333332,
+          "n_hands": 12,
+          "share_hands": 0.003,
+          "share_of_lost_bb": 0.002175489485134155,
+          "share_of_total": -0.06747650292605072,
+          "sum_net_bb": 380.5
+        },
+        "showdown|r_30x": {
+          "mean_net_bb": -0.16666666666666666,
+          "n_hands": 12,
+          "share_hands": 0.003,
+          "share_of_lost_bb": 0.010035322463683362,
+          "share_of_total": 0.0003546728143287817,
+          "sum_net_bb": -2.0
+        },
+        "showdown|r_3x": {
+          "mean_net_bb": 0.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0,
+          "sum_net_bb": 0.0
+        },
+        "showdown|r_40x": {
+          "mean_net_bb": 41.22222222222222,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.0023977169056586117,
+          "share_of_total": -0.06579180705798901,
+          "sum_net_bb": 371.0
+        },
+        "showdown|r_4x": {
+          "mean_net_bb": 13.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0023940414967192764,
+          "sum_net_bb": 13.5
+        },
+        "showdown|r_5x": {
+          "mean_net_bb": 28.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.004965419400602944,
+          "sum_net_bb": 28.0
+        },
+        "showdown|r_60x": {
+          "mean_net_bb": 52.833333333333336,
+          "n_hands": 21,
+          "share_hands": 0.00525,
+          "share_of_lost_bb": 0.014456478514117289,
+          "share_of_total": -0.19675474374889165,
+          "sum_net_bb": 1109.5
+        },
+        "showdown|r_7.5x": {
+          "mean_net_bb": 0.6666666666666666,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0008772135020702239,
+          "share_of_total": -0.0003546728143287817,
+          "sum_net_bb": 2.0
+        },
+        "showdown|r_80x": {
+          "mean_net_bb": 71.97058823529412,
+          "n_hands": 34,
+          "share_hands": 0.0085,
+          "share_of_lost_bb": 0.028994830288427798,
+          "share_of_total": -0.4339421883312644,
+          "sum_net_bb": 2447.0
+        },
+        "turn|a": {
+          "mean_net_bb": -55.86363636363637,
+          "n_hands": 33,
+          "share_hands": 0.00825,
+          "share_of_lost_bb": 0.043123815761772204,
+          "share_of_total": 0.3269196666075545,
+          "sum_net_bb": -1843.5
+        },
+        "turn|b_10x": {
+          "mean_net_bb": -1.5,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0004678472011041194,
+          "share_of_total": 0.001064018442986345,
+          "sum_net_bb": -6.0
+        },
+        "turn|b_120x": {
+          "mean_net_bb": -39.0,
+          "n_hands": 25,
+          "share_hands": 0.00625,
+          "share_of_lost_bb": 0.02280755105382582,
+          "share_of_total": 0.17290299698528108,
+          "sum_net_bb": -975.0
+        },
+        "turn|b_15x": {
+          "mean_net_bb": -8.6,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.0010058714823738568,
+          "share_of_total": 0.007625465508068806,
+          "sum_net_bb": -43.0
+        },
+        "turn|b_2.5x": {
+          "mean_net_bb": -4.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00010526562024842687,
+          "share_of_total": 0.0007980138322397589,
+          "sum_net_bb": -4.5
+        },
+        "turn|b_20x": {
+          "mean_net_bb": -11.75,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.001649161383892021,
+          "share_of_total": 0.012502216705089554,
+          "sum_net_bb": -70.5
+        },
+        "turn|b_2x": {
+          "mean_net_bb": 31.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.005497428622096116,
+          "sum_net_bb": 31.0
+        },
+        "turn|b_3.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0003157968607452806,
+          "share_of_total": 0.0013300230537329314,
+          "sum_net_bb": -7.5
+        },
+        "turn|b_30x": {
+          "mean_net_bb": -9.928571428571429,
+          "n_hands": 14,
+          "share_hands": 0.0035,
+          "share_of_lost_bb": 0.0053568504526421675,
+          "share_of_total": 0.024649760595850327,
+          "sum_net_bb": -139.0
+        },
+        "turn|b_3x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 2.339236005520597e-05,
+          "share_of_total": 0.00017733640716439085,
+          "sum_net_bb": -1.0
+        },
+        "turn|b_40x": {
+          "mean_net_bb": -25.21875,
+          "n_hands": 16,
+          "share_hands": 0.004,
+          "share_of_lost_bb": 0.00943881728227561,
+          "share_of_total": 0.07155524029083171,
+          "sum_net_bb": -403.5
+        },
+        "turn|b_5x": {
+          "mean_net_bb": -4.75,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0002222274205244567,
+          "share_of_total": 0.0016846958680617132,
+          "sum_net_bb": -9.5
+        },
+        "turn|b_60x": {
+          "mean_net_bb": -17.384615384615383,
+          "n_hands": 13,
+          "share_hands": 0.00325,
+          "share_of_lost_bb": 0.007625909377997146,
+          "share_of_total": 0.040078028019152334,
+          "sum_net_bb": -226.0
+        },
+        "turn|b_80x": {
+          "mean_net_bb": -26.4,
+          "n_hands": 20,
+          "share_hands": 0.005,
+          "share_of_lost_bb": 0.018199256122950244,
+          "share_of_total": 0.09363362298279837,
+          "sum_net_bb": -528.0
+        },
+        "turn|r_10x": {
+          "mean_net_bb": -6.5,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0009590867622634448,
+          "share_of_total": 0.004610746586274162,
+          "sum_net_bb": -26.0
+        },
+        "turn|r_120x": {
+          "mean_net_bb": -107.77777777777777,
+          "n_hands": 18,
+          "share_hands": 0.0045,
+          "share_of_lost_bb": 0.04836370441413834,
+          "share_of_total": 0.34403262989891825,
+          "sum_net_bb": -1940.0
+        },
+        "turn|r_15x": {
+          "mean_net_bb": -0.4375,
+          "n_hands": 8,
+          "share_hands": 0.002,
+          "share_of_lost_bb": 0.0017427308241128446,
+          "share_of_total": 0.000620677425075368,
+          "sum_net_bb": -3.5
+        },
+        "turn|r_20x": {
+          "mean_net_bb": -24.25,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.002269058925354979,
+          "share_of_total": 0.017201631494945913,
+          "sum_net_bb": -97.0
+        },
+        "turn|r_3.5x": {
+          "mean_net_bb": 3.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.000620677425075368,
+          "sum_net_bb": 3.5
+        },
+        "turn|r_30x": {
+          "mean_net_bb": -3.8333333333333335,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.003052702987204379,
+          "share_of_total": 0.00407873736478099,
+          "sum_net_bb": -23.0
+        },
+        "turn|r_40x": {
+          "mean_net_bb": 2.0,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.0036492081686121313,
+          "share_of_total": -0.002482709700301472,
+          "sum_net_bb": 14.0
+        },
+        "turn|r_5x": {
+          "mean_net_bb": 9.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.003280723532541231,
+          "sum_net_bb": 18.5
+        },
+        "turn|r_60x": {
+          "mean_net_bb": -32.27272727272727,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.01273714005005965,
+          "share_of_total": 0.06295442454335876,
+          "sum_net_bb": -355.0
+        },
+        "turn|r_7.5x": {
+          "mean_net_bb": -5.55,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.002198881845189361,
+          "share_of_total": 0.009842170597623693,
+          "sum_net_bb": -55.5
+        },
+        "turn|r_80x": {
+          "mean_net_bb": -61.23529411764706,
+          "n_hands": 17,
+          "share_hands": 0.00425,
+          "share_of_lost_bb": 0.029205361528924653,
+          "share_of_total": 0.18460719985813087,
+          "sum_net_bb": -1041.0
+        }
+      },
+      "in_slice": {
+        "n_hands": 224,
+        "share_hands": 0.056,
+        "share_of_lost_bb": 0.1250321644950759,
+        "share_of_total": -0.010285511615534669,
+        "sum_net_bb": 58.0
+      },
+      "n_hands": 4000,
+      "total_net_bb": -5639.0
+    },
+    "tight-aggressive": {
+      "cells": {
+        "flop|b_15x": {
+          "mean_net_bb": -10.0,
+          "n_hands": 15,
+          "share_hands": 0.00375,
+          "share_of_lost_bb": 0.015677257525083612,
+          "share_of_total": 0.04798464491362764,
+          "sum_net_bb": -150.0
+        },
+        "flop|b_2x": {
+          "mean_net_bb": -0.5555555555555556,
+          "n_hands": 99,
+          "share_hands": 0.02475,
+          "share_of_lost_bb": 0.00919732441471572,
+          "share_of_total": 0.017594369801663467,
+          "sum_net_bb": -55.0
+        },
+        "flop|b_3.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 49,
+          "share_hands": 0.01225,
+          "share_of_lost_bb": 0.01280309364548495,
+          "share_of_total": 0.039187460012795904,
+          "sum_net_bb": -122.5
+        },
+        "flop|b_40x": {
+          "mean_net_bb": -30.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.015677257525083612,
+          "share_of_total": 0.04798464491362764,
+          "sum_net_bb": -150.0
+        },
+        "flop|b_4x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 21,
+          "share_hands": 0.00525,
+          "share_of_lost_bb": 0.006584448160535117,
+          "share_of_total": 0.02015355086372361,
+          "sum_net_bb": -63.0
+        },
+        "flop|b_5x": {
+          "mean_net_bb": -3.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0007316053511705685,
+          "share_of_total": 0.0022392834293026233,
+          "sum_net_bb": -7.0
+        },
+        "flop|none": {
+          "mean_net_bb": 1.0,
+          "n_hands": 108,
+          "share_hands": 0.027,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0345489443378119,
+          "sum_net_bb": 108.0
+        },
+        "flop|r_15x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0006270903010033445,
+          "share_of_total": 0.0019193857965451055,
+          "sum_net_bb": -6.0
+        },
+        "flop|r_20x": {
+          "mean_net_bb": -13.333333333333334,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.004180602006688963,
+          "share_of_total": 0.012795905310300703,
+          "sum_net_bb": -40.0
+        },
+        "flop|r_30x": {
+          "mean_net_bb": -12.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.002612876254180602,
+          "share_of_total": 0.00799744081893794,
+          "sum_net_bb": -25.0
+        },
+        "flop|r_3x": {
+          "mean_net_bb": 3.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0009596928982725527,
+          "sum_net_bb": 3.0
+        },
+        "flop|r_40x": {
+          "mean_net_bb": -17.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0018290133779264215,
+          "share_of_total": 0.005598208573256558,
+          "sum_net_bb": -17.5
+        },
+        "flop|r_5x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0006270903010033445,
+          "share_of_total": 0.0019193857965451055,
+          "sum_net_bb": -6.0
+        },
+        "flop|r_60x": {
+          "mean_net_bb": -21.5,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.006741220735785953,
+          "share_of_total": 0.020633397312859885,
+          "sum_net_bb": -64.5
+        },
+        "flop|r_80x": {
+          "mean_net_bb": -31.0,
+          "n_hands": 22,
+          "share_hands": 0.0055,
+          "share_of_lost_bb": 0.07127926421404682,
+          "share_of_total": 0.218170185540627,
+          "sum_net_bb": -682.0
+        },
+        "preflop|a": {
+          "mean_net_bb": -120.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.01254180602006689,
+          "share_of_total": 0.03838771593090211,
+          "sum_net_bb": -120.0
+        },
+        "preflop|none": {
+          "mean_net_bb": 0.6409090909090909,
+          "n_hands": 2420,
+          "share_hands": 0.605,
+          "share_of_lost_bb": 0.005539297658862876,
+          "share_of_total": -0.4961612284069098,
+          "sum_net_bb": 1551.0
+        },
+        "preflop|r_10x": {
+          "mean_net_bb": -3.140625,
+          "n_hands": 32,
+          "share_hands": 0.008,
+          "share_of_lost_bb": 0.01050376254180602,
+          "share_of_total": 0.032149712092130515,
+          "sum_net_bb": -100.5
+        },
+        "preflop|r_2.5x": {
+          "mean_net_bb": -0.6147798742138365,
+          "n_hands": 318,
+          "share_hands": 0.0795,
+          "share_of_lost_bb": 0.029577759197324416,
+          "share_of_total": 0.06253998720409469,
+          "sum_net_bb": -195.5
+        },
+        "preflop|r_20x": {
+          "mean_net_bb": -7.5,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.002351588628762542,
+          "share_of_total": 0.007197696737044146,
+          "sum_net_bb": -22.5
+        },
+        "preflop|r_30x": {
+          "mean_net_bb": -10.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.005225752508361204,
+          "share_of_total": 0.01599488163787588,
+          "sum_net_bb": -50.0
+        },
+        "preflop|r_3x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 23,
+          "share_hands": 0.00575,
+          "share_of_lost_bb": 0.002403846153846154,
+          "share_of_total": 0.007357645553422905,
+          "sum_net_bb": -23.0
+        },
+        "preflop|r_60x": {
+          "mean_net_bb": -20.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0020903010033444815,
+          "share_of_total": 0.006397952655150352,
+          "sum_net_bb": -20.0
+        },
+        "preflop|r_7.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0005225752508361204,
+          "share_of_total": 0.001599488163787588,
+          "sum_net_bb": -5.0
+        },
+        "preflop|r_80x": {
+          "mean_net_bb": -30.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.006270903010033445,
+          "share_of_total": 0.019193857965451054,
+          "sum_net_bb": -60.0
+        },
+        "river|a": {
+          "mean_net_bb": -125.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.02612876254180602,
+          "share_of_total": 0.0799744081893794,
+          "sum_net_bb": -250.0
+        },
+        "river|b_10x": {
+          "mean_net_bb": -7.074074074074074,
+          "n_hands": 27,
+          "share_hands": 0.00675,
+          "share_of_lost_bb": 0.0199623745819398,
+          "share_of_total": 0.06110044785668586,
+          "sum_net_bb": -191.0
+        },
+        "river|b_15x": {
+          "mean_net_bb": -11.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.002403846153846154,
+          "share_of_total": 0.007357645553422905,
+          "sum_net_bb": -23.0
+        },
+        "river|b_20x": {
+          "mean_net_bb": -15.928571428571429,
+          "n_hands": 14,
+          "share_hands": 0.0035,
+          "share_of_lost_bb": 0.023306856187290968,
+          "share_of_total": 0.07133717210492642,
+          "sum_net_bb": -223.0
+        },
+        "river|b_2x": {
+          "mean_net_bb": 1.7692307692307692,
+          "n_hands": 13,
+          "share_hands": 0.00325,
+          "share_of_lost_bb": 0.001149665551839465,
+          "share_of_total": -0.007357645553422905,
+          "sum_net_bb": 23.0
+        },
+        "river|b_3.5x": {
+          "mean_net_bb": -0.375,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0007838628762541806,
+          "share_of_total": 0.0004798464491362764,
+          "sum_net_bb": -1.5
+        },
+        "river|b_30x": {
+          "mean_net_bb": -23.75,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.004964464882943144,
+          "share_of_total": 0.015195137555982086,
+          "sum_net_bb": -47.5
+        },
+        "river|b_40x": {
+          "mean_net_bb": -33.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0034489966555183945,
+          "share_of_total": 0.01055662188099808,
+          "sum_net_bb": -33.0
+        },
+        "river|b_4x": {
+          "mean_net_bb": -2.6774193548387095,
+          "n_hands": 31,
+          "share_hands": 0.00775,
+          "share_of_lost_bb": 0.009406354515050168,
+          "share_of_total": 0.026551503518873962,
+          "sum_net_bb": -83.0
+        },
+        "river|b_5x": {
+          "mean_net_bb": 2.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0004703177257525084,
+          "share_of_total": -0.0012795905310300703,
+          "sum_net_bb": 4.0
+        },
+        "river|b_60x": {
+          "mean_net_bb": -43.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.004494147157190635,
+          "share_of_total": 0.013755598208573257,
+          "sum_net_bb": -43.0
+        },
+        "river|b_7.5x": {
+          "mean_net_bb": -4.333333333333333,
+          "n_hands": 12,
+          "share_hands": 0.003,
+          "share_of_lost_bb": 0.006741220735785953,
+          "share_of_total": 0.016634676903390915,
+          "sum_net_bb": -52.0
+        },
+        "river|b_80x": {
+          "mean_net_bb": -95.2,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.049749163879598664,
+          "share_of_total": 0.15227127319257838,
+          "sum_net_bb": -476.0
+        },
+        "river|none": {
+          "mean_net_bb": 2.4347826086956523,
+          "n_hands": 23,
+          "share_hands": 0.00575,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.017914267434420986,
+          "sum_net_bb": 56.0
+        },
+        "river|r_10x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0006270903010033445,
+          "share_of_total": 0.0019193857965451055,
+          "sum_net_bb": -6.0
+        },
+        "river|r_120x": {
+          "mean_net_bb": -59.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.012332775919732442,
+          "share_of_total": 0.037747920665387076,
+          "sum_net_bb": -118.0
+        },
+        "river|r_2.5x": {
+          "mean_net_bb": 5.7,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.009117082533589251,
+          "sum_net_bb": 28.5
+        },
+        "river|r_20x": {
+          "mean_net_bb": -10.0,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0031354515050167225,
+          "share_of_total": 0.009596928982725527,
+          "sum_net_bb": -30.0
+        },
+        "river|r_30x": {
+          "mean_net_bb": -15.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0031354515050167225,
+          "share_of_total": 0.009596928982725527,
+          "sum_net_bb": -30.0
+        },
+        "river|r_40x": {
+          "mean_net_bb": 14.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0018290133779264215,
+          "share_of_total": -0.009117082533589251,
+          "sum_net_bb": 28.5
+        },
+        "river|r_5x": {
+          "mean_net_bb": -0.75,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0009406354515050167,
+          "share_of_total": 0.0009596928982725527,
+          "sum_net_bb": -3.0
+        },
+        "river|r_80x": {
+          "mean_net_bb": -136.4,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.07127926421404682,
+          "share_of_total": 0.218170185540627,
+          "sum_net_bb": -682.0
+        },
+        "showdown|a": {
+          "mean_net_bb": 0.0,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.06270903010033445,
+          "share_of_total": -0.0,
+          "sum_net_bb": 0.0
+        },
+        "showdown|b_10x": {
+          "mean_net_bb": -5.0,
+          "n_hands": 37,
+          "share_hands": 0.00925,
+          "share_of_lost_bb": 0.04112667224080267,
+          "share_of_total": 0.05918106206014075,
+          "sum_net_bb": -185.0
+        },
+        "showdown|b_15x": {
+          "mean_net_bb": 42.5,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.05438259756877799,
+          "sum_net_bb": 170.0
+        },
+        "showdown|b_20x": {
+          "mean_net_bb": -3.6097560975609757,
+          "n_hands": 41,
+          "share_hands": 0.01025,
+          "share_of_lost_bb": 0.07781145484949832,
+          "share_of_total": 0.04734484964811261,
+          "sum_net_bb": -148.0
+        },
+        "showdown|b_2x": {
+          "mean_net_bb": 4.176470588235294,
+          "n_hands": 51,
+          "share_hands": 0.01275,
+          "share_of_lost_bb": 0.00898829431438127,
+          "share_of_total": -0.06813819577735125,
+          "sum_net_bb": 213.0
+        },
+        "showdown|b_3.5x": {
+          "mean_net_bb": 1.1818181818181819,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.002403846153846154,
+          "share_of_total": -0.004158669225847729,
+          "sum_net_bb": 13.0
+        },
+        "showdown|b_30x": {
+          "mean_net_bb": 22.4,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.005225752508361204,
+          "share_of_total": -0.03582853486884197,
+          "sum_net_bb": 112.0
+        },
+        "showdown|b_40x": {
+          "mean_net_bb": -77.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.008099916387959866,
+          "share_of_total": 0.024792066538707615,
+          "sum_net_bb": -77.5
+        },
+        "showdown|b_4x": {
+          "mean_net_bb": -1.3396226415094339,
+          "n_hands": 53,
+          "share_hands": 0.01325,
+          "share_of_lost_bb": 0.022993311036789296,
+          "share_of_total": 0.022712731925783748,
+          "sum_net_bb": -71.0
+        },
+        "showdown|b_7.5x": {
+          "mean_net_bb": 8.1,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.002717391304347826,
+          "share_of_total": -0.025911708253358926,
+          "sum_net_bb": 81.0
+        },
+        "showdown|b_80x": {
+          "mean_net_bb": 41.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.0282190635451505,
+          "share_of_total": -0.06557901471529111,
+          "sum_net_bb": 205.0
+        },
+        "showdown|none": {
+          "mean_net_bb": 0.3212669683257919,
+          "n_hands": 221,
+          "share_hands": 0.05525,
+          "share_of_lost_bb": 0.057065217391304345,
+          "share_of_total": -0.022712731925783748,
+          "sum_net_bb": 71.0
+        },
+        "showdown|r_10x": {
+          "mean_net_bb": -21.428571428571427,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.021425585284280936,
+          "share_of_total": 0.04798464491362764,
+          "sum_net_bb": -150.0
+        },
+        "showdown|r_120x": {
+          "mean_net_bb": 130.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.04158669225847729,
+          "sum_net_bb": 130.0
+        },
+        "showdown|r_15x": {
+          "mean_net_bb": 18.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.005758157389635317,
+          "sum_net_bb": 18.0
+        },
+        "showdown|r_2.5x": {
+          "mean_net_bb": 3.5,
+          "n_hands": 65,
+          "share_hands": 0.01625,
+          "share_of_lost_bb": 0.015677257525083612,
+          "share_of_total": -0.07277671145233525,
+          "sum_net_bb": 227.5
+        },
+        "showdown|r_20x": {
+          "mean_net_bb": 0.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0020903010033444815,
+          "share_of_total": -0.0,
+          "sum_net_bb": 0.0
+        },
+        "showdown|r_30x": {
+          "mean_net_bb": -6.75,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.004546404682274247,
+          "share_of_total": 0.004318618042226488,
+          "sum_net_bb": -13.5
+        },
+        "showdown|r_3x": {
+          "mean_net_bb": 3.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.001463210702341137,
+          "share_of_total": -0.0047984644913627635,
+          "sum_net_bb": 15.0
+        },
+        "showdown|r_40x": {
+          "mean_net_bb": 0.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.004441889632107023,
+          "share_of_total": -0.0001599488163787588,
+          "sum_net_bb": 0.5
+        },
+        "showdown|r_5x": {
+          "mean_net_bb": 7.25,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.009277031349968011,
+          "sum_net_bb": 29.0
+        },
+        "showdown|r_7.5x": {
+          "mean_net_bb": 22.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.007197696737044146,
+          "sum_net_bb": 22.5
+        },
+        "showdown|r_80x": {
+          "mean_net_bb": -12.666666666666666,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.020903010033444816,
+          "share_of_total": 0.01215611004478567,
+          "sum_net_bb": -38.0
+        },
+        "turn|a": {
+          "mean_net_bb": -101.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.010556020066889632,
+          "share_of_total": 0.03230966090850928,
+          "sum_net_bb": -101.0
+        },
+        "turn|b_10x": {
+          "mean_net_bb": -7.375,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0030831939799331105,
+          "share_of_total": 0.009436980166346769,
+          "sum_net_bb": -29.5
+        },
+        "turn|b_20x": {
+          "mean_net_bb": -15.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0015677257525083612,
+          "share_of_total": 0.0047984644913627635,
+          "sum_net_bb": -15.0
+        },
+        "turn|b_2x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 16,
+          "share_hands": 0.004,
+          "share_of_lost_bb": 0.0016722408026755853,
+          "share_of_total": 0.005118362124120281,
+          "sum_net_bb": -16.0
+        },
+        "turn|b_3.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 14,
+          "share_hands": 0.0035,
+          "share_of_lost_bb": 0.003658026755852843,
+          "share_of_total": 0.011196417146513116,
+          "sum_net_bb": -35.0
+        },
+        "turn|b_30x": {
+          "mean_net_bb": -23.5,
+          "n_hands": 8,
+          "share_hands": 0.002,
+          "share_of_lost_bb": 0.019648829431438128,
+          "share_of_total": 0.060140754958413305,
+          "sum_net_bb": -188.0
+        },
+        "turn|b_40x": {
+          "mean_net_bb": -27.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.002874163879598662,
+          "share_of_total": 0.008797184900831733,
+          "sum_net_bb": -27.5
+        },
+        "turn|b_4x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 47,
+          "share_hands": 0.01175,
+          "share_of_lost_bb": 0.014736622073578596,
+          "share_of_total": 0.045105566218809984,
+          "sum_net_bb": -141.0
+        },
+        "turn|b_60x": {
+          "mean_net_bb": -50.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.005225752508361204,
+          "share_of_total": 0.01599488163787588,
+          "sum_net_bb": -50.0
+        },
+        "turn|b_7.5x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 19,
+          "share_hands": 0.00475,
+          "share_of_lost_bb": 0.011914715719063546,
+          "share_of_total": 0.036468330134357005,
+          "sum_net_bb": -114.0
+        },
+        "turn|none": {
+          "mean_net_bb": 1.828125,
+          "n_hands": 32,
+          "share_hands": 0.008,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.01871401151631478,
+          "sum_net_bb": 58.5
+        },
+        "turn|r_120x": {
+          "mean_net_bb": -130.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.01358695652173913,
+          "share_of_total": 0.04158669225847729,
+          "sum_net_bb": -130.0
+        },
+        "turn|r_15x": {
+          "mean_net_bb": -8.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0017767558528428093,
+          "share_of_total": 0.005438259756877799,
+          "sum_net_bb": -17.0
+        },
+        "turn|r_2.5x": {
+          "mean_net_bb": 2.5,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.0023992322456813818,
+          "sum_net_bb": 7.5
+        },
+        "turn|r_30x": {
+          "mean_net_bb": -12.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.001306438127090301,
+          "share_of_total": 0.00399872040946897,
+          "sum_net_bb": -12.5
+        },
+        "turn|r_5x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00031354515050167225,
+          "share_of_total": 0.0009596928982725527,
+          "sum_net_bb": -3.0
+        },
+        "turn|r_60x": {
+          "mean_net_bb": -23.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.002403846153846154,
+          "share_of_total": 0.007357645553422905,
+          "sum_net_bb": -23.0
+        },
+        "turn|r_80x": {
+          "mean_net_bb": -87.8,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.04588210702341137,
+          "share_of_total": 0.14043506078055024,
+          "sum_net_bb": -439.0
+        }
+      },
+      "in_slice": {
+        "n_hands": 63,
+        "share_hands": 0.01575,
+        "share_of_lost_bb": 0.18854515050167225,
+        "share_of_total": 0.1890595009596929,
+        "sum_net_bb": -591.0
+      },
+      "n_hands": 4000,
+      "total_net_bb": -3126.0
+    },
+    "tight-passive": {
+      "cells": {
+        "flop|b_2x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 63,
+          "share_hands": 0.01575,
+          "share_of_lost_bb": 0.011717660187854553,
+          "share_of_total": 0.0744240992321323,
+          "sum_net_bb": -63.0
+        },
+        "flop|b_3.5x": {
+          "mean_net_bb": -3.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0013019622430949502,
+          "share_of_total": 0.008269344359125812,
+          "sum_net_bb": -7.0
+        },
+        "flop|b_3x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.00502185436622338,
+          "share_of_total": 0.0318960425280567,
+          "sum_net_bb": -27.0
+        },
+        "flop|b_4x": {
+          "mean_net_bb": -4.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0007439784246256858,
+          "share_of_total": 0.004725339633786178,
+          "sum_net_bb": -4.0
+        },
+        "flop|none": {
+          "mean_net_bb": 1.0,
+          "n_hands": 168,
+          "share_hands": 0.042,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.1984642646190195,
+          "sum_net_bb": 168.0
+        },
+        "flop|r_2.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.002789919092346322,
+          "share_of_total": 0.01772002362669817,
+          "sum_net_bb": -15.0
+        },
+        "flop|r_20x": {
+          "mean_net_bb": -18.6,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.017297498372547196,
+          "share_of_total": 0.10986414648552864,
+          "sum_net_bb": -93.0
+        },
+        "flop|r_40x": {
+          "mean_net_bb": -22.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.008183762670882545,
+          "share_of_total": 0.05197873597164796,
+          "sum_net_bb": -44.0
+        },
+        "flop|r_7.5x": {
+          "mean_net_bb": -7.5,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.004184878638519483,
+          "share_of_total": 0.026580035440047254,
+          "sum_net_bb": -22.5
+        },
+        "flop|r_80x": {
+          "mean_net_bb": -31.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.01153166558169813,
+          "share_of_total": 0.07324276432368576,
+          "sum_net_bb": -62.0
+        },
+        "preflop|none": {
+          "mean_net_bb": 0.640630797773655,
+          "n_hands": 2695,
+          "share_hands": 0.67375,
+          "share_of_lost_bb": 0.009857714126290338,
+          "share_of_total": -2.0395747194329594,
+          "sum_net_bb": 1726.5
+        },
+        "preflop|r_2.5x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 41,
+          "share_hands": 0.01025,
+          "share_of_lost_bb": 0.00762577885241328,
+          "share_of_total": 0.04843473124630833,
+          "sum_net_bb": -41.0
+        },
+        "preflop|r_20x": {
+          "mean_net_bb": -9.166666666666666,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.00511485166930159,
+          "share_of_total": 0.032486709982279975,
+          "sum_net_bb": -27.5
+        },
+        "preflop|r_40x": {
+          "mean_net_bb": -20.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.003719892123128429,
+          "share_of_total": 0.02362669816893089,
+          "sum_net_bb": -20.0
+        },
+        "preflop|r_5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00046498651539105364,
+          "share_of_total": 0.0029533372711163615,
+          "sum_net_bb": -2.5
+        },
+        "preflop|r_7.5x": {
+          "mean_net_bb": -3.2222222222222223,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.005393843578536222,
+          "share_of_total": 0.034258712344949795,
+          "sum_net_bb": -29.0
+        },
+        "river|a": {
+          "mean_net_bb": -101.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.03757091044359714,
+          "share_of_total": 0.238629651506202,
+          "sum_net_bb": -202.0
+        },
+        "river|b_10x": {
+          "mean_net_bb": -10.5,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.0078117734585697015,
+          "share_of_total": 0.049616066154754876,
+          "sum_net_bb": -42.0
+        },
+        "river|b_15x": {
+          "mean_net_bb": -14.416666666666666,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.016088533432530458,
+          "share_of_total": 0.1021854695806261,
+          "sum_net_bb": -86.5
+        },
+        "river|b_20x": {
+          "mean_net_bb": -21.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0078117734585697015,
+          "share_of_total": 0.049616066154754876,
+          "sum_net_bb": -42.0
+        },
+        "river|b_2x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 11,
+          "share_hands": 0.00275,
+          "share_of_lost_bb": 0.002045940667720636,
+          "share_of_total": 0.01299468399291199,
+          "sum_net_bb": -11.0
+        },
+        "river|b_30x": {
+          "mean_net_bb": -28.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.005207848972379801,
+          "share_of_total": 0.03307737743650325,
+          "sum_net_bb": -28.0
+        },
+        "river|b_3x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 22,
+          "share_hands": 0.0055,
+          "share_of_lost_bb": 0.012275644006323817,
+          "share_of_total": 0.07796810395747195,
+          "sum_net_bb": -66.0
+        },
+        "river|b_5x": {
+          "mean_net_bb": -5.9,
+          "n_hands": 20,
+          "share_hands": 0.005,
+          "share_of_lost_bb": 0.021947363526457733,
+          "share_of_total": 0.13939751919669227,
+          "sum_net_bb": -118.0
+        },
+        "river|b_60x": {
+          "mean_net_bb": -55.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.01022970333860318,
+          "share_of_total": 0.06497341996455995,
+          "sum_net_bb": -55.0
+        },
+        "river|b_7.5x": {
+          "mean_net_bb": -7.75,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0028829163954245327,
+          "share_of_total": 0.01831069108092144,
+          "sum_net_bb": -15.5
+        },
+        "river|b_80x": {
+          "mean_net_bb": -81.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.015065563098670139,
+          "share_of_total": 0.09568812758417011,
+          "sum_net_bb": -81.0
+        },
+        "river|none": {
+          "mean_net_bb": 2.551470588235294,
+          "n_hands": 68,
+          "share_hands": 0.017,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.2049616066154755,
+          "sum_net_bb": 173.5
+        },
+        "river|r_2.5x": {
+          "mean_net_bb": -2.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.00046498651539105364,
+          "share_of_total": 0.0029533372711163615,
+          "sum_net_bb": -2.5
+        },
+        "river|r_20x": {
+          "mean_net_bb": -16.333333333333332,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.009113735701664651,
+          "share_of_total": 0.057885410513880686,
+          "sum_net_bb": -49.0
+        },
+        "river|r_40x": {
+          "mean_net_bb": -26.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.004835859760066958,
+          "share_of_total": 0.03071470761961016,
+          "sum_net_bb": -26.0
+        },
+        "river|r_7.5x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0011159676369385289,
+          "share_of_total": 0.0070880094506792675,
+          "sum_net_bb": -6.0
+        },
+        "river|r_80x": {
+          "mean_net_bb": -106.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.03943085650516135,
+          "share_of_total": 0.25044300059066743,
+          "sum_net_bb": -212.0
+        },
+        "showdown|b_10x": {
+          "mean_net_bb": -4.866666666666666,
+          "n_hands": 15,
+          "share_hands": 0.00375,
+          "share_of_lost_bb": 0.03831488886822282,
+          "share_of_total": 0.08623744831659776,
+          "sum_net_bb": -73.0
+        },
+        "showdown|b_15x": {
+          "mean_net_bb": -10.333333333333334,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.01153166558169813,
+          "share_of_total": 0.03662138216184288,
+          "sum_net_bb": -31.0
+        },
+        "showdown|b_2.5x": {
+          "mean_net_bb": 5.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.005906674542232723,
+          "sum_net_bb": 5.0
+        },
+        "showdown|b_20x": {
+          "mean_net_bb": 0.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.007439784246256858,
+          "share_of_total": -0.0011813349084465446,
+          "sum_net_bb": 1.0
+        },
+        "showdown|b_2x": {
+          "mean_net_bb": -1.5833333333333333,
+          "n_hands": 42,
+          "share_hands": 0.0105,
+          "share_of_lost_bb": 0.021110387798753835,
+          "share_of_total": 0.07855877141169522,
+          "sum_net_bb": -66.5
+        },
+        "showdown|b_30x": {
+          "mean_net_bb": 84.5,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.19964559952746605,
+          "sum_net_bb": 169.0
+        },
+        "showdown|b_3x": {
+          "mean_net_bb": -5.514285714285714,
+          "n_hands": 35,
+          "share_hands": 0.00875,
+          "share_of_lost_bb": 0.04352273784060262,
+          "share_of_total": 0.2279976373301831,
+          "sum_net_bb": -193.0
+        },
+        "showdown|b_40x": {
+          "mean_net_bb": -81.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.015065563098670139,
+          "share_of_total": 0.09568812758417011,
+          "sum_net_bb": -81.0
+        },
+        "showdown|b_5x": {
+          "mean_net_bb": -7.607142857142857,
+          "n_hands": 28,
+          "share_hands": 0.007,
+          "share_of_lost_bb": 0.04947456523760811,
+          "share_of_total": 0.251624335499114,
+          "sum_net_bb": -213.0
+        },
+        "showdown|b_60x": {
+          "mean_net_bb": -80.66666666666667,
+          "n_hands": 3,
+          "share_hands": 0.00075,
+          "share_of_lost_bb": 0.045010694689854,
+          "share_of_total": 0.28588304784406376,
+          "sum_net_bb": -242.0
+        },
+        "showdown|b_7.5x": {
+          "mean_net_bb": -6.5,
+          "n_hands": 7,
+          "share_hands": 0.00175,
+          "share_of_lost_bb": 0.013856598158653399,
+          "share_of_total": 0.05375073833431778,
+          "sum_net_bb": -45.5
+        },
+        "showdown|b_80x": {
+          "mean_net_bb": 0.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.029759136985027433,
+          "share_of_total": -0.0,
+          "sum_net_bb": 0.0
+        },
+        "showdown|none": {
+          "mean_net_bb": 0.5668604651162791,
+          "n_hands": 516,
+          "share_hands": 0.129,
+          "share_of_lost_bb": 0.2097089184413652,
+          "share_of_total": -0.3455404607206143,
+          "sum_net_bb": 292.5
+        },
+        "showdown|r_10x": {
+          "mean_net_bb": 13.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.01535735380980508,
+          "sum_net_bb": 13.0
+        },
+        "showdown|r_2.5x": {
+          "mean_net_bb": 7.45,
+          "n_hands": 10,
+          "share_hands": 0.0025,
+          "share_of_lost_bb": 0.003719892123128429,
+          "share_of_total": -0.08800945067926758,
+          "sum_net_bb": 74.5
+        },
+        "showdown|r_20x": {
+          "mean_net_bb": -21.0,
+          "n_hands": 4,
+          "share_hands": 0.001,
+          "share_of_lost_bb": 0.02306333116339626,
+          "share_of_total": 0.09923213230950975,
+          "sum_net_bb": -84.0
+        },
+        "showdown|r_40x": {
+          "mean_net_bb": -46.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.008555751883195387,
+          "share_of_total": 0.054341405788541054,
+          "sum_net_bb": -46.0
+        },
+        "showdown|r_5x": {
+          "mean_net_bb": -6.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0011159676369385289,
+          "share_of_total": 0.0070880094506792675,
+          "sum_net_bb": -6.0
+        },
+        "showdown|r_7.5x": {
+          "mean_net_bb": -13.88888888888889,
+          "n_hands": 9,
+          "share_hands": 0.00225,
+          "share_of_lost_bb": 0.027434204408072167,
+          "share_of_total": 0.14766686355581807,
+          "sum_net_bb": -125.0
+        },
+        "turn|a": {
+          "mean_net_bb": -101.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.01878545522179857,
+          "share_of_total": 0.119314825753101,
+          "sum_net_bb": -101.0
+        },
+        "turn|b_10x": {
+          "mean_net_bb": -12.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0023249325769552683,
+          "share_of_total": 0.014766686355581808,
+          "sum_net_bb": -12.5
+        },
+        "turn|b_15x": {
+          "mean_net_bb": -15.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.005579838184692644,
+          "share_of_total": 0.03544004725339634,
+          "sum_net_bb": -30.0
+        },
+        "turn|b_20x": {
+          "mean_net_bb": -21.0,
+          "n_hands": 6,
+          "share_hands": 0.0015,
+          "share_of_lost_bb": 0.023435320375709105,
+          "share_of_total": 0.1488481984642646,
+          "sum_net_bb": -126.0
+        },
+        "turn|b_2x": {
+          "mean_net_bb": -1.0,
+          "n_hands": 15,
+          "share_hands": 0.00375,
+          "share_of_lost_bb": 0.002789919092346322,
+          "share_of_total": 0.01772002362669817,
+          "sum_net_bb": -15.0
+        },
+        "turn|b_30x": {
+          "mean_net_bb": -31.0,
+          "n_hands": 5,
+          "share_hands": 0.00125,
+          "share_of_lost_bb": 0.028829163954245327,
+          "share_of_total": 0.1831069108092144,
+          "sum_net_bb": -155.0
+        },
+        "turn|b_3x": {
+          "mean_net_bb": -3.0,
+          "n_hands": 42,
+          "share_hands": 0.0105,
+          "share_of_lost_bb": 0.023435320375709105,
+          "share_of_total": 0.1488481984642646,
+          "sum_net_bb": -126.0
+        },
+        "turn|b_40x": {
+          "mean_net_bb": -37.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.006974797730865805,
+          "share_of_total": 0.044300059066745424,
+          "sum_net_bb": -37.5
+        },
+        "turn|b_4x": {
+          "mean_net_bb": -4.0,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.0007439784246256858,
+          "share_of_total": 0.004725339633786178,
+          "sum_net_bb": -4.0
+        },
+        "turn|b_5x": {
+          "mean_net_bb": -5.6,
+          "n_hands": 15,
+          "share_hands": 0.00375,
+          "share_of_lost_bb": 0.015623546917139403,
+          "share_of_total": 0.09923213230950975,
+          "sum_net_bb": -84.0
+        },
+        "turn|b_7.5x": {
+          "mean_net_bb": -8.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.0030689110015809542,
+          "share_of_total": 0.019492025989367986,
+          "sum_net_bb": -16.5
+        },
+        "turn|none": {
+          "mean_net_bb": 1.7741935483870968,
+          "n_hands": 62,
+          "share_hands": 0.0155,
+          "share_of_lost_bb": 0.0,
+          "share_of_total": -0.1299468399291199,
+          "sum_net_bb": 110.0
+        },
+        "turn|r_20x": {
+          "mean_net_bb": -21.25,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.007904770761647912,
+          "share_of_total": 0.05020673360897814,
+          "sum_net_bb": -42.5
+        },
+        "turn|r_7.5x": {
+          "mean_net_bb": -7.5,
+          "n_hands": 1,
+          "share_hands": 0.00025,
+          "share_of_lost_bb": 0.001394959546173161,
+          "share_of_total": 0.008860011813349085,
+          "sum_net_bb": -7.5
+        },
+        "turn|r_80x": {
+          "mean_net_bb": -58.0,
+          "n_hands": 2,
+          "share_hands": 0.0005,
+          "share_of_lost_bb": 0.02157537431414489,
+          "share_of_total": 0.13703484937979918,
+          "sum_net_bb": -116.0
+        }
+      },
+      "in_slice": {
+        "n_hands": 61,
+        "share_hands": 0.01525,
+        "share_of_lost_bb": 0.3511578164233237,
+        "share_of_total": 1.4305965741287654,
+        "sum_net_bb": -1211.0
+      },
+      "n_hands": 4000,
+      "total_net_bb": -846.5
+    }
+  }
+}

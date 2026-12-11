@@ -1,0 +1,22 @@
+{
+  "by_role": {
+    "extreme": 0.051746,
+    "main": 0.273358,
+    "pilot": 0.169894,
+    "smoke": 0.010768,
+    "witness": 0.073003
+  },
+  "cap": 6.0,
+  "extreme": {
+    "left": 12,
+    "pairs": 12,
+    "projected_hours": 0.5946247073603068,
+    "seconds_per_tree": 10.140276138052151,
+    "status": "played",
+    "used_hours": 0.5270228664399591
+  },
+  "ledger_entries": 224,
+  "total": 0.578769,
+  "verdict_hours": 0.527023,
+  "version": 1
+}

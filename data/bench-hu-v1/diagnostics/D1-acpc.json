@@ -1,0 +1,363 @@
+{
+  "command": "python -m pokerlm.benchhu diag d1",
+  "corpus": "val.jsonl",
+  "corpus_lines": 367945,
+  "coverage": {
+    "by_category": {
+      "river|facing_bet|20-35": {
+        "covered": 192,
+        "decisions": 4028,
+        "share": 0.047666335650446874
+      },
+      "river|facing_bet|35-55": {
+        "covered": 35,
+        "decisions": 4322,
+        "share": 0.008098102730217492
+      },
+      "river|facing_bet|55-80": {
+        "covered": 19,
+        "decisions": 1021,
+        "share": 0.01860920666013712
+      },
+      "turn|facing_bet|20-35": {
+        "covered": 669,
+        "decisions": 2871,
+        "share": 0.2330198537095089
+      },
+      "turn|facing_bet|35-55": {
+        "covered": 15,
+        "decisions": 12892,
+        "share": 0.0011635122556624264
+      },
+      "turn|facing_bet|55-80": {
+        "covered": 0,
+        "decisions": 7740,
+        "share": 0.0
+      }
+    },
+    "s2": {
+      "ci_high": 0.03012324040996831,
+      "ci_low": 0.026493509917415364,
+      "contexts_of_s2": 2960,
+      "contexts_of_v_hit": 19,
+      "covered": 930,
+      "decisions": 32874,
+      "share": 0.028289833911297683
+    }
+  },
+  "n_boot": 2000,
+  "review_replay": {
+    "decisions": 2552,
+    "decisions_with_known_cards": 2464,
+    "in_group": 721,
+    "in_group_stack_spread_20": 47,
+    "same_cards_in_group": 91,
+    "same_cards_stack_spread_20": 2
+  },
+  "rounding": {
+    "all": {
+      "max": 0.200961,
+      "n": 524074,
+      "p50": 0.087175,
+      "p90": 0.148211,
+      "p95": 0.149425,
+      "share_above_0.10": 0.3587317821529021
+    },
+    "bb_buckets_on_the_same_amounts": {
+      "max": 0.3333065112244084,
+      "n": 200001,
+      "p50": 0.0775533293291843,
+      "p90": 0.17595438941379973,
+      "p95": 0.21593750625986444,
+      "share_above_0.10": 0.37503812480937593
+    },
+    "excess_p90_all": 0.004200527746283128,
+    "excess_p90_per_line": {
+      "L1": 0.004200527746283128,
+      "L2": 0.0031115277462831215,
+      "L3": 0.005414527746283121
+    },
+    "grid": {
+      "amounts": 200001,
+      "error": {
+        "max": 0.17967760088450177,
+        "n": 200001,
+        "p50": 0.0765997240504338,
+        "p90": 0.14401047225371688,
+        "p95": 0.16170716159237447,
+        "share_above_0.10": 0.3463732681336593
+      },
+      "high": 200.0,
+      "low": 2.0,
+      "sizes": 16,
+      "values": [
+        2.0,
+        2.718713,
+        3.6957,
+        5.023773,
+        6.829098,
+        9.283178,
+        12.619147,
+        17.153918,
+        23.318288,
+        31.697864,
+        43.088694,
+        58.572891,
+        79.621434,
+        108.233905,
+        147.128451,
+        200.0
+      ]
+    },
+    "grid_p90": 0.14401047225371688,
+    "note": "the amounts of V are not stored (only their rounding errors): the grid is evaluated on a deterministic log-uniform sweep of the same range with the same number of sizes",
+    "per_line": {
+      "L1": {
+        "max": 0.200961,
+        "n": 367830,
+        "p50": 0.087591,
+        "p90": 0.148211,
+        "p95": 0.2,
+        "share_above_0.10": 0.351183970856102
+      },
+      "L2": {
+        "max": 0.1486,
+        "n": 123414,
+        "p50": 0.068323,
+        "p90": 0.147122,
+        "p95": 0.1486,
+        "share_above_0.10": 0.4234527687296417
+      },
+      "L3": {
+        "max": 0.149425,
+        "n": 32830,
+        "p50": 0.005025,
+        "p90": 0.149425,
+        "p95": 0.149425,
+        "share_above_0.10": 0.2
+      }
+    }
+  },
+  "seed": 20270106,
+  "strata": {
+    "S1": {
+      "coll_info": 548,
+      "conflicts_kept_apart": 13,
+      "deals": 2322,
+      "decisions": 2552,
+      "duplication_factor": 1.8256269592476488,
+      "examples": [
+        {
+          "actor": "BB",
+          "amounts": [
+            200.0,
+            200.0
+          ],
+          "cotes": [
+            0.23,
+            0.14
+          ],
+          "prefix": "r_3x r_10x r_40x r_120x r_200x",
+          "tapis": [
+            0.0,
+            0.0
+          ],
+          "touched": true
+        },
+        {
+          "actor": "SB",
+          "amounts": [
+            99.0,
+            144.0
+          ],
+          "cotes": [
+            0.3333333333333333,
+            0.40625
+          ],
+          "prefix": "r_3x r_10x r_30x r_120x",
+          "tapis": [
+            101.0,
+            56.0
+          ],
+          "touched": true
+        },
+        {
+          "actor": "BB",
+          "amounts": [
+            36.0,
+            48.0
+          ],
+          "cotes": [
+            0.3333333333333333,
+            0.40625
+          ],
+          "prefix": "r_4x r_10x r_40x",
+          "tapis": [
+            164.0,
+            152.0
+          ],
+          "touched": true
+        }
+      ],
+      "excess": 0.12774294670846398,
+      "excess_ci_high": 0.14386260051780944,
+      "excess_ci_low": 0.11141731159218113,
+      "groups": 37,
+      "groups_refined": 12,
+      "groups_touched": 24,
+      "groups_with_mask_difference": 6,
+      "lines": 4659,
+      "refined_share": 0.08699059561128526,
+      "share": 0.21473354231974923
+    },
+    "S2": {
+      "coll_info": 5926,
+      "conflicts_kept_apart": 68,
+      "deals": 31552,
+      "decisions": 32874,
+      "duplication_factor": 2.0002433534099895,
+      "examples": [
+        {
+          "actor": "SB",
+          "amounts": [
+            17.5,
+            24.0
+          ],
+          "cotes": [
+            0.2777777777777778,
+            0.3333333333333333
+          ],
+          "prefix": "r_3x c | x b_3x r_10x c | b_20x",
+          "tapis": [
+            168.5,
+            164.0
+          ],
+          "touched": true
+        },
+        {
+          "actor": "BB",
+          "amounts": [
+            18.0,
+            24.0
+          ],
+          "cotes": [
+            0.27692307692307694,
+            0.3333333333333333
+          ],
+          "prefix": "c r_3x c | b_3x r_10x c | x b_20x",
+          "tapis": [
+            167.5,
+            164.0
+          ],
+          "touched": true
+        },
+        {
+          "actor": "BB",
+          "amounts": [
+            36.0,
+            44.0
+          ],
+          "cotes": [
+            0.25,
+            0.3055555555555556
+          ],
+          "prefix": "c r_3x c | b_3x r_10x r_30x c | x b_40x",
+          "tapis": [
+            128.0,
+            128.0
+          ],
+          "touched": true
+        }
+      ],
+      "excess": 0.1651457078542313,
+      "excess_ci_high": 0.16905909242644926,
+      "excess_ci_low": 0.16107023792813027,
+      "groups": 660,
+      "groups_refined": 375,
+      "groups_touched": 236,
+      "groups_with_mask_difference": 13,
+      "lines": 65756,
+      "refined_share": 0.01511833059560747,
+      "share": 0.18026403844983876
+    },
+    "S4": {
+      "coll_info": 110,
+      "conflicts_kept_apart": 1,
+      "deals": 1599,
+      "decisions": 1615,
+      "duplication_factor": 1.8489164086687306,
+      "examples": [
+        {
+          "actor": "BB",
+          "amounts": [
+            200.0,
+            200.0
+          ],
+          "cotes": [
+            0.23,
+            0.14
+          ],
+          "prefix": "r_3x r_10x r_40x r_120x r_200x",
+          "tapis": [
+            0.0,
+            0.0
+          ],
+          "touched": true
+        },
+        {
+          "actor": "BB",
+          "amounts": [
+            200.0,
+            200.0
+          ],
+          "cotes": [
+            0.41,
+            0.38
+          ],
+          "prefix": "c r_4x r_10x r_40x r_200x",
+          "tapis": [
+            0.0,
+            0.0
+          ],
+          "touched": true
+        },
+        {
+          "actor": "SB",
+          "amounts": [
+            189.0,
+            200.0
+          ],
+          "cotes": [
+            0.42857142857142855,
+            0.4325
+          ],
+          "prefix": "r_3x r_10x r_30x r_200x",
+          "tapis": [
+            11.0,
+            0.0
+          ],
+          "touched": true
+        }
+      ],
+      "excess": 0.02538699690402476,
+      "excess_ci_high": 0.03292027826704984,
+      "excess_ci_low": 0.01792336217552534,
+      "groups": 19,
+      "groups_refined": 7,
+      "groups_touched": 8,
+      "groups_with_mask_difference": 6,
+      "lines": 2986,
+      "refined_share": 0.04272445820433437,
+      "share": 0.06811145510835913
+    }
+  },
+  "unsupported_lines": 0,
+  "v": {
+    "collision_nodes": 0,
+    "contexts": 91,
+    "contexts_with_several_pots": 0,
+    "files": 201,
+    "items": 9429
+  },
+  "version": 1
+}

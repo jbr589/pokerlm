@@ -1,0 +1,248 @@
+# Sizes of the heads-up decision benchmark (contracts BC4 and BC11), written by
+# `python -m pokerlm.benchhu sizes` from the pilot (seeds 70000-70999), BEFORE any read of the reference on the follow-up.
+# n = min(cap, n_required) with a floor of 500; `underpowered` = n < n_required, `mde` = the MDE actually reached
+# (BB/100, alpha 0.025, power 0.80). `primary_final` is the lifted ceiling of the primary cells of the FINAL candidates
+# only (seeds 200000+i at the follow-up, 400000+i at the test, at most 130000 pairs). `hours.H` is in wall-clock hours.
+# The binding proxy of a cell is the one with the largest sd_d; `proxies_at_zero` lists the proxies whose pair
+# differences are all 0.0 against the reference (they cannot bind, and measure nothing in that cell).
+version = 1
+
+[follow.bluff-hi]
+binding_proxy = "null"
+mde = 50.774938436693674
+n = 9000
+n_required = 58008
+sd_d = 31.24811007698519
+underpowered = true
+
+[follow.bluff-hi.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 9.853765609993811
+null = 31.24811007698519
+t07 = 6.502081286869695
+t09 = 8.286566127062414
+
+[follow.bluff-lo]
+binding_proxy = "null"
+mde = 40.45757498125673
+n = 9000
+n_required = 36829
+sd_d = 24.89855813490406
+underpowered = true
+
+[follow.bluff-lo.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 7.499749745574598
+null = 24.89855813490406
+t07 = 6.046354058223633
+t09 = 7.8601665515571755
+
+[follow.maniac]
+binding_proxy = "null"
+mde = 83.7272839041779
+n = 9000
+n_required = 157731
+sd_d = 51.52777067660604
+underpowered = true
+
+[follow.maniac.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 17.52989724149281
+null = 51.52777067660604
+t07 = 19.46657240479667
+t09 = 19.46613135730929
+
+[follow.tight-aggressive]
+binding_proxy = "null"
+mde = 43.045180673319095
+n = 9000
+n_required = 41690
+sd_d = 26.49103249313912
+underpowered = true
+
+[follow.tight-aggressive.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 7.499749745574598
+null = 26.49103249313912
+t07 = 6.7523300949903
+t09 = 7.187310514541057
+
+[follow_duel]
+binding_proxy = "control-b"
+mde = 28.1442276131501
+n = 9000
+n_required = 17823
+sd_d = 17.32063001088511
+underpowered = true
+
+[follow_duel.sd_d_by_run]
+control-b = 17.32063001088511
+ref-fold-more-1 = 0.0
+ref-fold-more-2 = 5.712182510129471
+ref-t09 = 11.088671454896417
+
+[hours]
+H = 9
+sum = 6.963652865128256
+
+[hours.assumptions]
+diagnostics_hours = 2.0
+final_candidates = 2
+follow_candidates = 9
+margin = 0.25
+parallel_lots = 4
+tree_seconds_p90 = 50.3
+trees_per_class = 3
+
+[hours.process_hours]
+follow_reads = 3.276881785441475
+pilot_measured = 0.22186572218229506
+primary_extension_reads = 9.73663812545
+reference_on_follow = 0.30606565125
+test_reads = 1.4508268428559197
+
+[hours.seconds_per_pair]
+bluff-hi = 0.027680648000000002
+bluff-lo = 0.031292355499999994
+duel = 0.023212929964065553
+maniac = 0.036197674
+reserved_profile_assumed = 0.036197674
+tight-aggressive = 0.027255583
+
+[hours.wall_hours]
+diagnostics = 2.0
+follow_reads = 0.8192204463603687
+pilot_measured = 0.055466430545573764
+primary_extension_reads = 2.4341595313625
+reference_on_follow = 0.0765164128125
+reserved_roots = 1.2155833333333332
+test_reads = 0.3627067107139799
+
+[inputs]
+cv_v = 0.26155999843006417
+pilot_pairs_files = 28
+pilot_pairs_sha256 = "28a3aad371ed857e61ea0a018837fe102c2d2d252bed197d346b501b51b6ac99"
+pilot_seeds = [70000, 70999]
+v_clusters = 67
+
+[primary_final.maniac]
+binding_proxy = "null"
+mde = 22.03010573488667
+n = 130000
+n_required = 157731
+sd_d = 51.52777067660604
+underpowered = true
+
+[primary_final.maniac.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 17.52989724149281
+null = 51.52777067660604
+t07 = 19.46657240479667
+t09 = 19.46613135730929
+
+[primary_final.tight-aggressive]
+binding_proxy = "null"
+mde = 19.99999293162993
+n = 41690
+n_required = 41690
+sd_d = 26.49103249313912
+underpowered = false
+
+[primary_final.tight-aggressive.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 7.499749745574598
+null = 26.49103249313912
+t07 = 6.7523300949903
+t09 = 7.187310514541057
+
+[proxies_at_zero]
+bluff-hi = ["fold-more-1"]
+bluff-lo = ["fold-more-1"]
+maniac = ["fold-more-1"]
+tight-aggressive = ["fold-more-1"]
+
+[roots]
+cap = 60
+classes = 29
+cv_v = 0.26155999843006417
+relative_mde_reached = 0.14974393009795778
+relative_mde_target = 0.15
+trees = 87
+
+[test.bluff-hi]
+binding_proxy = "null"
+mde = 48.16933605443435
+n = 10000
+n_required = 58008
+sd_d = 31.24811007698519
+underpowered = true
+
+[test.bluff-hi.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 9.853765609993811
+null = 31.24811007698519
+t07 = 6.502081286869695
+t09 = 8.286566127062414
+
+[test.bluff-lo]
+binding_proxy = "null"
+mde = 38.38142566434458
+n = 10000
+n_required = 36829
+sd_d = 24.89855813490406
+underpowered = true
+
+[test.bluff-lo.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 7.499749745574598
+null = 24.89855813490406
+t07 = 6.046354058223633
+t09 = 7.8601665515571755
+
+[test.maniac]
+binding_proxy = "null"
+mde = 79.43067583102719
+n = 10000
+n_required = 157731
+sd_d = 51.52777067660604
+underpowered = true
+
+[test.maniac.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 17.52989724149281
+null = 51.52777067660604
+t07 = 19.46657240479667
+t09 = 19.46613135730929
+
+[test.overbet-polar]
+n = 10000
+no_pilot_measure = true
+
+[test.tight-aggressive]
+binding_proxy = "null"
+mde = 40.8362439663446
+n = 10000
+n_required = 41690
+sd_d = 26.49103249313912
+underpowered = true
+
+[test.tight-aggressive.sd_d_by_proxy]
+fold-more-1 = 0.0
+fold-more-2 = 7.499749745574598
+null = 26.49103249313912
+t07 = 6.7523300949903
+t09 = 7.187310514541057
+
+[test_duel]
+binding_proxy = "control-b"
+mde = 26.699958673127576
+n = 10000
+n_required = 17823
+sd_d = 17.32063001088511
+underpowered = true
+
+[test_duel.sd_d_by_run]
+control-b = 17.32063001088511
+ref-fold-more-1 = 0.0
+ref-fold-more-2 = 5.712182510129471
+ref-t09 = 11.088671454896417

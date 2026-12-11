@@ -1,0 +1,408 @@
+{
+  "command": "python -m pokerlm.betenc d5 pilot-report",
+  "hours": 0.180662,
+  "identical_share_pilot_pairs": 0.59375,
+  "items": 50,
+  "noise": {
+    "bound_tau_over_4_bb_per_100": 1.25,
+    "f_joueur": 1.6522888354793197,
+    "nu_pilot_bb": 0.0020925524577711427,
+    "nu_times_f_joueur_bb_per_100": 0.00345750106363007,
+    "pilot_stop": false,
+    "unit": "nu in BB per touched decision; f_joueur in touched decisions per 100 deals per player; nu x f_joueur in BB/100 per player"
+  },
+  "pairs": 32,
+  "pairs_summary": [
+    {
+      "cost_cross": 0.21508,
+      "cost_floor": 0.004517,
+      "id": "120|pilot|0",
+      "identical": false,
+      "n_g": 13,
+      "seconds": 5.827,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "221|pilot|0",
+      "identical": true,
+      "n_g": 9,
+      "seconds": null,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.401584,
+      "cost_floor": 0.002711,
+      "id": "224|pilot|0",
+      "identical": false,
+      "n_g": 123,
+      "seconds": 5.689,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "226|pilot|0",
+      "identical": true,
+      "n_g": 238,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "228|pilot|0",
+      "identical": true,
+      "n_g": 156,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.280034,
+      "cost_floor": 0.008274,
+      "id": "243|pilot|0",
+      "identical": false,
+      "n_g": 3,
+      "seconds": 25.646,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.039198,
+      "cost_floor": 0.001426,
+      "id": "267|pilot|0",
+      "identical": false,
+      "n_g": 290,
+      "seconds": 25.401,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "271|pilot|0",
+      "identical": true,
+      "n_g": 183,
+      "seconds": null,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "277|pilot|0",
+      "identical": true,
+      "n_g": 87,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "303|pilot|0",
+      "identical": true,
+      "n_g": 172,
+      "seconds": null,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "332|pilot|0",
+      "identical": true,
+      "n_g": 6,
+      "seconds": null,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "33|pilot|0",
+      "identical": true,
+      "n_g": 114,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.030613,
+      "cost_floor": 0.005976,
+      "id": "346|pilot|0",
+      "identical": false,
+      "n_g": 157,
+      "seconds": 32.777,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "38|pilot|0",
+      "identical": true,
+      "n_g": 85,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "416|pilot|0",
+      "identical": true,
+      "n_g": 4,
+      "seconds": null,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "417|pilot|0",
+      "identical": true,
+      "n_g": 108,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "419|pilot|0",
+      "identical": true,
+      "n_g": 158,
+      "seconds": null,
+      "stratum": "certainty-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "465|pilot|0",
+      "identical": true,
+      "n_g": 24,
+      "seconds": null,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.069591,
+      "cost_floor": 0.012772,
+      "id": "487|pilot|0",
+      "identical": false,
+      "n_g": 5,
+      "seconds": 30.37,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.288707,
+      "cost_floor": 0.003155,
+      "id": "547|pilot|0",
+      "identical": false,
+      "n_g": 12,
+      "seconds": 5.819,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "548|pilot|0",
+      "identical": true,
+      "n_g": 3,
+      "seconds": null,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "585|pilot|0",
+      "identical": true,
+      "n_g": 394,
+      "seconds": null,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.14311,
+      "cost_floor": 0.017276,
+      "id": "586|pilot|0",
+      "identical": false,
+      "n_g": 204,
+      "seconds": 22.321,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "587|pilot|0",
+      "identical": true,
+      "n_g": 199,
+      "seconds": null,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.523161,
+      "cost_floor": 0.003983,
+      "id": "615|pilot|0",
+      "identical": false,
+      "n_g": 5,
+      "seconds": 5.699,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.021323,
+      "cost_floor": 0.001029,
+      "id": "627|pilot|0",
+      "identical": false,
+      "n_g": 228,
+      "seconds": 35.278,
+      "stratum": "certainty-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "629|pilot|0",
+      "identical": true,
+      "n_g": 21,
+      "seconds": null,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "636|pilot|0",
+      "identical": true,
+      "n_g": 13,
+      "seconds": null,
+      "stratum": "sampled-river",
+      "street": "river"
+    },
+    {
+      "cost_cross": 0.296037,
+      "cost_floor": 0.027794,
+      "id": "640|pilot|0",
+      "identical": false,
+      "n_g": 16,
+      "seconds": 13.982,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.0,
+      "cost_floor": 0.0,
+      "id": "643|pilot|0",
+      "identical": true,
+      "n_g": 18,
+      "seconds": null,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.774105,
+      "cost_floor": 0.141194,
+      "id": "651|pilot|0",
+      "identical": false,
+      "n_g": 2,
+      "seconds": 14.308,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    },
+    {
+      "cost_cross": 0.045623,
+      "cost_floor": 0.004353,
+      "id": "653|pilot|0",
+      "identical": false,
+      "n_g": 3,
+      "seconds": 30.657,
+      "stratum": "sampled-turn",
+      "street": "turn"
+    }
+  ],
+  "raw_bet": {
+    "max_gap_bb": 0.0,
+    "ok": true,
+    "tolerance_bb": 0.02
+  },
+  "seconds_per_tree": {
+    "by_street_pairs_and_witnesses": {
+      "river": {
+        "max": 3.315,
+        "mean": 2.982,
+        "min": 2.841,
+        "trees_timed": 13
+      },
+      "turn": {
+        "max": 23.508,
+        "mean": 14.931,
+        "min": 6.991,
+        "trees_timed": 18
+      }
+    },
+    "includes": "solver, dump reading, evaluator (two chance conventions and the exploitability)",
+    "rule_value_pairs_only": 9.761
+  },
+  "stratum_sd_majored": {
+    "river": {
+      "n_cert": 8,
+      "n_samp": 8,
+      "sd_cert": 0.0019507836047568928,
+      "sd_samp": 0.04603595859710803
+    },
+    "turn": {
+      "n_cert": 8,
+      "n_samp": 8,
+      "sd_cert": 0.01227619780232586,
+      "sd_samp": 0.34099784192275945
+    }
+  },
+  "strong_floor_w_fort_bb": 0.605,
+  "trees": 62,
+  "unconverged": {
+    "limit": 0.05,
+    "share": 0.0,
+    "trees": 0
+  },
+  "witness_costs_bb": {
+    "intermediate": [
+      0.006928,
+      0.014615,
+      0.018029,
+      0.02286,
+      0.023214,
+      0.046442
+    ],
+    "null": [
+      1e-06,
+      6.8e-05,
+      7e-05,
+      0.000399,
+      0.001769,
+      0.010249
+    ],
+    "strong": [
+      0.011766,
+      0.031656,
+      0.043483,
+      0.049249,
+      0.097357,
+      0.11243
+    ]
+  },
+  "witnesses": 18
+}

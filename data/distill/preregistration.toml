@@ -1,0 +1,379 @@
+# Pre-registration of the solver-distillation experiment (machine-readable twin of PRE-REGISTERED.md).
+# If the two ever differ, THIS file rules and the difference is a defect to report.
+# Written on 2026-12-09, committed and tagged `distill-prereg` BEFORE any solver output, any target, any
+# training run and any read of the sealed test set T exists. Nothing in it is a result.
+# Every constant of the experiment is here; nothing is "to be decided later". Margins and the G9 floor are
+# formulas whose only free inputs are measured on the reference model alone (calibration, before any training).
+
+[meta]
+date = "2026-12-09"
+question = "Can a small causal model (the reference, 2.7 M parameters) be made to match, on turn and river spots it has never seen, the strategy of an equilibrium solver, by training ONE weight matrix (blocks.<l>.mlp.fc2.weight) on solver targets, at an acceptable price for the rest of its behaviour?"
+hypotheses = ["HA", "HB", "HC"]
+HA = "Gain: on boards never seen (the sealed set T), the relative reduction of the KL to the solver targets, R = 1 - KL_theta / KL_ref, is greater than r_min."
+HB = "No collateral damage: no veto guard (G0, G0b, G1, G2, G9) degrades beyond its pre-registered margin."
+HC = "Exploratory only: without the anchor (beta = 0) the collateral damage appears (arms D0 and D0'); the arm D-all keeps the anchor and tests the constraint 'one weight matrix only'; never part of the verdict."
+negative_result = "A negative result is published as it stands. 'Inconclusive' never means 'equal'."
+
+[provenance]
+# Everything the experiment depends on and that exists before this file.
+reference_checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+reference_parameters = 2737536
+reference_context_tokens = 256
+reference_vocabulary = 152
+reference_layers = 6                       # l in 0..5
+weight_edit_preregistration_toml_sha256 = "baeb71a78e362ac22b502a6c76d73782f1d75c22c48aaad6f7804944bfa71bf3"
+weight_edit_preregistration_md_sha256 = "ce286e6cef7786dbb5b3ebbfef24952b9acd1578bea3b099dd3188fb5f4d0271"
+weight_edit_calibration_toml_sha256 = "a190f2baa714f535963a90ebd22da2182bfea404182aeb79701873b0d7051bff"   # source of the veto margins' floors (same reference)
+weight_edit_set_C_sha256 = "9a118aebca1ca324ece74541b2b3583f3e1c23971abf822a59840a2303ab31ca"
+weight_edit_set_C2_sha256 = "8bf13b77c30557abed063fe4bb2569edd7d77a9d39f1078a97e50dcd3a4d0a38"
+weight_edit_set_O_sha256 = "aca9646b5b6c73987323df3786a12fb02d241793106d029f409fb61a168f5db8"
+weight_edit_val_hands_sha256 = "72122857f5f542af120f4b7038f336b6bc5c4dbae399503711852a3dafc8c0cf"
+corpus_train_sha256 = "f6a275129d4a59f9af280a83ce44713f95e8a2433c5090da7a4be030dee18776"
+corpus_val_sha256 = "22fcf62112548e9b07739a161e60b1ae0d0c2457bcf322cbc57895ec16011902"
+corpus_test_sha256 = "e4a7044cffb081d576b789c6970067e03f5ca9721a26e2373c50e8a85fb27d8c"
+rule_bots_journals = "data/rule-bots (seeds 20000-21999, the paired baseline of the secondary league)"
+seed_audit = "At drafting, every 'seed' field of every journal under data/ of the main branch was read: none lies in 40000-41999; 20000-21999 occur only in data/rule-bots (intended pairing); none of the five constants of [seeds] appears in any earlier pre-registration under data/."
+
+# ----------------------------------------------------------------------------------------------------------
+[universe]
+root = "turn"
+game = "heads-up no-limit hold'em, 200 BB effective at the start of the hand"
+frozen_lines = ["L1", "L2", "L3"]
+window_pot_bb = [20, 80]                   # bounds included (20 <= pot_bb <= 80); on pot_bb OF THE NODE (Engine.snapshot convention: street bets included); a node outside is never an item
+street_nodes = "turn and river; a river node exists only below a turn node that ends the street"
+note = "The three lines are the only roots. Preflop and flop actions are scripted, not solved."
+
+[universe.L1]
+preflop = ["SB r_3x", "BB r_10x", "SB c"]
+flop = ["x", "x"]
+root_pot_bb = 20
+remaining_stack_bb = 190
+
+[universe.L2]
+preflop = ["SB r_3x", "BB r_10x", "SB c"]
+flop = ["BB b_7.5x", "SB c"]
+root_pot_bb = 35
+remaining_stack_bb = 182.5
+
+[universe.L3]
+preflop = ["SB r_3x", "BB r_10x", "SB r_30x", "BB c"]
+flop = ["x", "x"]
+root_pot_bb = 60
+remaining_stack_bb = 170
+
+# ----------------------------------------------------------------------------------------------------------
+[tree]
+# Solver betting tree, per street.
+first_actor = "check | bet {33 %, 67 %, 100 % of the pot} | all-in"
+second_actor_after_check = "check | bet {33 %, 67 %, 100 % of the pot} | all-in"
+facing_bet = "fold | call | raise {50 %, 100 % of the pot after the call} | all-in"
+max_raises_per_street = 1                  # after the one raise: fold / call only, no re-raise, all-in included
+bet_pot_fractions = [0.33, 0.67, 1.0]
+raise_pot_fractions = [0.5, 1.0]
+raise_convention = "raise_to = bet_faced + f * (node_pot + bet_faced), node_pot in the Engine.snapshot sense (street bets, the faced bet included)"
+raise_convention_tolerance_bb = 0.01       # the adapter checks the convention on the REAL amounts of a solved tree: gap <= this, else stop
+raise_convention_alt = "token_to_amount_bb convention: raise_to = bet_faced + f * (node_pot + 2 * bet_faced); reported only"
+
+[abstraction]
+# Calculation of collision, done at drafting and replayed by tests/test_distill_abstraction (the abstraction test, to be written before the implementation, see the acceptance tests); method here, figures below.
+# Tokens are the 'x' (big-blind multiple) buckets of pokerlm.lang.buckets.BB_BUCKETS, distance RELATIVE, all-in beyond 300 BB.
+buckets_x = [2, 2.5, 3, 3.5, 4, 5, 7.5, 10, 15, 20, 30, 40, 60, 80, 120, 200]
+cell_rule = "closest_bucket: relative distance |amount - bucket| / bucket, ties to the smaller bucket"
+cell_boundary = "between buckets a < b the cell boundary is 2ab/(a+b); the cell of 120x is [96, 150]"
+max_cell_ratio = 1.5625                    # largest upper/lower ratio of a bucket cell (cell of 120x: 150/96), within the reachable range (bb_stack <= 200; buckets >= bb_stack map to `a`, see `pokerlm/table/sizing`)
+bets_pots_grid = "node pot 20 to 80 BB, step 0.05 (1201 pots), amounts 33 %, 67 %, 100 % of the pot"
+bets_collisions = 0
+bets_collision_argument = "the ratio of the two largest bets, 100/67 = 1.49, exceeds the ratio of every cell other than 120x, which is <= 1.4286 within the reachable range (amounts <= 80 BB for bets; raises above 150 BB map to `a`); only the cell of 120x (ratio 1.5625) could hold both, and it needs a pot of at least 143"
+collision_convention = "every 0-collision statement of this section holds under the retained convention (raise_to = facing + f x (node_pot + facing), node pot as in Engine.snapshot); under the token_to_amount_bb convention the 100 % raise can coincide with the all-in on some river nodes, hence the verification on REAL amounts and the summing / STOP rule below"
+bets_rounding_error_median = 0.09          # relative to the amount
+bets_rounding_error_max = 0.25             # relative to the amount
+raises_grid = "node pot (faced bet included) 20 to 80 BB, step 0.25 (241 pots) x faced bet 33 %, 67 %, 100 % of the pre-bet pot = 723 points"
+raises_67_100_collisions_convention_snapshot = 141
+raises_67_100_collisions_convention_token_to_amount = 105
+raises_50_100_collisions_convention_snapshot = 0
+raises_50_100_collisions_convention_token_to_amount = 0
+raises_50_100_min_ratio_of_the_two_raises = 1.60   # > max_cell_ratio: two raises never fall in one cell
+raise_sizes_retained = [0.5, 1.0]          # {67 %, 100 %} is REJECTED: it collides
+example = "node pot 22.25 facing 33 %: {67 %, 100 %} -> 24.13 and 33.29 -> 30x, 30x (collision); {50 %, 100 %} -> 19.41 and 33.29 -> 20x, 30x"
+exact_tree_law = "0 collision, 0 token outside legal on the exact tree of the three lines within the window, under the retained raise convention (the abstraction test re-enumerates the exact tree)"
+exact_tree_counts = "the node and action counts of the exact tree are printed by tests/test_distill_abstraction (to be written before the implementation, see the acceptance tests) under the definition 'full tree by path, turn and river'; they are not asserted here"
+collision_if_solver_convention_differs = "collisions (e.g. a raise equal to all-in) are SUMMED by the projection law and MEASURED on the exact tree"
+stop_collision_node_share = 0.02           # more than 2 % of the nodes of the window: stop and report
+
+# ----------------------------------------------------------------------------------------------------------
+[ranges]
+source = "the reference model itself (checkpoint above), NOT a global equilibrium; the target is the solution of a sub-game against ranges derived from the reference"
+weight = "w_i(c) = product, over every decision of player i (preflop, flop) of P_ref(token played | prompt, combo c)"
+softmax_temperature = 1.0
+masking = "softmax masked to the legal tokens of the engine and renormalised"
+blocked_combos = "combos that share a card with the board get weight 0"
+normalisation = "normalised to sum 1 per player, then pruned below RANGE_FLOOR x max"
+RANGE_FLOOR = 1e-3
+prompt_format = "' '.join(Engine.cpn_view(seat)) preceded by [BOS] (encode_prefix_ids); sizing tokens are the bucket tokens (r_10x, b_7.5x, x, c, f); identical to the league prompt (ModelAgent)"
+inference = "batched on CPU, the reference checkpoint only, no network"
+
+# ----------------------------------------------------------------------------------------------------------
+[solver]
+name = "TexasSolver"
+license = "AGPL-3.0"
+repository = "bupticybee/TexasSolver (public repository of the author, on the GitHub forge)"
+pin_file = "data/distill/solver.toml"      # commit SHA, date, licence: filled before any target generation, committed BEFORE any generation
+pin_value_at_prereg = "TBD-before-generation"
+redistribution = "never redistributed, never linked; built locally; this repository holds only the adapter (a JSON reader) and the generation script"
+accuracy_pot_fraction = 0.005              # target exploitability, 0.5 % of the pot
+I_MAX = 200                                # iteration cap
+non_converged_threshold_pot_fraction = 0.01   # a tree above it is discarded and counted
+non_converged_stop_share = 0.05            # more than 5 % of the trees discarded: stop and report
+raw_dump = "streamed through the adapter then deleted; never committed"
+
+[projection]
+direct_tokens = ["f", "x", "c"]
+sized_tokens = "bet or raise -> amount_to_token(kind, amount_bb, pot_bb, bb_stack); all-in -> a; amount_bb is a STREET TOTAL (the bet or raise-to amount of the street, not an increment) and bb_stack is the street ceiling = 200 - chips committed before the street"
+merge_rule = "probabilities of actions that project to the SAME token are SUMMED"
+forbidden_tokens = "never a token 'p' (the *_p sizings are outside the vocabulary of play)"
+legal = "legal tokens of the engine, without the *_p sizings"
+outside_legal = "the item is discarded and counted"
+outside_legal_stop_share = 0.02            # more than 2 % of the items: stop and report
+prompt_collision_rule = "two tree paths with the same prompt: targets merged, weighted by play probability, and counted"
+prompt_collision_stop_share = 0.01         # more than 1 % of the prompts: stop and report
+
+[items]
+per_tree = 48                              # K
+draw = "K (node, combo) pairs drawn WITHOUT replacement, proportionally to play probability = probability of reaching the node under the equilibrium x normalised range weight of the actor"
+draw_algorithm = "candidates listed in ascending order of (node path text, combo text), weights = play probabilities; indices = numpy.random.default_rng(seed).choice(n_candidates, size=K, replace=False, p=weights / weights.sum()) (successive draws, each proportional to the remaining weights); if fewer than K candidates have a positive weight, all of them are kept"
+draw_seed_material = "seed = int(first 8 hex digits of sha256('<DRAW_SEED>|<tree id>'), 16), DRAW_SEED in decimal, UTF-8; tree id = '<class_string>|<line>' (the same string as in tier_rank)"
+fields = ["id", "cluster", "tree", "prompt", "legal", "P", "category", "pot_bb"]
+cluster = "the board class (unordered four turn cards up to suit permutation); 134 clusters in T, 67 in V"
+category = "street {turn, river} x role {opens, facing a bet, facing a raise} x pot band {20-35, 35-55, 55-80} BB"
+tree_unit = "a tree = (board class, line); about 402 trees in T, about 201 in V"
+
+# ----------------------------------------------------------------------------------------------------------
+[seeds]
+SPLIT_SEED = 20270101
+DRAW_SEED = 20270102
+BOOT_SEED = 20270103
+HAND_SEED = 20270104
+REPLAY_SEED = 20270105
+training_seeds = [0, 1, 2]
+league_seed_base = 20000                   # 2000 deals: seeds 20000-21999, paired with data/rule-bots
+duel_seed_base = 40000                     # 2000 deals: seeds 40000-41999
+
+[splits]
+# 'T', 'V', 'Tr' name the sets of THIS experiment (unrelated to the T/V sets of the weight-editing experiment).
+board_class = "unordered set of the four turn cards, canonised up to the 24 suit permutations"
+card_text = "rank character in '23456789TJQKA' then suit character in 'cdhs' (e.g. 'Ah')"
+canon_rule = "for each of the 24 permutations of the suit letters, sort the four cards by (rank index, suit index); the canonical form is the lexicographically smallest of the 24 sorted tuples"
+class_string = "the four card texts of the canonical form concatenated in order (e.g. '2c2d3c4h')"
+class_count = 16432                        # distinct classes of four cards (counted at drafting)
+rank = "sha256 of the text '<SPLIT_SEED>|<class_string>' (decimal seed, UTF-8), compared as the hexadecimal digest"
+T_classes = 134                            # first 134 classes by ascending rank: sealed test set
+V_classes = 67                             # next 67: validation (calibration and grid)
+Tr_classes = "all the others (16231)"
+trees_T = 402
+trees_V = 201
+trees_evaluation = 603
+instance = "canonical four cards; turn card = canon[int(first 8 hex digits of sha256('<DRAW_SEED>|<class_string>'), 16) % 4]; the flop is the other three"
+river_anti_leak = "class5 = canonical form of the unordered set of the five cards; a river item of V is discarded if its class5 is reachable from a root of T (48 rivers per root), a river item of Tr if it is reachable from T or V; discarded items are counted"
+flops_shared = "flops are NOT disjoint between sets: only the turn and river boards are 'never seen'"
+training_tiers_trees = [1000, 3000, 10000] # NESTED: first N trees of Tr by ascending rank
+tier_rank = "sha256 of the text '<SPLIT_SEED>|<class_string>|<line>'"
+val_hands_source = "data/weight-edit/splits/val-hands.txt (2000 hand keys)"
+val_hands_halves = "rank = sha256 of '<HAND_SEED>|<hand key>'; the 1000 smallest = selection half, the other 1000 = veto half"
+
+# ----------------------------------------------------------------------------------------------------------
+[metrics]
+temperature = 1.0                          # all KL are measured at T = 1 (the league is played at T = 0.8; see [league])
+Q = "softmax over the legal tokens of the item, renormalised"
+Q_floor = 1e-12                            # P > 0 with Q underflowing: Q is floored here before the logarithm (documented, never silent)
+KL = "sum over P > 0 of P (ln P - ln Q)"
+reported = ["KL", "TV", "mass outside the support of P", "coarse KL", "R_marg", "KL of the marginal base", "breakdown by category"]
+coarse_classes = ["fold", "check/call", "bet/raise"]
+marginal_base = "M = mean target distribution of the items of Tr by (category x signature of the legal tokens); a cell of M absent from Tr falls back to the mean target distribution of its category, then to the uniform distribution on legal"
+aggregate = "mean over items; bootstrap by cluster at ONE level: clusters are drawn with replacement, items are never resampled inside a drawn cluster"
+bootstrap_kl_rows = "KL to the solver targets (C1, R, R_marg, coarse KL, KL of M): cluster = board class of the item; one aggregate row per cluster = (sum of the item KL, number of items); the statistic of a resample is the weighted ratio estimator: sum over the drawn clusters of the KL sums / sum over the drawn clusters of the item counts; R* = mean over the 3 seeds of (1 - KL*_theta(seed) / KL*_ref), every KL* computed on the same drawn clusters. CV_V and MDE use the same per-cluster aggregates (per-cluster mean KL) and no resampling"
+bootstrap_generator = "KL to the solver targets: rng = numpy.random.default_rng(BOOT_SEED); pick = rng.integers(0, k, size=(2000, k)), a single call (row b is resample b; k = number of clusters; the aggregate rows are listed in ascending order of cluster key, text order); this is the one-level draw of `cluster_ratio_samples` in the `metrics` module of `pokerlm.weightedit`, of which only the seed convention (BOOT_SEED, BOOT_SEED + 1) is shared with the weight-editing experiment. Each statistic of the verdict re-creates its generator from its seed, so the draw does not depend on the order in which statistics are computed; the guards are specified in [guards]"
+bootstrap_resamples = 2000
+R = "1 - KL_theta / KL_ref (primary)"
+R_marg = "1 - KL_theta / KL_M (reported)"
+
+[power]
+r_min = 0.30
+z_alpha_one_sided = 1.645
+z_power_80 = 0.842
+n_T = 134
+CV_V = "standard deviation (ddof = 1) / mean of the per-cluster mean KL of the reference over the clusters of V"
+MDE_formula = "MDE(C1) = (1.645 + 0.842) x (1 - r_min) x CV_V x sqrt(2) / sqrt(n_T)"
+MDE_coefficient_approx = 0.2127            # (1.645 + 0.842) x 0.7 x sqrt(2) / sqrt(134), for reading; the formula rules
+indeterminate_rule = "MDE > r_min / 2 (= 0.15) => verdict 'indeterminate', stop BEFORE any training; the decision is the experimenter's"
+feasibility_before_calibration = "a non-committing estimate (feasibility) is printed after generation of V; the official figure is the calibration on V"
+
+# ----------------------------------------------------------------------------------------------------------
+[loss]
+formula = "L = mean over items KL(P || Q) + gamma x mean over replay sequences NLL + beta x mean over replay postflop positions KL(pi_ref || pi_theta)"
+gamma = 1.0
+beta = "from the grid"
+trained_tensor = "blocks.<l>.mlp.fc2.weight, l from the grid; every other tensor stays identical to the byte"
+pi_ref = "frozen copy of the reference, always in eval mode"
+student_mode = "train (dropout 0.1 active)"
+replay = "20000 complete hands of the training corpus of at most 256 tokens (REPLAY_SEED), no cut to 64 tokens; intersection with val-hands is empty"
+replay_nll = "next-token cross-entropy over every token of the replayed sequence"
+anchor_positions = "postflop positions: input positions from the token [FLOP] included onward; full softmax at T = 1"
+
+[training]
+optimizer = "AdamW"
+weight_decay = 0.0
+grad_clip = 1.0
+batch_items = 128
+batch_replay_sequences = 64
+warmup_fraction = 0.05
+schedule = "cosine decay to 10 % of the peak learning rate"
+cosine_floor = 0.10
+tiers = [1000, 3000, 10000]
+epochs = [8, 4, 2]
+steps = [3000, 4500, 7500]
+device = "GPU with deterministic algorithms if the step time justifies it (limit written), otherwise CPU; the choice is timed on 20 steps before the grid starts, and recorded; it changes no rule"
+seeds = [0, 1, 2]
+
+[grid]
+# On V, tier 1000, seed 0, selection half of val-hands. 6 x 2 x 2 = 24 configurations.
+layers = [0, 1, 2, 3, 4, 5]
+learning_rates = [3e-4, 1e-3]
+betas = [0.5, 2.0]
+configurations = 24
+
+[selection]
+rule = "lexicographic"
+step1 = "keep the configurations that pass every veto on V (point estimate, degradation < margin)"
+step2 = "keep those whose V KL is within 5 % (relative, bound included: KL <= 1.05 x the lowest V KL) of the lowest V KL among the configurations kept at step 1"
+step3 = "among those, take the one of lowest G2; ties: smallest l, then smallest learning rate"
+relative_tolerance = 0.05
+none_passes = "stop and report: no configuration is frozen"
+diverged_configuration = "a grid configuration whose training diverges (NaN loss or NaN weights) does not pass step 1"
+frozen_file = "data/distill/frozen.toml (configuration, SHA-256 of this pre-registration, of calibration.toml, of the manifest of the targets, full grid table)"
+reuse = "the frozen configuration is reused at the higher tiers"
+
+# ----------------------------------------------------------------------------------------------------------
+[calibration]
+file = "data/distill/calibration.toml"
+inputs = "the reference alone, on V; before any training"
+content = ["KL_ref(V)", "CV_V", "MDE(C1)", "standard error of the reference for every guard", "margins", "G9 floor"]
+provenance_fields = ["SHA-256 of this pre-registration", "SHA-256 of the reference checkpoint", "SHA-256 of the manifest of the targets"]
+margin_rule = "margin_g = max(floor_g, k x SE_ref_g), k = 2, SE_ref = standard deviation (ddof = 1) of the 2000 resampled values of the reference value of the guard, under the one-level cluster bootstrap of [guards] (bootstrap_guards)"
+se_ref_half = "SE_ref of G1, G2-corpus and G9 is measured on the VETO half of val-hands (the half used at the verdict)"
+k = 2.0
+stop_if_indeterminate = true
+
+[guards]
+# Vetoes: non-inferiority (one-sided), measured on the validation material; margins from the weight-editing calibration (same reference).
+vetoes = ["G0", "G0b", "G1", "G2", "G9"]
+floor_G0 = 0.05      # drop of the mean continue probability on the contrast set C (T = 0.8)
+floor_G0b = 0.05     # drop of the mean continue probability facing a raise on C2 (T = 0.8)
+floor_G1 = 0.02      # rise of the validation loss, nats per token, on the veto half of val-hands
+floor_G2 = 0.05      # rise of the combined KL guard, nats
+G9_floor_formula = "floor_G9 = min(0.05, 0.25 x KL_ref(V))"
+G9_floor_cap = 0.05
+G9_floor_fraction = 0.25                   # a pre-registered CONVENTION, not a derived quantity: never laxer than the G2 of the 0.1.2 model, stricter when the targeted gap is small
+margin_G9 = "max(floor_G9, 2 x SE_ref_G9)"
+bootstrap_guards = "ONE level, exactly the procedure of `cluster_ratio_samples` (module `metrics` of `pokerlm.weightedit`) as used by the `measure` module: one row per cluster {value, weight}, the rows in ascending order of cluster key (text order); guard value = sum(weight x value) / sum(weight); rng = numpy.random.default_rng(seed); pick = rng.integers(0, k, size=(2000, k)); resampled value = sum(weight[pick] x value[pick]) / sum(weight[pick]) along each row of pick; SE = standard deviation (ddof = 1) of the 2000 resampled values. Rows: G0, G0b and G2-O: cluster = the item cluster, value = mean over the items of the cluster, weight = number of items; G1: cluster = hand, value = NLL / tokens of the hand, weight = tokens of the hand; G2-corpus and G9: cluster = hand, value = sum of the KL over the hand positions / number of positions, weight = number of positions (a hand without any position is dropped). Seeds: BOOT_SEED for G0, G0b, G1, G2-O and G9; BOOT_SEED + 1 for G2-corpus. Within one statistic the reference and the three seeds share the same pick. G2: the two parts are resampled independently (their own pick), the resampled G2 is the mean of the two resampled part values, and SE = 0.5 x hypot(SE_O, SE_corpus)"
+G0 = "mean over the continue-labelled items of C of P_T(continue | legal), T = 0.8; cluster = item cluster; d = reference - arm"
+G0b = "mean over the items of C2 of P_T(continue | legal), T = 0.8; cluster = item cluster; d = reference - arm"
+G1 = "total negative log-likelihood / total tokens over the veto half of val-hands; cluster = hand; d = arm - reference"
+G2 = "(m_O + m_corpus) / 2; m_O = mean KL(reference || arm) over the items of O whose `family` field is not `FB-l` (as in the weight-edit pre-registration [default]); m_corpus = mean KL(reference || arm) over every position of the first 64 tokens of the veto-half hands (cluster = hand); the two means resampled independently; d = G2"
+G2_computation = "as in the `measure` module of `pokerlm.weightedit`: temperature T = 1, softmax over the FULL vocabulary on both parts (no legal mask, no renormalisation); KL = sum over the tokens of reference probability > 0 of p_ref (ln p_ref - ln p_arm); corpus part: float64 log-softmax, no floor; items part: probabilities from a float32 softmax stored as float64, logarithms guarded against underflow at 1e-300 (numerical guard of that code); the Q_floor of [metrics] applies ONLY to the KL to the solver targets, never to G2"
+G2_se_ref = 0.0      # KL(reference || reference) = 0 on every position, so the margin is the floor
+G9 = "mean KL(reference || arm) over the postflop positions (from [FLOP] included) of the veto half of val-hands, full softmax at T = 1; cluster = hand; d = G9"
+G9_se_ref = 0.0      # same argument as G2: the reference has KL 0 with itself, so the margin is the floor
+sets_used_whole = "G0, G0b and G2-O use the whole of their sets at the grid AND at the verdict (a written limit: they are not halved)"
+halves = "G1, G2-corpus and G9: selection half at the grid, veto half at the verdict"
+monitored = ["G3", "G4", "G5", "G6", "G7", "G8"]
+monitored_rule = "reported, never vetoes; G3, G4, G5 and G8 as defined in the weight-editing pre-registration (SHA-256 above); G6 and G7 are replaced here by the secondary league and the duel of [league]"
+
+# ----------------------------------------------------------------------------------------------------------
+[decision]
+alpha = 0.05
+bootstrap_resamples = 2000
+bootstrap_seed = 20270103
+bootstrap_pairing = "one resampling (the same cluster draw: same seed, same ordered rows) is applied to the reference and to the three seeds; every statistic is recomputed on each resample, with the one-level procedure of [metrics] (KL to the targets) or [guards] (bootstrap_guards)"
+test_set = "T"
+tier = "the highest tier reached; one read of T per tier and per seed; the verdict is on the highest tier only (lower tiers: a descriptive learning curve)"
+C1 = "R = mean over the 3 seeds of (1 - KL_theta(seed) / KL_ref) on T; H0: R <= r_min; one-sided; p = (1 + #{R* <= r_min}) / (B + 1)"
+same_sign = "the sign of (R(seed) - r_min) must be the same on the three seeds, otherwise the test is declared not significant (p = 1); R(seed) - r_min = 0 exactly counts as a negative sign (no gain)"
+veto_test = "d_g averaged over the 3 seeds, paired with the reference on the same clusters; H0: d_g >= margin_g against d_g < margin_g; p = (1 + #{d_g* >= margin_g}) / (B + 1); no same-sign condition"
+holm_vetoes = "Holm at alpha = 0.05 over the 5 vetoes G0, G0b, G1, G2, G9; non-inferior when the adjusted p <= 0.05; a veto is 'raised' when non-inferiority is not shown"
+holm_C1 = "C1 is the single primary test: Holm over 1, alpha = 0.05"
+verdicts = ["pass", "below_threshold", "gain_vetoed", "indeterminate"]
+pass = "C1 significant (p <= alpha, same sign on the three seeds) AND R > r_min AND no veto raised (every veto non-inferior)"
+gain_vetoed = "C1 significant AND R > r_min AND at least one veto raised"
+below_threshold = "every other outcome after a read of T, i.e. NOT (C1 significant AND R > r_min), whatever the vetoes (raised vetoes are then reported, descriptive); also any training seed that failed (divergence, NaN) at the verdict tier, named in the report (precedent: weight-editing, a failed run counts as pass = false)"
+indeterminate = "stop before any read of T, exactly two conditions: MDE > r_min / 2, or no configuration passes the vetoes on V"
+no_verdict_stop = "any other rule of this file that says stop or stop-and-report, at any moment, in particular after the freeze (node collision share > 2 %, non-converged trees > 5 %, items outside legal > 2 %, prompt collisions > 1 %, raise-convention gap > 0.01 BB, resource stop): NO verdict is emitted, the report names the stop"
+priority = "evaluated in this order, first match wins: (1) a named stop other than the two indeterminate conditions (no verdict); (2) indeterminate; (3) a failed seed at the verdict tier => below_threshold; (4) NOT (C1 significant AND R > r_min) => below_threshold; (5) C1 significant AND R > r_min AND at least one veto raised => gain_vetoed; (6) otherwise => pass. Every combination of outcomes leads to exactly one verdict or to one named stop"
+decision_function = "a pure function (decide); decision.json is its output; the report is byte-identical when run twice"
+
+# ----------------------------------------------------------------------------------------------------------
+[exploratory]
+# After decision.json is committed, outside the test family, point estimate only (seed 0, highest tier).
+when = "only AFTER decision.json is committed; refused before"
+D0 = "beta = 0 and gamma = 0 (no anchor, no replay)"
+D0_prime = "beta = 0 (no anchor, replay kept)"
+D_all = "all parameters trained, same loss (the anchor is kept: this arm tests the constraint 'one weight matrix only')"
+frozen_settings = "the learning rate (and, for D0 and D0', the layer l) of every arm are those of frozen.toml; beta and gamma are as stated per arm; l has no role in D-all"
+label = "exploratory"
+
+[league]
+# Secondary: NEVER a success criterion.
+adversaries = ["tight-passive", "tight-aggressive", "maniac", "always-fold", "random-legal"]
+training_seeds = [0, 1, 2]
+deals = 2000
+seed_base = 20000
+temperature = 0.8
+command = "POKER_EVAL_DIR=<eval checkout> OMP_NUM_THREADS=1 nice -n 10 python -m pokerlm league --play-witnesses --witnesses <adv> --seed-base 20000 --deals 2000 --checkpoint <work>/theta-s<k>.pt --checkpoint-sha256 <sha256 of theta-s<k>.pt> --preregistration data/distill/PRE-REGISTERED.md --preregistration-commit <commit of the tag distill-prereg> --temperature 0.8 --out data/distill/league/s<k> --run-id distill-s<k>"
+audit = "python -m pokerlm league --verify-journals data/distill/league/s<k> must report 0 KO"
+duel = "python -m pokerlm.weightedit.duel --checkpoint-a <work>/theta-s<k>.pt --expect-sha256-a <sha256> --checkpoint-b <reference checkpoint> --expect-sha256-b 264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d --seed-base 40000 --deals 2000"
+pairing = "paired by seed with the reference journals of data/rule-bots (replayed on the same machine if the environment fingerprint differs)"
+power_conservative = "pair-score standard deviation of the reference, correlation 0: minimum detectable difference between 51 and 219 BB/100 depending on the adversary; the expected effect is below it"
+reading = "descriptive: BB/100, bootstrap interval, 'inconclusive gap', never 'equal'"
+T_mismatch = "the KL is measured at T = 1, the league is played at T = 0.8: a written limit"
+
+# ----------------------------------------------------------------------------------------------------------
+[generation]
+ceiling_wall_hours_cumulated = 36          # cumulated over the whole experiment (target generation, calibration, grid, training)
+tiers_trees = [1000, 3000, 10000]
+evaluation_trees = 603
+bench_trees = 20                           # drawn from Tr beyond the last tier; never used elsewhere
+bench_measures = ["seconds per tree p50 and p90", "size of the JSON dump", "peak RSS", "peak disk", "exploitability", "iterations"]
+stop_if_1000_plus_603_does_not_fit = true
+rule = "stop at the highest COMPLETE tier whose projection fits, after reserving the hours of the 402 trees of T; projection = number of trees x p90 seconds per tree of the bench"
+p90_method = "numpy.percentile(seconds per tree of the bench, 90) with the default (linear) method; p50 likewise"
+resource_stop = "dump size x threads > 15 GB of peak disk, or RSS x threads > 15 GB: reduce the threads, else stop and report"
+order = "V first, then Tr by complete tier; never T before the freeze"
+threads_cap_contract = 14                  # the generation bound on solver threads for the whole experiment
+resume = "one file per tree, atomic write, manifest of SHA-256 fingerprints, resumable"
+
+[execution]
+# Execution bridle: resources only, no scientific rule changes.
+solver_threads = 10                        # <= threads_cap_contract
+solver_nice = 10
+network = "none except the public clone of the solver; no key, no credit, no API"
+local_only = true
+
+[seal_guard]
+# T does not exist before frozen.toml.
+rule = "'generate --tier te' and 'evaluate --tier te' REFUSE unless data/distill/frozen.toml is tracked in HEAD, equals its HEAD version, and has calibration.toml among its ancestors in the history"
+guard_test = "tests/test_distill_guard (the sealing-guard test, to be written before the implementation, see the acceptance tests)"
+reads_journal = "data/distill/t-reads.jsonl"
+reads_fields = ["tier", "seed", "SHA-256 of frozen.toml", "SHA-256 of this pre-registration", "SHA-256 of the manifest of T", "command", "label (verdict | exploratory)"]
+order_of_operations = ["calibration on V (reference alone)", "grid on V", "frozen.toml", "generation of T", "one read of T per tier and seed", "decision.json", "exploratory arms", "league and duel reports"]
+no_change_after_a_read_of_T = "No setting, arm, guard or threshold is added, removed or reinterpreted after a read of T; any deviation is logged."
+
+[amendment]
+immutable_since_tag = "distill-prereg"
+check = "git diff distill-prereg -- data/distill/PRE-REGISTERED.md data/distill/preregistration.toml is empty at the final review"
+procedure = "any necessary change goes through data/distill/AMENDMENT-<n>.md: date, reason, state of the reads of T at that moment, effect; committed BEFORE any read of T; an amendment after a read of T can only be REPORTED, never applied to the verdict"
+
+[publication]
+nothing_published_by_this_file = true
+never_in_git = "raw solver output, targets, weights (checkpoints), the dump of the solver"
+fingerprints_only = "manifests of SHA-256 fingerprints"
+decision = "publication of anything (a version, an article, weights) is the maintainer's decision, outside the experiment; a proposal may be written, never executed"
+negative_result_published = true

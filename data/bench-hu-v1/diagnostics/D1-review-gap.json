@@ -1,0 +1,63 @@
+{
+  "command": "python -m pokerlm.benchhu diag review",
+  "corpus": "val.jsonl",
+  "other_parameters_on_hero_lines": {
+    "fwd-copies-only": {
+      "decisions": 694,
+      "groups": 30,
+      "in_group": 357,
+      "in_group_stack_spread_20": 21
+    },
+    "rev-copies-only": {
+      "decisions": 1771,
+      "groups": 26,
+      "in_group": 304,
+      "in_group_stack_spread_20": 12
+    },
+    "same-cards-condition": {
+      "decisions": 2465,
+      "in_group": 91,
+      "in_group_stack_spread_20": 2
+    },
+    "strict-threshold(>20)": {
+      "decisions": 2465,
+      "groups": 37,
+      "in_group": 676,
+      "in_group_stack_spread_20": 35
+    }
+  },
+  "populations": {
+    "acting-hand-known": {
+      "decisions": 2464,
+      "groups": 37,
+      "in_group": 675,
+      "in_group_stack_spread_20": 35
+    },
+    "hero-lines": {
+      "decisions": 2465,
+      "groups": 37,
+      "in_group": 676,
+      "in_group_stack_spread_20": 35
+    },
+    "unique-decisions": {
+      "decisions": 2552,
+      "groups": 37,
+      "in_group": 721,
+      "in_group_stack_spread_20": 47
+    }
+  },
+  "populations_order": [
+    "unique-decisions",
+    "acting-hand-known",
+    "hero-lines"
+  ],
+  "review": {
+    "decisions": 2465,
+    "in_group": 676,
+    "in_group_stack_spread_20": 35,
+    "same_cards_in_group": 91,
+    "same_cards_stack_spread_20": 2
+  },
+  "stratum": "S1",
+  "version": 1
+}

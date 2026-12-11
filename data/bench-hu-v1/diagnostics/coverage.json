@@ -1,0 +1,264 @@
+{
+  "by_category": {
+    "river|facing_allin|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 18,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 31,
+      "share": 0.0
+    },
+    "river|facing_bet|20-35": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 25,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 172,
+      "share": 0.0
+    },
+    "river|facing_bet|35-55": {
+      "ci_high": 0.08433734939759036,
+      "ci_low": 0.0,
+      "contexts": 17,
+      "contexts_of_v_hit": 1,
+      "covered": 3,
+      "decisions": 81,
+      "share": 0.037037037037037035
+    },
+    "river|facing_bet|55-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 11,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 17,
+      "share": 0.0
+    },
+    "river|facing_bet|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 52,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 312,
+      "share": 0.0
+    },
+    "river|facing_raise|20-35": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 4,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 7,
+      "share": 0.0
+    },
+    "river|facing_raise|35-55": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 2,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 4,
+      "share": 0.0
+    },
+    "river|facing_raise|55-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 1,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 2,
+      "share": 0.0
+    },
+    "river|facing_raise|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 13,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 22,
+      "share": 0.0
+    },
+    "river|opens|20-35": {
+      "ci_high": 0.1523809523809524,
+      "ci_low": 0.04672897196261682,
+      "contexts": 23,
+      "contexts_of_v_hit": 1,
+      "covered": 10,
+      "decisions": 106,
+      "share": 0.09433962264150944
+    },
+    "river|opens|35-55": {
+      "ci_high": 0.04225352112676056,
+      "ci_low": 0.0,
+      "contexts": 19,
+      "contexts_of_v_hit": 1,
+      "covered": 1,
+      "decisions": 73,
+      "share": 0.0136986301369863
+    },
+    "river|opens|55-80": {
+      "ci_high": 0.24242424242424243,
+      "ci_low": 0.030303030303030304,
+      "contexts": 15,
+      "contexts_of_v_hit": 2,
+      "covered": 4,
+      "decisions": 33,
+      "share": 0.12121212121212122
+    },
+    "river|opens|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 69,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 789,
+      "share": 0.0
+    },
+    "turn|facing_allin|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 13,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 30,
+      "share": 0.0
+    },
+    "turn|facing_bet|20-35": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 17,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 165,
+      "share": 0.0
+    },
+    "turn|facing_bet|35-55": {
+      "ci_high": 0.3142857142857143,
+      "ci_low": 0.05714285714285714,
+      "contexts": 6,
+      "contexts_of_v_hit": 1,
+      "covered": 6,
+      "decisions": 35,
+      "share": 0.17142857142857143
+    },
+    "turn|facing_bet|55-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 5,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 24,
+      "share": 0.0
+    },
+    "turn|facing_bet|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 31,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 577,
+      "share": 0.0
+    },
+    "turn|facing_raise|20-35": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 4,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 5,
+      "share": 0.0
+    },
+    "turn|facing_raise|35-55": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 5,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 6,
+      "share": 0.0
+    },
+    "turn|facing_raise|55-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 1,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 3,
+      "share": 0.0
+    },
+    "turn|facing_raise|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 5,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 22,
+      "share": 0.0
+    },
+    "turn|opens|20-35": {
+      "ci_high": 0.4883720930232558,
+      "ci_low": 0.2141611295681065,
+      "contexts": 6,
+      "contexts_of_v_hit": 1,
+      "covered": 15,
+      "decisions": 43,
+      "share": 0.3488372093023256
+    },
+    "turn|opens|35-55": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 9,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 23,
+      "share": 0.0
+    },
+    "turn|opens|55-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 7,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 25,
+      "share": 0.0
+    },
+    "turn|opens|outside-20-80": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "contexts": 43,
+      "contexts_of_v_hit": 0,
+      "covered": 0,
+      "decisions": 1218,
+      "share": 0.0
+    }
+  },
+  "command": "python -m pokerlm.benchhu duelfig",
+  "n_boot": 2000,
+  "source": "pilot journals of the reference, seeds 70000-70999, against tight-aggressive, maniac, bluff-lo, bluff-hi",
+  "turn_river_all": {
+    "ci_high": 0.014658165163932974,
+    "ci_low": 0.006038330270412182,
+    "contexts": 421,
+    "contexts_of_v_hit": 7,
+    "covered": 39,
+    "decisions": 3825,
+    "share": 0.01019607843137255
+  },
+  "turn_river_facing_bet_pot_20_80_like_S2": {
+    "ci_high": 0.03073928282896286,
+    "ci_low": 0.008047885707821226,
+    "contexts": 81,
+    "contexts_of_v_hit": 2,
+    "covered": 9,
+    "decisions": 494,
+    "share": 0.018218623481781375
+  },
+  "v": {
+    "contexts": 91,
+    "files": 201
+  },
+  "version": 1
+}

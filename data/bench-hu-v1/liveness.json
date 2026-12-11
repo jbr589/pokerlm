@@ -1,0 +1,93 @@
+{
+  "branches": {
+    "c_coverage": {
+      "direction": "lt",
+      "original": 0.3,
+      "recalibrated": true,
+      "status": "alive",
+      "strata": {
+        "river|facing_bet|20-35": 0.047666335650446874,
+        "river|facing_bet|35-55": 0.008098102730217492,
+        "river|facing_bet|55-80": 0.01860920666013712,
+        "turn|facing_bet|20-35": 0.2330198537095089,
+        "turn|facing_bet|35-55": 0.0011635122556624264,
+        "turn|facing_bet|55-80": 0.0
+      },
+      "threshold": 0.2,
+      "threshold_key": "tau_c",
+      "triggered": {
+        "river|facing_bet|20-35": true,
+        "river|facing_bet|35-55": true,
+        "river|facing_bet|55-80": true,
+        "turn|facing_bet|20-35": false,
+        "turn|facing_bet|35-55": true,
+        "turn|facing_bet|55-80": true
+      }
+    },
+    "c_rounding": {
+      "direction": "ge",
+      "original": 0.03,
+      "recalibrated": false,
+      "status": "mute",
+      "strata": {
+        "L1": 0.004200527746283128,
+        "L2": 0.0031115277462831215,
+        "L3": 0.005414527746283121,
+        "V": 0.004200527746283128
+      },
+      "threshold": 0.03,
+      "threshold_key": "tau_r",
+      "triggered": {
+        "L1": false,
+        "L2": false,
+        "L3": false,
+        "V": false
+      }
+    },
+    "d": {
+      "direction": "ge",
+      "original": 0.05,
+      "recalibrated": false,
+      "status": "saturated",
+      "strata": {
+        "S1": 0.12774294670846398,
+        "S2": 0.1651457078542313
+      },
+      "threshold": 0.05,
+      "threshold_key": "tau_d",
+      "triggered": {
+        "S1": true,
+        "S2": true
+      }
+    },
+    "obj": {
+      "direction": "lt",
+      "original": 0.15,
+      "recalibrated": false,
+      "status": "alive",
+      "strata": {
+        "flop": 0.07674969542599594,
+        "preflop": 0.4677257200947916,
+        "river": 0.18143899972501482,
+        "turn": 0.15544563056428023
+      },
+      "threshold": 0.15,
+      "threshold_key": "tau_obj",
+      "triggered": {
+        "flop": true,
+        "preflop": false,
+        "river": false,
+        "turn": false
+      }
+    }
+  },
+  "command": "python -m pokerlm.benchhu diag liveness",
+  "noise_floor": 0.01,
+  "table": {
+    "tau_c": 0.2,
+    "tau_d": 0.05,
+    "tau_obj": 0.15,
+    "tau_r": 0.03
+  },
+  "version": 1
+}

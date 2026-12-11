@@ -133,7 +133,7 @@ def test_the_hashed_code_keeps_its_attestations():
     from pokerlm.league.campaign import code_sha256
 
     assert exploit_code_sha256() == "fbaa337e267670e04448e806aa17447ac89bb3dac293816bd33344ca3be5f0b1"
-    assert code_sha256() == "c5b5bca5ac7f489b13bf93a176fe4f949640ebc57af5030cf96d2dfce28ad018"
+    assert code_sha256() == "a7695756d4b648dbcf5c7365ae5f782c500a33c589f10c1208ebfc11266f5f1b"
 
 
 def test_the_statistics_are_the_ones_of_the_league_report_not_copies():

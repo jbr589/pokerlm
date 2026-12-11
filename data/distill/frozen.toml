@@ -1,0 +1,14 @@
+# Frozen configuration (written by `campaign grid`, committed BEFORE any read of T).
+
+[config]
+layer = 3
+lr = 0.001
+beta = 2.0
+tier = 1000
+
+[provenance]
+preregistration_sha256 = "3c01043f05ebce5ba9f26721e6a2ff1d3133a3ba34562e3dce68b95966195ac1"
+calibration_sha256 = "688baf6aa39179a35da89b58698bc2c737a33cf12e78a7a7d38047be648a2e0f"
+manifest_sha256 = "e4a2d1d0ef98ad343a6de7424d12dc6e64438e89f320d21953912aa3db63ac8b"
+grid_sha256 = "0d2cedfedf5bda68249b6f75617d2d94a66e752c6be84d4568f3073bee9a5675"
+bench_tag = "f665bbcf01fcf2b1e6efcd9a37d19cbf199b5fe9"

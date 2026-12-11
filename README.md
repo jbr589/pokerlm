@@ -92,6 +92,13 @@ Plus a self-contained HTML atlas, [`docs/atlas.html`](https://github.com/jbr589/
 - `pokerlm/weightedit/`: the harness of the weight-editing experiment (sets, oracle, budget meter, arms, decision rule).
 - `pokerlm/exploit/`: the harness of the exploitation experiment (rule-based bots, overlay, sheets, audit, verdict). Like
   `pokerlm/weightedit/`, it is in the repository but not in the wheel nor in the source distribution.
+- `pokerlm/distill/`: the harness of the distillation experiment (adapter to an external solver, targets, the student
+  that trains one matrix, the campaign and its descriptive tables). Like `pokerlm/weightedit/`, it is in the repository
+  but not in the wheel nor in the source distribution.
+- `pokerlm/benchhu/`: the heads-up decision benchmark `bench-hu-v1` (protocol checks, diagnostics, paired reads, decision
+  table). Same status: repository only.
+- `pokerlm/betenc/`: the bet-encoding experiment (the strategic cost of a collision between bet amounts). Same status:
+  repository only.
 - `pokerlm/paired.py`: the paired difference between two league runs (`python -m pokerlm paired-report`).
 - `pokerlm/checkdocs.py`: the gate that replays every `console` block of `docs/*.md`.
 - `eval/`: the C 7-card hand evaluator (see below).
@@ -211,6 +218,92 @@ written. A post hoc control ties each journal to the sheet it used; it does not 
 [`data/exploit/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/exploit/RESULTS.md) has the protocol, the
 limits, "Publication (0.1.4)" and the commands that reproduce every figure without any key.
 
+## Can an equilibrium solver be distilled into one weight matrix?
+
+On a narrow slice of the game (turn and river, heads-up, 200 BB, pots of 20 to 80 BB), can the reference model be brought
+closer to the strategy of an equilibrium solver by training **one weight matrix** (the `fc2` of one block, every other
+tensor identical to the byte), at an acceptable price for the rest of its behaviour? The experiment was pre-registered
+and is an imitation test of a solver, not a claim about playing strength. The solver, TexasSolver (AGPL-3.0), is cited
+by its pinned commit and is neither redistributed nor linked: this repository holds only an adapter.
+
+The pre-registered decision function returned **`pass`**: on sealed boards, at the tier of 1,000 training trees, the
+three students reduce the KL to the solver's strategy by 57.9 % against the reference (`R` = 0.5788, 95 % interval
+[0.5680, 0.5897]), and none of the five vetoes is raised. In the words of the report: "the pre-registered claim "C1 and
+no veto" holds on the imitation of the solver; nothing more is claimed." What it does not say, from the same report: it
+is **not** evidence of better play (the league against five rule-based opponents and the duels against the reference
+show no distinguishable difference, an "inconclusive gap" and never "equal"); a coarse base with no model at all
+already reduces the KL by about 51 % on its own, and the gain beyond it is 0.135; the gain is uneven (nothing measurable
+facing a raise); and only one tier of training trees was read.
+
+Limits: the target is the equilibrium of a sub-game against ranges derived from the reference model itself, **not** a
+global equilibrium; one slice, one model of 2.7 million parameters, three training seeds; the sizes the model can name
+are the 16 bucket tokens. The trained weights, the solver targets and every output of the solver are **not** published.
+The league journals and the journals of the loss breakdown (`data/distill/league/` and `data/distill/loss-dev/`,
+87.4 MB and 9.7 MB) are not in this repository either: they can be regenerated, and `league --verify-journals` and the
+reading of the loss breakdown need them, so those two checks cannot be run from a clone.
+[`data/distill/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/distill/RESULTS.md) has the protocol, the
+tables, the limits and the commands. Four of its tables replay from a clone without a key, a network, a checkpoint or
+those journals, and print what is committed:
+
+```sh
+python -m pokerlm.distill.descriptive categories --repo . | cmp - data/distill/categories.json
+python -m pokerlm.distill.descriptive novelty --repo . | cmp - data/distill/novelty.json
+python -m pokerlm.distill.descriptive duels --repo . | cmp - data/distill/duels.json
+python -m pokerlm.benchhu reads show --reads data/distill/bench-reads.jsonl
+```
+
+The first three are silent when the files are identical; the fourth lists the registry of reads of the benchmark below.
+Regenerating the targets needs the solver built again from source (about 19 hours of solver time) and is described in
+"Reproduce" of that report.
+
+## What does the heads-up decision benchmark see?
+
+`bench-hu-v1` is a benchmark written to measure, on the same models, three things that are never aggregated: imitation
+fidelity (the gap to a solver's target), costly decisions (a lot of diagnostic situations) and duel loss (the paired gain
+in BB/100 against the reference). It is secondary and exploratory with respect to the distillation verdict. It has no
+report of its own: its protocol and freeze are under `data/bench-hu-v1/`, and its readings on the distilled models are in
+the "Bench HU v1" section of the distillation report.
+
+The reading, in the words of that report: "The bench thus sees the same as the league: no distinguishable difference in
+play between the students and the reference." Every cell is **under-powered by design**: an interval that contains 0
+reads "no difference seen", never "no difference". On the reserved test lot the reference was not read, so there is no
+paired gain per opponent there; the only paired quantity is the duel against the reference, and the report says that it
+"is consistent with a gain of a few BB/100 and with none; it is not evidence of a gain". The stage-0 reading of the
+decision table points at the encoding of the bet sizes (see the next section): "The decision `d` is therefore EXPECTED,
+and the table cannot tell a mild encoding loss from a severe one"
+([`data/bench-hu-v1/DECISION-STAGE0.md`](https://github.com/jbr589/pokerlm/blob/main/data/bench-hu-v1/DECISION-STAGE0.md)).
+The journals of the follow-up are not in the repository. Two checks need nothing but the repository:
+
+```sh
+python -m pokerlm.benchhu verify --protocol
+python -c "from pokerlm.benchhu import decide; print(decide.decide_stage1({'train_fit': 'good', 'reserved_fit': 'good', 'duel_gain_null': True}, lock={}))"
+```
+
+The first compares the written protocol with the constants of the code; the second prints the stage-1 decision for the
+labels the distillation report gives (branch `c`, no escalation required, which is the report's own reading of those
+labels and not a rule of the protocol).
+
+## Does a collision between bet amounts cost anything?
+
+The tokenizer rounds a bet to one of 16 bucket tokens, so two different raw amounts can give the same context. This
+pre-registered experiment (D5) asks what such a collision costs in strategy on the turn and the river, facing a first
+bet, with pots of 20 to 80 BB, by solving the same root at two raw amounts and comparing the cost. The verdict is
+**`indeterminate`**, cause **`strong-mute`**, scope `turn+river`: the instrument is declared mute on its strong witness (the
+same root solved at bets of 33 % and 100 % of the pot): none of its 12 roots reaches the pre-registered level of 0.605 BB per
+decision, so by the written rule it cannot certify an absence of cost. The report is explicit: "It does **not** say that
+collisions are harmless, and it does not say that they are costly." Descriptively, and outside the verdict rule, the
+95 % interval of `K_floor` (0.00572 [0.00324, 0.00823] BB/100 per player) lies entirely below the pre-registered level
+`TAU` of 5.0 BB/100, which is **not** a `no-go`; and the point estimate is only 1.35 times the share that the instrument's
+own noise contributes (0.0042 BB/100).
+
+Limits: turn and river facing a first bet only (not preflop, flop, nor decisions facing a raise); `K` is a floor on the
+range side; the corpus is not the engine; the solver stops at a tolerance far above the costs measured; nothing here
+opens or closes preflop work. No raw solver output is published, only numeric summaries per pair and fingerprints.
+[`data/bet-encoding/d5/RESULTS.md`](https://github.com/jbr589/pokerlm/blob/main/data/bet-encoding/d5/RESULTS.md) gives
+the figures and the commands (`d5 population`, `d5 decide`, `d5 report`); they need the work directory of the run and the
+built corpus, which are not in the repository, so the committed `decision.json` and `report.json` can be read but not
+recomputed from a clone.
+
 ## What `make check` replays, and what it does not
 
 The gate reads **only `docs/*.md`**: not this README, not the measurement files under `data/`. What it prints is a count
@@ -218,10 +311,12 @@ of verified and skipped commands, and that count depends on which files are pres
 `python -m pokerlm check-docs` on a checkout that holds the reference checkpoint but no built corpus (80 `console`
 commands, 0 divergences), the claims of the repository fall into four groups:
 
-1. **Recomputed from committed journals, not replayed by the gate.** The figures of the measurement files under `data/`
-   are recomputed from the committed journals by separate commands that need no key and no network (`league --report
-   <dir>`, `league --verify-journals <dir>`, the report modules of `weightedit` and `exploit`). `make check` does not
-   run them, so a figure in those files could drift from its journal without the gate failing.
+1. **Recomputed from committed journals or committed JSON files, not replayed by the gate.** The figures of the
+   measurement files under `data/` are recomputed from the committed journals by separate commands that need no key and
+   no network (`league --report <dir>`, `league --verify-journals <dir>`, the report modules of `weightedit` and
+   `exploit`). The descriptive tables of `distill` are recomputed from committed JSON files, not from journals.
+   `make check` does not run any of them, so a figure in those files could drift from its journal or its JSON file
+   without the gate failing.
 2. **Replayed with the weights.** With `checkpoints/pokerlm-reference.pt` present, the gate verifies 45 commands; with
    `--skip-requires` (the `make check-ci` target) it verifies 21.
 3. **Skipped for lack of a published artefact**, each with an explicit `SKIP` line that does not fail the gate: 35
@@ -294,7 +389,8 @@ not in this repository; chapter 0 explains how to regenerate the training files.
 The reports and logs under `data/token-maxing/` (a league of remote language models against PokerLM and two free
 witnesses, a flush-targeted situation corpus), `data/claude-bench/` and `data/claude-bench-x/` (the Claude models above), `data/rule-bots/` (the rule-based
 opponents), `data/weight-edit/` (the weight-editing experiment), `data/exploit/` (the exploitation experiment),
-`data/acpc-overlap/` (the overlap between the splits) and
+`data/acpc-overlap/` (the overlap between the splits), `data/distill/` (the distillation experiment), `data/bench-hu-v1/`
+(the heads-up decision benchmark), `data/bet-encoding/` (the bet-encoding experiment) and
 `data/anti-flush-blindness/` are outputs of the commands recorded in
 their reports, with the exceptions stated there: some logs (for instance `data/token-maxing/PILOT-league.md`) come from a
 harness that is not versioned, as the report itself says. The language models' answers are third-party generated text.
@@ -321,6 +417,20 @@ harness that is not versioned, as the report itself says. The language models' a
   harmless. It tests the use of a sheet that is given, not the discovery of an unknown opponent. Its chronology (freeze,
   then holdout sheets, then measurement) is attested by the private forge only, and this repository carries no public
   timestamp of it.
+- The distillation experiment is one slice (turn and river, heads-up, 200 BB, pots of 20 to 80 BB), one tier of
+  training trees and three seeds; its `pass` is about imitating a solver whose ranges come from the reference model, not
+  about playing better (the league and the duels show no distinguishable difference). Its solver targets, the trained
+  weights and the league and loss-breakdown journals are not published, so the replay of the league and the reading of
+  the loss breakdown cannot be run from a clone.
+- For the distillation, the heads-up benchmark and the bet-size encoding, the chronology of the pre-registrations and
+  the tags or commits that their reports cite are attested by the private forge only: they are not in the public
+  history. What a clone can check are the recorded SHA-256 fingerprints (`frozen.toml`, the `*.sha256` files,
+  `manifest.json`), not the dates.
+- The heads-up decision benchmark is under-powered by design: an interval that contains 0 reads "no difference seen". Its
+  reserved test lot has no read of the reference, hence no paired gain per opponent.
+- The bet-encoding experiment is `indeterminate`: its instrument is mute on the strong witness, so it certifies neither
+  that collisions between bet amounts are harmless nor that they are costly; it covers turn and river facing a first bet
+  and nothing else.
 - **The reference checkpoint was trained on an ACPC split that shared deals between `train`, `val` and `test`.** The
   original split gave each file to a split on its own, but the files of one match number replay the same deals under
   every pairing, and the two directions of a match replay the same cards: 64.03 % of the validation deals and 61.15 % of

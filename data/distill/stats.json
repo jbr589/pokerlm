@@ -1,0 +1,73 @@
+{
+  "all_thresholds_met": true,
+  "collision_node_share": 0.0,
+  "collision_nodes": 0,
+  "items": 56320,
+  "items_by_category": {
+    "river|facing_bet|20-35": 745,
+    "river|facing_bet|35-55": 755,
+    "river|facing_bet|55-80": 1963,
+    "river|facing_raise|20-35": 0,
+    "river|facing_raise|35-55": 31,
+    "river|facing_raise|55-80": 52,
+    "river|opens|20-35": 3953,
+    "river|opens|35-55": 3420,
+    "river|opens|55-80": 7259,
+    "turn|facing_bet|20-35": 2127,
+    "turn|facing_bet|35-55": 2473,
+    "turn|facing_bet|55-80": 3708,
+    "turn|facing_raise|20-35": 0,
+    "turn|facing_raise|35-55": 142,
+    "turn|facing_raise|55-80": 132,
+    "turn|opens|20-35": 7805,
+    "turn|opens|35-55": 8598,
+    "turn|opens|55-80": 13157
+  },
+  "items_drawn": 57168,
+  "items_outside_legal": 0,
+  "items_unreplayable": 0,
+  "non_converged_share": 0.00832639467110741,
+  "non_converged_trees": 10,
+  "outside_legal_share": 0.0,
+  "overlap": {
+    "class_overlap": {
+      "T_V": 0,
+      "T_tier": 0,
+      "V_tier": 0
+    },
+    "flop_overlap": {
+      "V_T": 4,
+      "tier_T": 0,
+      "tier_V": 0
+    },
+    "stop": false,
+    "sub_board_sharing": {
+      "T": 133,
+      "V": 67,
+      "tier": 769
+    }
+  },
+  "prompt_collision_share": 0.0,
+  "prompt_collisions": 0,
+  "raise_convention_gap_max_bb": 1.4210854715202004e-14,
+  "river_items_dropped_by_anti_leak": 848,
+  "rounding_error": {
+    "max": 0.200961,
+    "median": 0.087175,
+    "n": 3057250,
+    "p95": 0.149425
+  },
+  "thresholds": {
+    "collision_node_share_le_2pct": true,
+    "no_overlap_stop": true,
+    "non_converged_share_le_5pct": true,
+    "outside_legal_share_le_2pct": true,
+    "prompt_collision_share_le_1pct": true
+  },
+  "tiers": [
+    "v",
+    "tr"
+  ],
+  "trees": 1201,
+  "window_nodes": 1398106
+}

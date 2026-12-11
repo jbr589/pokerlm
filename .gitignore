@@ -11,6 +11,9 @@ data/acpc/
 !data/rule-bots/**/*.jsonl
 !data/rule-bots-r2/**/*.jsonl
 !data/exploit/**/*.jsonl
+!data/distill/t-reads.jsonl
+!data/distill/bench-reads.jsonl
+!data/distill/runs/**/*.jsonl
 *.pt
 
 # Reference checkpoint (exported weights) and its training logs: published

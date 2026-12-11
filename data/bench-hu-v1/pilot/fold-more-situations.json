@@ -1,0 +1,159 @@
+{
+  "cells": {
+    "fold-more-1|bluff-hi": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5,
+      "versus_reference": {
+        "mean_d": 0.0,
+        "nonzero": 0,
+        "pairs": 1000,
+        "sd_d": 0.0
+      }
+    },
+    "fold-more-1|bluff-lo": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5,
+      "versus_reference": {
+        "mean_d": 0.0,
+        "nonzero": 0,
+        "pairs": 1000,
+        "sd_d": 0.0
+      }
+    },
+    "fold-more-1|maniac": {
+      "decisions": 18,
+      "lines": 2000,
+      "lines_with_it": 18,
+      "versus_reference": {
+        "mean_d": 0.0,
+        "nonzero": 0,
+        "pairs": 1000,
+        "sd_d": 0.0
+      }
+    },
+    "fold-more-1|tight-aggressive": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5,
+      "versus_reference": {
+        "mean_d": 0.0,
+        "nonzero": 0,
+        "pairs": 1000,
+        "sd_d": 0.0
+      }
+    },
+    "fold-more-2|bluff-hi": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5,
+      "versus_reference": {
+        "mean_d": -0.02,
+        "nonzero": 2,
+        "pairs": 1000,
+        "sd_d": 9.853765609993811
+      }
+    },
+    "fold-more-2|bluff-lo": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5,
+      "versus_reference": {
+        "mean_d": 0.1,
+        "nonzero": 2,
+        "pairs": 1000,
+        "sd_d": 7.499749745574598
+      }
+    },
+    "fold-more-2|maniac": {
+      "decisions": 18,
+      "lines": 2000,
+      "lines_with_it": 18,
+      "versus_reference": {
+        "mean_d": -0.1,
+        "nonzero": 10,
+        "pairs": 1000,
+        "sd_d": 17.52989724149281
+      }
+    },
+    "fold-more-2|tight-aggressive": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5,
+      "versus_reference": {
+        "mean_d": 0.1,
+        "nonzero": 2,
+        "pairs": 1000,
+        "sd_d": 7.499749745574598
+      }
+    },
+    "reference|bluff-hi": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5
+    },
+    "reference|bluff-lo": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5
+    },
+    "reference|maniac": {
+      "decisions": 18,
+      "lines": 2000,
+      "lines_with_it": 18
+    },
+    "reference|tight-aggressive": {
+      "decisions": 5,
+      "lines": 2000,
+      "lines_with_it": 5
+    }
+  },
+  "command": "python -m pokerlm.benchhu situations",
+  "deltas": [
+    0.46875,
+    3.75
+  ],
+  "duels": {
+    "fold-more-1": {
+      "delta": 0.46875,
+      "fold_more_seat": {
+        "biased_fold": 0,
+        "changed": 0,
+        "faced": 3,
+        "plain_fold": 0
+      },
+      "gain": 0.0,
+      "journal_pairs_tsv": "pilot-ref-fold-more-1",
+      "nonzero_pairs": 0,
+      "pairs": 1000,
+      "reference_seat": {
+        "faced": 3
+      },
+      "se": 0.0
+    },
+    "fold-more-2": {
+      "delta": 3.75,
+      "fold_more_seat": {
+        "biased_fold": 3,
+        "changed": 3,
+        "faced": 3,
+        "plain_fold": 0
+      },
+      "gain": 3.0,
+      "journal_pairs_tsv": "pilot-ref-fold-more-2",
+      "nonzero_pairs": 3,
+      "pairs": 1000,
+      "reference_seat": {
+        "faced": 3
+      },
+      "se": 9.031753571293482
+    }
+  },
+  "seeds": [
+    70000,
+    70999
+  ],
+  "situation": "preflop, facing a raise above 30 BB in total, f legal",
+  "version": 1
+}

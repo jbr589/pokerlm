@@ -1,0 +1,16 @@
+{
+  "arm": "student",
+  "device": "cuda",
+  "diverged": false,
+  "final_loss": 1.7995197792986488,
+  "seconds": 91.43929147720337,
+  "seed": 0,
+  "sha256": "07f39b26e58d86843ad39b8265e51c07e9766ce30094c7a6e054ab16dbe572b9",
+  "steps": 3000,
+  "tier": 1000,
+  "tokens": {
+    "anchor": 4046997,
+    "items": 8943465,
+    "replay": 4046997
+  }
+}

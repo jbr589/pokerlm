@@ -1,0 +1,25 @@
+# Decision table of the stage 0 of the heads-up decision benchmark (contract BC8). The a priori values were
+# written on 2026-12-10, before any development diagnostic was computed (see the commit history).
+# `[table]` is what `pokerlm.benchhu.decide.decide` reads (`decide.load_table`): the a priori values, moved
+# only by the ex-ante liveness rule (BJ10) on the development strata of `liveness.json`, before the tag
+# `bench-hu-protocol`. `[recalibration]` says which threshold moved.
+version = 1
+
+[a_priori]
+tau_d = 0.05
+tau_c = 0.3
+tau_r = 0.03
+tau_obj = 0.15
+noise_floor = 0.01
+
+[table]
+tau_d = 0.05
+tau_c = 0.2
+tau_r = 0.03
+tau_obj = 0.15
+
+[recalibration]
+d = "saturated"
+c_coverage = "alive, recalibrated"
+c_rounding = "mute"
+obj = "alive"

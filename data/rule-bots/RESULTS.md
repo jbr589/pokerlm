@@ -222,3 +222,20 @@ Changes of prose made in release 0.1.4 after an external review. No figure, inte
   two controls control; what the intervals, p-values and MDE are (and that no paired difference to a reference
   checkpoint exists here); the 14/52 bench does not predict these duels and does not test the legal-action layer; and the sensitivity to very
   large pots (a handful of big pairs), which was not checked.
+
+## Erratum (0.1.5)
+
+Change of prose made in release 0.1.5. No figure, interval, p-value, verdict, journal or `meta.json` was changed; the
+text above is left as it was written.
+
+- **Code fingerprint.** "Limits", "What `code_sha256` attests, and how to recompute it" says that the current code
+  prints `c5b5bca5ac7f489b13bf93a176fe4f949640ebc57af5030cf96d2dfce28ad018` and has not changed under
+  `pokerlm/league/` and `pokerlm/llm/` since the campaign. That holds for the tags `v0.1.3` and `v0.1.4`, whose code
+  is the code that wrote the five `meta.json` files, and no longer for the current code. The command now prints
+  `a7695756d4b648dbcf5c7365ae5f782c500a33c589f10c1208ebfc11266f5f1b` (recomputed for this release; pinned by
+  `tests/test_paired_report.py::test_the_hashed_code_keeps_its_attestations`). The only change under the hash is
+  `bootstrap_bb100_samples` in `pokerlm/league/report.py`, now drawn by batches from the same seeded generator to
+  bound memory: its samples are those of the one-shot draw, to the bit (`tests/test_league_bootstrap_batches.py`
+  compares them with the one-shot code kept as an oracle, with digests written by the earlier code, and with the pairs
+  of this directory; the `vs-pokerlm` report of these journals is unchanged). The journals keep the hash of the code
+  that wrote them, which is the code of the tag `v0.1.4`.

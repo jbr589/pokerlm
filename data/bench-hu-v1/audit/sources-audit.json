@@ -1,0 +1,103 @@
+{
+  "sources": [
+    {
+      "decision": "reserve-for-test",
+      "f1": {
+        "both_private_hands_present": 2338,
+        "file_hands": 3000,
+        "files_checked": 1,
+        "fold_ended": 2338,
+        "masked_private_hands": 0,
+        "method": "share of the hands ended by a fold whose two private hands are both present as `d dh` entries (method of the corpus documentation, checked on the 2009 corpus: 3 000 of 3 000 hands and 2 518 folds on one match file)",
+        "share": 1.0
+      },
+      "id": "phh-acpc-2014",
+      "license_version": "CC-BY-4.0, read in the API metadata of record 17136841 on 2026-12-09 and again on 2026-12-10 (version 1, record 13997158, and version 3, record 24632964, carry the same license; the upstream terms of the competition logs are not stated in the record)",
+      "notes": "Provisional decision was to-clarify until F1: F1 holds on the file read (every fold-ended hand shows both private hands), so the source is reserved for the test like 2016 and 2017. F1 is measured on ONE file per year: not a proof for the whole year.",
+      "provenance": "Annual Computer Poker Competition 2014, heads-up no-limit hold'em logs converted to the PHH format; announced 48,048,000 heads-up no-limit hands of which 24,024,000 unique (the files come in two copies suffixed 0 and 1: every deal is duplicated). Stacks 20 000 chips, blinds 50 / 100: 200 BB, the game of the corpus.",
+      "revision": "Zenodo record 17136841 (DOI 10.5281/zenodo.17136841), version 2 of the concept 10796885, published 2025-09-16",
+      "sample_mb": 0.09,
+      "separation_unit": "the deal: the two copies of a match file hold the same deals, so a split must be made by match index, never by line or by file copy; 3 000 hands per file",
+      "used_for_tuning": false
+    },
+    {
+      "decision": "reserve-for-test",
+      "f1": {
+        "both_private_hands_present": 2542,
+        "file_hands": 3000,
+        "files_checked": 1,
+        "fold_ended": 2542,
+        "masked_private_hands": 0,
+        "method": "share of the hands ended by a fold whose two private hands are both present as `d dh` entries (method of the corpus documentation, checked on the 2009 corpus: 3 000 of 3 000 hands and 2 518 folds on one match file)",
+        "share": 1.0
+      },
+      "id": "phh-acpc-2016",
+      "license_version": "CC-BY-4.0, read in the API metadata of record 17136841 on 2026-12-09 and again on 2026-12-10 (version 1, record 13997158, and version 3, record 24632964, carry the same license; the upstream terms of the competition logs are not stated in the record)",
+      "notes": "F1 holds on the file read. One file per year only.",
+      "provenance": "Annual Computer Poker Competition 2016, heads-up no-limit hold'em logs converted to the PHH format; announced 65,458,631 heads-up no-limit hands of which 16,965,000 unique (the files come in two copies suffixed 0 and 1: every deal is duplicated). Stacks 20 000 chips, blinds 50 / 100: 200 BB.",
+      "revision": "Zenodo record 17136841 (DOI 10.5281/zenodo.17136841), version 2 of the concept 10796885, published 2025-09-16",
+      "sample_mb": 0.08,
+      "separation_unit": "the deal: the two copies of a match file hold the same deals, so a split must be made by match index, never by line or by file copy; 3 000 hands per file",
+      "used_for_tuning": false
+    },
+    {
+      "decision": "reserve-for-test",
+      "f1": {
+        "both_private_hands_present": 2374,
+        "file_hands": 3000,
+        "files_checked": 1,
+        "fold_ended": 2374,
+        "masked_private_hands": 0,
+        "method": "share of the hands ended by a fold whose two private hands are both present as `d dh` entries (method of the corpus documentation, checked on the 2009 corpus: 3 000 of 3 000 hands and 2 518 folds on one match file)",
+        "share": 1.0
+      },
+      "id": "phh-acpc-2017",
+      "license_version": "CC-BY-4.0, read in the API metadata of record 17136841 on 2026-12-09 and again on 2026-12-10 (version 1, record 13997158, and version 3, record 24632964, carry the same license; the upstream terms of the competition logs are not stated in the record)",
+      "notes": "F1 holds on the file read. One file per year only. The same logs are re-published by the dataset jevonmao-nolimit-hu-2017 (see its entry).",
+      "provenance": "Annual Computer Poker Competition 2017, heads-up no-limit hold'em logs converted to the PHH format; announced 91,499,594 heads-up no-limit hands of which 45,750,000 unique (the files come in two copies suffixed 0 and 1: every deal is duplicated). Stacks 20 000 chips, blinds 50 / 100: 200 BB.",
+      "revision": "Zenodo record 17136841 (DOI 10.5281/zenodo.17136841), version 2 of the concept 10796885, published 2025-09-16",
+      "sample_mb": 0.09,
+      "separation_unit": "the deal: the two copies of a match file hold the same deals, so a split must be made by match index, never by line or by file copy; 3 000 hands per file",
+      "used_for_tuning": false
+    },
+    {
+      "decision": "duplicate",
+      "duplicate_of": "phh-acpc-2017",
+      "f1": {
+        "copies_suffixed_1_in_head": 0,
+        "examples_in_manifest_head": 34992247,
+        "files_in_manifest_head": 3273,
+        "hands_in_manifest_head": 9819000,
+        "method": "the 1 MiB head of the manifest read (3 273 files, 9 819 000 hands, 34 992 247 examples, 4 240 418 filtered); on the first file examples 10 748 = train_lines 10 521 + val_lines 227"
+      },
+      "id": "jevonmao-nolimit-hu-2017",
+      "license_version": "unspecified: the repository API gives license null and the repository has no dataset card at this revision; to clarify before any use",
+      "notes": "Duplicate of the ACPC 2017 source above (same competition files, one copy of each pair, filtered): nothing is gained over it, and it splits by line. The license has to be clarified before any use; the decision `duplicate` makes the question moot for v1.",
+      "provenance": "derived from the ACPC 2017 heads-up no-limit logs (competition files of the 2017 two-player no-limit series, copy `0` of each pair only: the config says dedup_pairs true), filtered (min_actions 4, require_flop true, min_stack_bb 50, drop_no_history true, bots allowed ASHE, Intermission, PPPIMC, PokerBot5 per the config key bot_allow) and written as training lines in 190 train shards and 4 validation shards (196 files, 0.75 GB)",
+      "revision": "ca19785bb6581e4cd71b1c31d05b4b6a0e92c983",
+      "sample_mb": 1.05,
+      "separation_unit": "the line, not the deal: the manifest counts examples per file and splits lines into train and validation with val_frac 0.02; no hand identifier is present, so a separation by deal is impossible from this dataset",
+      "used_for_tuning": false
+    },
+    {
+      "decision": "to-clarify",
+      "f1": {
+        "lines": 200,
+        "method": "convertibility on the first 100 lines of the preflop test file and the first 100 of the postflop test file",
+        "only_sb_bb_in_the_history_postflop": 17,
+        "only_sb_bb_in_the_history_preflop": 35,
+        "six_handed_header": 200,
+        "stack_100_chips": 200
+      },
+      "id": "pokerbench",
+      "license_version": "apache-2.0, read in the dataset card at this revision on 2026-12-10 (the top-level license field of the repository API is null)",
+      "notes": "Not convertible faithfully: all 200 lines read are 6-handed with 100-chip stacks, while the model was trained on heads-up 200 BB lines with no 6-max or 100 BB token. About a third of the preflop lines and a sixth of the postflop lines involve the blinds only, which is still a 100 BB game. The provisional decision (reserve for the test as an out-of-domain control) is not confirmed: to clarify, outside v1.",
+      "provenance": "natural-language prompts and labels for 6-handed no-limit hold'em decisions, 100 chips deep, 60 000 preflop and 500 000 postflop training examples plus 1 000 preflop and 10 000 postflop test examples (the card)",
+      "revision": "7ac61f961c81a50fc0f667820b2fb0e432dfec0d",
+      "sample_mb": 0.52,
+      "separation_unit": "the example (a prompt and its label); no hand identifier",
+      "used_for_tuning": false
+    }
+  ],
+  "transfer_mb": 6.38
+}

@@ -1,0 +1,13 @@
+{
+  "clusters": 67,
+  "cv_v": 0.26155999843006417,
+  "expected_clusters": 67,
+  "indeterminate": false,
+  "items": 9429,
+  "kl_reference_mean": 1.2944484114140618,
+  "kl_reference_per_cluster_mean": 1.2938133627734498,
+  "mde": 0.05562983220853102,
+  "n_t": 134,
+  "non_committing": true,
+  "r_min": 0.3
+}

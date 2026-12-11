@@ -1,0 +1,37 @@
+# Calibration of the distillation experiment: the reference alone, on V, before any training.
+# Computed mechanically by `python -m pokerlm.distill campaign calibrate` (formulas of the pre-registration).
+
+[provenance]
+preregistration_sha256 = "3c01043f05ebce5ba9f26721e6a2ff1d3133a3ba34562e3dce68b95966195ac1"
+reference_checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+manifest_sha256 = "e4a2d1d0ef98ad343a6de7424d12dc6e64438e89f320d21953912aa3db63ac8b"
+
+[power]
+kl_ref_v = 1.2944484096773656
+cv_v = 0.26156000018067244
+mde = 0.05562983258085876
+r_min = 0.3
+n_t = 134
+
+[margins]
+G0 = 0.05
+G0b = 0.05
+G1 = 0.02
+G2 = 0.05
+G9 = 0.05
+
+[se_ref]
+G0 = 0.01178634996716504
+G0b = 0.010230890685129453
+G1 = 0.0028442751261701935
+G2 = 0.0
+G9 = 0.0
+
+[g9]
+floor = 0.05
+
+[bench]
+# AMENDMENT-4: provenance of the decision bench. No margin or threshold lives here.
+bench_tag = "f665bbcf01fcf2b1e6efcd9a37d19cbf199b5fe9"
+manifest_sha256 = "a8f76b831dc39f1d7a2d003364a8e34fed9e24ad5ec70e16f35354ff390cf8d7"
+reference_follow_sha256 = "a1a087bd1f63912cebf6988f8c82fa3e3ef4b8ac93d3f5083fa09c7ea52bbb4d"

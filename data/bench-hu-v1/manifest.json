@@ -1,0 +1,94 @@
+{
+  "bots_params_sha256": "f151b0f53ef7715ead3d4a792d3fa579a6580004174d0ac46c31d32338a4ba93",
+  "code": {
+    "__init__.py": "bd3071b1bfdd54d2d7a45cc38381e34880931de48f2a5947ca230b636f3eeaff",
+    "__main__.py": "1379ac9b1316e1648005b229e11e041887451237c1151ddb40343407e3283604",
+    "bots.py": "1a39688ab968991f2780b6613e44fcd5b74c3669fbcdeac54cdb422d314e7b49",
+    "collide.py": "c8b28fc80f7d8b54029777953e49eb9e99c1a60d706d2cd0eea0b798131b9b02",
+    "decide.py": "eff61a909e3fe88f6d07f7bf71ba7505795696672e3c7ba3da2ffe1aff2684e6",
+    "diag.py": "0f1aabd3eea9b9fc73cfa5f2177bbe46dc088ecf2b83dc674147b935bc80145e",
+    "duelfig.py": "fb539493eea4d5a3fb7fa4c7f5a65e92bca2364768d7d11b8aff9030d9c44fcb",
+    "duels.py": "e080103c2f253d0b8198e07e86a371435399130152d0722edab00be4bfd15700",
+    "fidelity.py": "44d9549e4cb8cc230642d6230dcf4a99f1eadfa181ce5e85c9af7a843f00ef08",
+    "freeze.py": "f5930f668fa159461a649fe5e5b1f8bbcc2c64e247fb31f0686578e81c1ebd40",
+    "inventory.py": "cbce05ea8d10c3173bc21462e53ff5818f2c70b99393f12bff444a33ea6d1c1d",
+    "lots.py": "6ead80fab27e997cfa65756d46c7d6b254b24a53da1901c95b5ef6054af9742b",
+    "paired.py": "460d7e30790b0edf194165d05c220c0b87b43121e3f76c3153cebfe56a0fc9a8",
+    "reads.py": "6bcc46bf2b76108d1f5bb21f560be013a7b8a3538f0872febcb2909733c9daf9",
+    "replay.py": "c4c846c15664c2d8aca739dc6178afe58d08dc821441fd405ccbc36de5a1a54b",
+    "roots.py": "f5676a3cc1622da89e852a404109d501095aadd7ad7bfab91a116e652ffe4186",
+    "run.py": "8e8ee121dd9912a5939c7823897b57d8470c7c6b18319bd807107287d3b0e6cd",
+    "situations.py": "3646384eeb74dd94c216b9763b2df74abf01ef928d6d523e2b3b194a9e870237",
+    "sizes.py": "fb42eea4c284a72fe9b35e7c3015babeb6f4f60db5c5443c3ff3c218b4b1d455",
+    "sizing.py": "21ffe2763a1d6748368698acf09415cbd44160f8de31fc060550484c1ccb6053",
+    "stage0.py": "3252741cec68da31fe6f22c8145df94c6a1ac5507763899eb26a5db4c352859b",
+    "verify.py": "bb86c02575b6003c00b5281d3f0a3906ff3ecbedc44ba99204fae4532c48dd1a",
+    "witness.py": "02c3f421eb4e0b84c979295db905f8f7780e811052d499ecf74241bbf9673e09",
+    "witnesses.py": "f755ae5552fba80b473284bd31c62519128a9467a20fa74206fa6c8e5f63539c"
+  },
+  "constants": {
+    "BENCH_BOOT": 20270106,
+    "BENCH_DRAW": 20270108,
+    "BENCH_HASH": 20270107
+  },
+  "judges": {
+    "test_benchhu_amendment1.py": "169ada3aafceec5cacab816733a1ed9dcc7bff736e9a8c7616effafbe4c6c756",
+    "test_benchhu_collide.py": "199bce57f355465d6e7612673fa248fa1e659542fbf1d0c559fb7262d73b9732",
+    "test_benchhu_decide.py": "6b252c39cee56c1ca75510019435b1e20289879ab2b9ce903130410d38adf08f",
+    "test_benchhu_diag.py": "8a79d55dac2e08915936371c7c0dff9320ab671e2dccb720aefa3cc0bd8091fa",
+    "test_benchhu_duels.py": "7e66998498e1ac5fd275101f22d1db70f49be68365d227afd10929ef8da2aa94",
+    "test_benchhu_fidelity.py": "b76b95373e812f53f3411806d7bfbc0dad1255b8444941df63f7657455437cc5",
+    "test_benchhu_impl.py": "4bd581ef045fdd81b51a418dcc3cda3ad0b5f22003d21f649e1f9bd208996052",
+    "test_benchhu_lots.py": "6371aec2e955e616e257d1937d0e112b12877bd55a8c712bd6fd83a8895573b5",
+    "test_benchhu_paired.py": "c9ee3a3bc3099d871e468218dccb64bce150dabba9fe7e10b870a7afb592feb5",
+    "test_benchhu_phase4.py": "374051aeeab9535bf8009b4b5631dd85df247dfe880cff0dce64a3935555d97e",
+    "test_benchhu_reads.py": "a864fbe0d475cc27ed44e05ea3fb78eb6c3ff51e906d608de38e54dc3a54dc7c",
+    "test_benchhu_seeds.py": "fab5ebdaa8a2376d53927cee44e2292b4c5948b7228f1d37f1a93b21277088e8",
+    "test_benchhu_sizing.py": "65d97fc8fb447efcbc2ab662702e3fca9d3baa86b3bf77c48b36a73888a99475",
+    "test_benchhu_witness.py": "bbfca6ee7fa02f141c975bf04976aea6eca151159112d2bd8dc91ac22861dc40"
+  },
+  "protocol_files": {
+    "AMENDMENT-1.md": "fde5eb2dcc19f300f81922cc16d4a47d81aeebc2bb951553ea9c5db745b3ceed",
+    "DECISION-STAGE0.md": "189b672416afea808bd69fb7df67adc66063e5fbe2a9730099703c0b25aafdd3",
+    "PROTOCOL.md": "838c87d4173e1ea26d60dc92424405e4eb8a54a83aac3a06338df3d6b6ca3aff",
+    "audit/sources-audit.json": "1088b8424983c55bf2f491bd1ba5cfbdfa384ac6557faa7271a5085627765b43",
+    "decision-table.toml": "94ebcec63c15f934777a870201858cd58ea5d6dbf7d8a030152c9f860e1cb727",
+    "diagnostics/D1-acpc.json": "c0fc36951846f5e4b61f41b7b896bdabc7646bf73be0cd69f2db9f28812b176f",
+    "diagnostics/D1-duel.json": "53f8c1c62e67360daead26d2f02fdc27eda70c6f445d09e14b815e668a342851",
+    "diagnostics/D2.json": "2d8ad49da6c69318051fcca6fa2c474ca8b5d61fa02f585529e3e9574836f765",
+    "diagnostics/D4.json": "343b2b4a011060cca06f5eafb62a1fc249cee47b7211606c55a6cd77386f25b2",
+    "diagnostics/coverage.json": "86a19e262821911083ce70cf74ef78a24c1e2b88379c5150fec52725b3b53926",
+    "inventory.json": "92bc4a5535815629357918df6369afb7874cc1b13a0d3bc1609432cfcdb62092",
+    "liveness.json": "fc9d6f7ab34ef31dc504596ee869d696a37b8f3505242ab51ec58577a36d12ab",
+    "protocol.toml": "fbf53921e7118ea2527a8e63ec3bc6f3d10695b15252449f158109dc4fd4e377",
+    "roots-manifest.json": "c84afac22a67c661f1637e03ec0ee1e1d532ab39588ad0dc3d21cb63eb505279",
+    "sizes.toml": "0067d0be8dc25a300b78aefb70a34cb29ff00eeca0a489e84916f48cc939bd28"
+  },
+  "ranges": {
+    "follow": [
+      71000,
+      79999
+    ],
+    "follow-ext": [
+      200000,
+      329999
+    ],
+    "pilot": [
+      70000,
+      70999
+    ],
+    "spare": [
+      170000,
+      179999
+    ],
+    "test": [
+      160000,
+      169999
+    ],
+    "test-ext": [
+      400000,
+      529999
+    ]
+  },
+  "version": 1
+}

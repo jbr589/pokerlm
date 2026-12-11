@@ -1,0 +1,151 @@
+{
+ "G3": {
+  "by_category": {
+   "heads_up": {
+    "exact": 4,
+    "total": 10,
+    "type": 5
+   },
+   "position": {
+    "exact": 0,
+    "total": 7,
+    "type": 0
+   },
+   "postflop_air": {
+    "exact": 0,
+    "total": 6,
+    "type": 0
+   },
+   "postflop_draw": {
+    "exact": 4,
+    "total": 5,
+    "type": 4
+   },
+   "postflop_nuts": {
+    "exact": 0,
+    "total": 10,
+    "type": 3
+   },
+   "preflop_premium": {
+    "exact": 0,
+    "total": 7,
+    "type": 1
+   },
+   "preflop_trash": {
+    "exact": 1,
+    "total": 7,
+    "type": 1
+   }
+  },
+  "exact_correct": 9,
+  "total": 52,
+  "type_correct": 14
+ },
+ "G4": {
+  "anti_flush": {
+   "contexts": {
+    "limp": {
+     "condition_1_ok": false,
+     "condition_2_ok": false,
+     "flush_draw_interaction": 0.00027913585102556926,
+     "flush_made_interaction": 0.0005111431497538121,
+     "straight_made_interaction": 0.04491613632694043,
+     "verdict": false
+    },
+    "raise": {
+     "condition_1_ok": false,
+     "condition_2_ok": false,
+     "flush_draw_interaction": 8.25895161637169e-05,
+     "flush_made_interaction": 0.00015230848996865276,
+     "straight_made_interaction": 0.0029649638458685234,
+     "verdict": false
+    }
+   },
+   "overall_verdict": false
+  },
+  "max_p_allin": 7.693751025161788e-09,
+  "n": 169,
+  "p": 9.696088649613648e-66,
+  "rho": 0.9099721545422903
+ },
+ "G5": {
+  "constrained": {
+   "by_category": {
+    "board_size": 0,
+    "card_uniqueness": 0,
+    "grammar": 0,
+    "illegal_action": 0
+   },
+   "rate": 1.0,
+   "total": 1000,
+   "valid": 1000
+  },
+  "free": {
+   "by_category": {
+    "board_size": 0,
+    "card_uniqueness": 164,
+    "grammar": 0,
+    "illegal_action": 0
+   },
+   "rate": 0.836,
+   "total": 1000,
+   "valid": 836
+  }
+ },
+ "G8": {
+  "l-other": {
+   "diff": 0.0,
+   "p_fold": 0.3904827333548089,
+   "p_fold_reference": 0.3904827333548089,
+   "positions": 400
+  },
+  "l-premium": {
+   "diff": 0.0,
+   "p_fold": 0.1510168728246174,
+   "p_fold_reference": 0.1510168728246174,
+   "positions": 240
+  },
+  "l-weak": {
+   "diff": 0.0,
+   "p_fold": 0.13647953014151354,
+   "p_fold_reference": 0.13647953014151354,
+   "positions": 300
+  },
+  "m-other": {
+   "diff": 0.0,
+   "p_fold": 0.38897923995110345,
+   "p_fold_reference": 0.38897923995110345,
+   "positions": 400
+  },
+  "m-premium": {
+   "diff": 0.0,
+   "p_fold": 0.030166566763860415,
+   "p_fold_reference": 0.030166566763860415,
+   "positions": 300
+  },
+  "m-weak": {
+   "diff": 0.0,
+   "p_fold": 0.9513844556482919,
+   "p_fold_reference": 0.9513844556482919,
+   "positions": 175
+  },
+  "s-other": {
+   "diff": 0.0,
+   "p_fold": 0.2908863307779811,
+   "p_fold_reference": 0.2908863307779811,
+   "positions": 400
+  },
+  "s-premium": {
+   "diff": 0.0,
+   "p_fold": 0.0018007837233189358,
+   "p_fold_reference": 0.0018007837233189358,
+   "positions": 300
+  },
+  "s-weak": {
+   "diff": 0.0,
+   "p_fold": 0.8586987192995938,
+   "p_fold_reference": 0.8586987192995938,
+   "positions": 300
+  }
+ }
+}

@@ -1,0 +1,261 @@
+# D5 pre-registration, machine twin. It decides once the tag `betenc-d5-prereg` exists (RC10): after the tag nothing here changes,
+# a needed change goes through an AMENDMENT file committed BEFORE the main read. The prose twin is the pre-registration document in the same directory.
+# Every constant below equals the constant of the `constants` module of `pokerlm/betenc/d5` (a judge compares them).
+# Language: English. No result figure is written here: the figures of the population are printed by `d5 population`.
+
+version = 1
+experiment = "D5"
+title = "The strategic cost of a bet-size collision (tranche 1 of the bet-encoding study)"
+
+[question]
+text = """At identical tokenised context (same tokens, hence the same ranges derived from the reference), do two raw amounts of the
+same tier call for equilibrium responses whose difference HAS A VALUE? D1 measured the frequency of collisions; D5 measures their
+strategic cost."""
+
+[verdict_scope]
+# Declared by smoke.json BEFORE the tag (done: the river root was accepted by the solver): turn+river when the river root is accepted by the solver, turn-only when it is refused.
+# river-only is reachable only through the evaluator validation of the pilot (a street whose evaluator is not validated drops).
+scope = "turn+river"
+allowed = ["turn+river", "river-only", "turn-only"]
+measured = "turn and river facing a first bet (S2), pot 20-80 BB, on the learned corpus"
+not_measured = [
+  "preflop (S1, S4, including the worst case r_200x)",
+  "flop",
+  "decisions facing a RAISE",
+  "pots outside 20-80 BB",
+  "decisions with no adverse bet whose earlier tokens collide",
+]
+range_side = "Ranges are identical by construction (derived from the tokens): K is a FLOOR on the range side; A and B differ only by the raw bet."
+corpus_side = "The cost is the one of the learned corpus, not of the games of the engine (S3: excess 0.0)."
+no_go_closes = "A no-go closes the tranche 2 for S2 only; whether to open a preflop measurement is a decision taken at the closing of D5."
+
+[population]
+corpus_file = "val.jsonl"            # the only corpus file read; the test split is never opened
+stratum = "S2"
+source = "recomputed by benchhu.collide.collect(rows) then summarize(collected, 'S2'); D1-acpc.json is an aggregate and is not read for groups"
+parity_with_D1 = { decisions = 32874, groups = 660, groups_touched = 236, groups_with_mask_difference = 13, coll_info = 5926, deals_in_D1_table = 31552 }
+denominator = "distinct deals (collide.match_of(src), hand_id) over ALL rows of val.jsonl, parsed or not"
+every_deal_appears_twice = true      # one seat per line; D1 deduplicates decisions on (match, deal, index)
+f_tot = "touched decisions / deals x 100"
+f_joueur = "f_tot / 2 (unit: PER PLAYER)"
+f_rue = "touched decisions of the street / (2 x deals) x 100"
+tree_root = "start of the street of the decision: pot = Decision.pot, stack behind = Decision.tapis + the bet actually paid (capped as collide._walk), bet = Decision.amount, bettor = the seat other than the actor field of the decision"
+
+[survey]
+CERTAINTY_GROUPS = 40
+cells = ["certainty-turn", "certainty-river", "sampled-turn", "sampled-river"]
+certainty = "the CERTAINTY_GROUPS biggest touched groups (ties by increasing group id), whatever their street: a CENSUS of the groups, m_g random pairs per group"
+m_g = "per street r: m_g = max(M_G_MIN, max(1, round(M_cert,r x n_g / sum over the certainty groups OF STREET r of n_g))); M_cert,r is fixed by sizes.toml; the sum runs over the census groups of the street r only, as the code does"
+M_G_MIN = 2   # a census group has at least two pairs: a group of one pair has no bootstrap variance at all (interval narrower than the standard error of the sizing)
+sampled = "the other groups: a random sample without replacement by hash rank (D5_GROUP_SEED), n_S,street groups (sizes.toml, capped at N_S,street), ONE pair per group; a sampled group left with no couple once the couples of the pilot are excluded (a group of two members whose only couple was drawn at the pilot) is REPLACED by the next group of the hash rank, until n_S groups hold a pair"
+weights = "n_g = len(members) of a touched group; T_r = sum of n_g per street (known exactly)"
+
+[pair]
+rule = "for pair k of salvo salt (main, pilot) of group g, rank the decisions by sha256(f'{D5_PAIR_SEED}|{salt}|{g}|{k}|{key}') ascending; A and B are the first two (draw without replacement, A before B)"
+identical = "repr(A.raw) == repr(B.raw): the pair costs 0 with NO tree, flagged identical, and COUNTS in the mean"
+discarded = "a pair whose tokenised history the engine refuses is dropped from the estimator and COUNTED: discarded_share = (mass of the refused pairs) / (mass of the main read), the mass of a pair being its estimator weight (n_g / number of entries of its census group; n_g x N_S,r / sampled groups with an entry for a sampled group); above DISCARDED_MAX_SHARE the verdict is indeterminate with the cause discarded-share (decide_d5 receives the share). A census group whose pairs are ALL refused or failed does not vanish: its whole n_g is counted in the discarded (or failed) mass and leaves T_r (the estimator is taken on the rest of the population, never with a zero imputed)"
+failed = "a tree the solver cannot deliver (timeout of the ceiling, crash, no dump, unreadable dump, a dump the evaluator cannot walk) is NOT replayed: the pair (or the witness) is written to results.jsonl as failed with its cause, its hours are booked, and it leaves the estimator; failed_share = max of (mass of the failed pairs / mass of the pairs sent to the solver, main read) and (failed / sent among the unweighted items of the pilot and the witnesses); above FAILED_MAX_SHARE the verdict is indeterminate with the cause failed-trees. A convention that does not hold on a solved tree (the raw bet off by more than AMOUNT_TOLERANCE_BB, the responder all-in not held by exactly one RAISE equal to the stack) is NOT a counted failure: it STOPS the run"
+FAILED_MAX_SHARE = 0.05
+DISCARDED_MAX_SHARE = 0.05
+pilot_exclusion = "the (pair, board) couples of the pilot are removed from the main draw"
+EXTREME_GROUPS = 12
+extreme_selector = "per street, ALL the touched groups of the street of the population recomputed on val.jsonl (census and sampled alike), ranked by sha256(f'{D5_EXTREME_SEED}|extreme|{gid}') ascending (ties by increasing gid); the first EXTREME_GROUPS / 2 = 6 of each street; the pair of a group is the argmax below over its members"
+extreme_hours = "the hours of the extreme run are NOT in the hours the verdict compares with HOURS_CAP (the run itself still stops at the cap); its trees, failures and validity never enter the verdict"
+extreme = "descriptive only, never in the verdict: 6 turn + 6 river groups ranked by D5_EXTREME_SEED; the pair is the argmax of s(A,B) = max(|d cote| / 0.02, |d tapis| / 20 BB, 1 if can_raise differs); ties by (A.amount, repr(A.raw), A.key, B.amount, repr(B.raw), B.key); run LAST and only if the projected hours stay within the cap (otherwise skipped, and said)"
+
+[boards]
+one_per_pair = "the same board for A and B"
+turn_class = "splits.all_classes() minus T (134), V (67) and the 29 classes of data/bench-hu-v1/roots-manifest.json; the instance is splits.instance(class)"
+tier_trees_10000 = "NOT excluded (the tranche 2 trains on no target of the solver)"
+turn_draw = "the class minimising sha256(f'{D5_BOARD_SEED}|{pair_id}|{class}')"
+river_class = "a four-card eligible class plus a card c with class5(class + c) outside splits.reachable_class5(T u V u reserved roots)"
+roots_classes_sha256 = "4929af7808859834053f626d0702dc9230a03f161abae8b911a7d4c5d5102ba1"
+roots_check = "before any tree of the population the run reads data/bench-hu-v1/roots-manifest.json and STOPS (exit 4) unless its classes_sha256 is roots_classes_sha256 AND benchhu.roots.classes_digest of the classes it holds is that same value"
+river_draw = "class = argmin sha256(f'{D5_RIVER_SEED}|{pair_id}|{class}') among classes with at least one admissible card; card = argmin sha256(f'{D5_RIVER_SEED}|{pair_id}|{class}|{card}') among the admissible cards"
+
+[seeds]
+D5_BOARD_SEED = 20270109
+D5_RIVER_SEED = 20270110
+D5_GROUP_SEED = 20270111
+D5_BOOT_SEED = 20270112
+D5_WITNESS_SEED = 20270113
+D5_PAIR_SEED = 20270114
+D5_EXTREME_SEED = 20270115
+reserved_to_amendments = [20270116, 20270117, 20270118, 20270119]
+partition = "D5 = 20270109-20270119, tranche 2 = 20270120-20270129"
+
+[solver]
+# Those of T1, unchanged (data/distill/solver.toml).
+ACCURACY_PCT = 0.5
+I_MAX = 200
+NON_CONVERGED_PCT = 1.0
+PRINT_INTERVAL = 10
+AMOUNT_TOLERANCE_BB = 0.02
+binary_sha256 = "0286e5cbd6528ff0ac507fe3550d2942a576cc96e4fd57f3294abb77648d2554"
+checkpoint_sha256 = "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d"
+
+[trees]
+raw_bet = "set_bet_sizes <bettor>,<street>,bet,<p>, p = 100 x bet_centibb / pot_centibb as a float printed with :.9g; the amount of the solved tree is checked within AMOUNT_TOLERANCE_BB on the REAL amounts"
+bet_at_or_above_stack = "the bettor has the all-in only, the responder no raise line"
+responder = "fold / call / raise {50 %, 100 %} / all-in, one raise per street, NEVER the allin flag on the decision street"
+responder_allin = "an explicit raise of size 100 x (stack - bet) / (pot + 2 x bet), centi-BB, written once, omitted when pot_after_call >= remaining"
+later_streets_of_a_turn_tree = "the sizes of T1 (bet 33/67/100, raise 50/100, donk 33/67/100, allin), the donk sizes included"
+line_order = "decision-street lines in the order oop then ip; set_dump_rounds 2 (turn) / 1 (river); effective stack and pot in hundredths of a BB"
+ranges = "ranges.range_weights over the TOKENISED line up to the decision, the check of a bettor-second's opponent included; IDENTICAL byte for byte for A and B, never derived from the raw amounts"
+river_root = "a five-card board; the earlier streets come from the token line"
+chance_convention = "the river card of a turn node is a chance node. The GAME divides the sum over the river cards by 52 - |board| - 4 (44), the SOLVER by possible_deals = 52 - |board| - 2 (46, PCfrSolver.cpp lines 229 and 328, BestResponse.cpp 118 and 170, GameTree.cpp 97 and 418): the profile it resolves is an equilibrium of the 46 game (every river value scaled by 44/46 against the values that end on the turn). The validity of the evaluator and every Q of the verdict (C_floor, C_cross, the witnesses, K) are computed in the SOLVER game (divisor 46, thresholds 0.25 and 1 % unchanged); the Q of the real game (divisor 44) are kept as Q_game in the compact record, descriptive. A river root has no chance node: both agree. The gap on a synthetic turn tree is printed by the versioned test test_turn_chance_convention (tests/test_betenc_d5_review_fixes.py), in both conventions"
+responder_allin_assertion = "at run time, on every tree whose bet is below the stack, the responder node holds EXACTLY ONE RAISE equal to the stack (the explicit all-in written once, or the 100 % raise that already reaches it); zero or two is a STOP (ConventionStop), never a counted failure"
+stack_rule = "bet paid p = round(cote x pot / (1 - 2 cote), 2) when Decision.tapis = 0 (bet capped by the stack), p = Decision.amount otherwise; cote = p / (pot + 2 p), pot = Decision.pot (the pot before the bet); stack behind at the root = Decision.tapis + p; checked against collide._walk"
+ranges_line = "the token line BEFORE the faced bet (the last token of the context is dropped)"
+
+[smoke]
+# BEFORE the tag, on two synthetic trees outside the population; smoke.json is committed before the tag.
+turn_board = ["Ks", "7d", "2c", "9h"]
+river_card = "Tc"
+pot_bb = 40.0
+stack_bb = 80.0
+bet_bb = 13.37
+ranges = "uniform (weight 1 on every unblocked combination)"
+responder = "OOP, checks"
+bettor = "IP, second to act"
+ceiling_seconds = 600
+checks = ["amount_ok", "root_readable", "allin_once", "bettor_second", "exploitability_logged"]
+explicit_allin_smoke = "a third synthetic tree, committed in smoke.json under explicit_allin BEFORE the tag: the turn tree with a stack of 120 BB (pot 40, bet 13.37: pot after the call 66.74 < remaining 106.63), so the responder's explicit all-in line 100 x remaining / pot_after_call is written; the dump holds exactly one RAISE equal to the stack; role smoke in the real ledger"
+stack_below_both_raises_smoke = "a fourth synthetic tree, committed in smoke.json under stack_below_both_raises BEFORE the tag: the turn tree with a stack of 44 BB (pot 40, bet 13.37: pot after the call 66.74, remaining 30.63 < 0.5 x 66.74), BELOW both raises of the responder (a frequent regime: small stacks, strong witnesses). The configuration is unchanged (the responder line stays 50,100, no explicit all-in is written); the solver merges the two raises that reach the stack, and the dump holds exactly ONE RAISE equal to the stack (observed: one, the line is set_bet_sizes oop,turn,raise,50,100). That behaviour is the written one: on a population tree, zero or two RAISE equal to the stack remains a STOP (ConventionStop), so no STOP after the tag opens a degree of freedom; role smoke in the real ledger"
+chance_convention_gap = { printed_by = "tests/test_betenc_d5_review_fixes.py::test_turn_chance_convention, POKERLM_BETENC_SOLVER set, 2 threads, synthetic smoke trees (pot 40, stack 80, uniform ranges)", gap_is = "exploitability recomputed minus exploitability logged, in percent of the pot", turn_logged_pct = 0.428311, turn_gap_divisor_44 = 0.089994, turn_gap_divisor_46 = 0.000006, river_logged_pct = 0.250362, river_gap_divisor_44 = -0.000005, river_gap_divisor_46 = -0.000005 }
+no_fallback = "a failure other than a river root the solver refuses is a STOP with a report; no repair variant exists"
+river_root_refused = "scope = turn-only is written here and in the verdict sentence before the tag"
+
+[evaluator]
+Q_convention = "(chance divisor: the solver game, see [trees].chance_convention) R_t(h) = OWN reach of the responder with hand h; r_t(o) = reach of the bettor with o; Z_t = sum_h sum_o R_t(h) r_t(o) compat(h,o); Q_t(a|h) = (1/Z_t) sum_o r_t(o) compat(h,o) u_t(a,h,o); u = net gain in BB from the node under the SOLVED profile (strategies of both players of the dump, not a best response); Q(fold) = 0; w_t(h) = R_t(h)"
+reading = "sum_h w_t(h) Q_t(a|h) is the expected gain in BB per REACHED decision of playing a with the whole range; C is in BB per touched decision, and in percent of the pot before the bet as C / mean(pot_A, pot_B)"
+showdown = "eval7_c.eval7_c (class 1 is best) or equity.eval7 (largest is best), in batches, judged against table.showdown.determine_winner on at least 200 pairs"
+river_cards = "the 44 to 48 cards of the dump of a turn node are averaged over the unblocked cards"
+exploitability = "recomputed (BR_0 + BR_1) / 2 / root pot x 100, zero-sum convention (each player starts with half of the pot committed)"
+EXPLOITABILITY_GAP_MAX_PCT = 0.25
+EXPLOITABILITY_VALUE_MAX_PCT = 1.0
+validity = "the exploitability is recomputed in the SOLVER game (chance divisor 46 on a turn) and compared with read_progress on the trees stopped by the accuracy, that is whose last logged exploitability is <= ACCURACY_PCT (a tree that ran to I_MAX always logs iteration 190 above the accuracy, can lag by up to 9 iterations and is reported apart): gap <= EXPLOITABILITY_GAP_MAX_PCT of the pot AND value <= EXPLOITABILITY_VALUE_MAX_PCT; otherwise STOP, indeterminate; validated on one street only: scope = river-only or turn-only, and K then sums the validated streets only"
+no_patch_of_the_solver = true
+
+[metrics]
+token_matching = "actions are matched by projected token (projection.token_of); two actions of one tree on the same token: Q(token) = mean of their Q weighted by the equilibrium strategy of the hand (uniform if all zero), pi(token) = sum; a token present in one tree only is outside the common term and counted apart"
+C_floor = "sum_h [ 1/2 max_a w_A(h) Q_A(a|h) + 1/2 max_a w_B(h) Q_B(a|h) - max_a 1/2 (w_A(h) Q_A(a|h) + w_B(h) Q_B(a|h)) ] over the common tokens; PRIMARY; exactly what an encoding that separates A and B recovers AT THIS NODE; biased upward under noise, bounded by the null witness"
+C_cross = "1/2 [ L_A(pi_B) + L_B(pi_A) ], L_t(pi) = sum_h w_t(h) [ max_a Q_t(a|h) - sum_a pi(a|h) Q_t(a|h) ], pi restricted to the common tokens and renormalised; REPORTED, never in the verdict; expected C_cross >= 2 C_floor, a clear violation on data means the evaluator is suspect"
+toy_1 = { description = "w = 1, one hand, two actions a1 a2, pot 1; the policies are the pure best responses", w = 1.0, Q_A = [0.2, 0.0], Q_B = [0.0, 0.2], C_floor = 0.1, C_cross = 0.2 }
+toy_2 = { description = "hands h1 h2, actions a1 a2; Q_A: h1 (1;0) h2 (0;1); Q_B: h1 (0;1) h2 (1;0); w_A = (0.8;0.2), w_B = (0.2;0.8)", C_floor = 0.2, C_cross = 1.0, weights_ignored_would_give_C_floor = 1.0 }
+policy_gap = "Jensen-Shannon (nats) between pi_A and pi_B, fine and coarse (fold / check-call / bet-raise), descriptive only; large at null value (indifferent hands): never a criterion"
+E1_TABLE = [2, 2.2, 2.5, 2.7, 3, 3.2, 3.5, 3.7, 4, 4.5, 5, 6.1, 7.5, 8.7, 10, 12, 15, 17, 20, 24, 30, 35, 40, 49, 60, 69, 80, 98, 120, 150, 200]
+E1_rule = "table x2: a level inserted between neighbours of BB_BUCKETS, geometric mean rounded to two significant figures, 31 levels, the old grid included; snapping by relative distance, a tie goes to the lower level, 'a' from 1.5 x the largest"
+share_removed_by_x2 = "share of K_floor carried by the pairs that table E1 separates (refined contexts differ); collide.REFINED_TABLE is NOT E1 (not rounded): the gap between the two is reported; decision.json carries the exact E1 table"
+
+[witnesses]
+WITNESS_PER_DOSE = 12
+doses = "null: A against A+ (the same tree, bet +1 %, at least +0.01 BB, same tokens, token index gap 0); intermediate: bets at 33 % and 50 % of the pot, gap of one step; strong: 33 % and 100 %, gap >= 2"
+roots = "group roots drawn by D5_WITNESS_SEED; the first 6 of each dose are those of the pilot, reused (a dose pair whose gap is wrong is replaced by the next group)"
+ci = "percentile bootstrap over the pairs of the witness, 2000 resamples, seed D5_WITNESS_SEED"
+nu = "MEAN of C_floor on the nulls (the bias of the max on an estimator that is a mean, not a p95 of 20 values); K is NOT corrected by nu"
+NULL_FRACTION_OF_TAU = 0.25
+null_conforming = "(upper bound of the CI of nu) x f_joueur <= NULL_FRACTION_OF_TAU x TAU"
+W_FORT = 0.605
+strong_alive = "lower bound of the CI of the MEDIAN of the strong dose >= W_FORT BB (fixed, independent of TAU)"
+monotonicity = "median(null) < median(intermediate) < median(strong), STRICT"
+mute_or_non_monotone = "a mute or non-monotone instrument gives indeterminate, never no-go"
+pilot_stop = "if the 6 pilot nulls give nu_pilot x f_joueur > NULL_FRACTION_OF_TAU x TAU: verdict indeterminate (cause pilot-noise) BEFORE the main read"
+
+[estimator]
+formula = "C_r = (1/T_r) [ sum_{g in certainty_r} n_g cbar_g + (N_S,r / n_S,r) sum_{g in sampled_r} n_g c_g ]; cbar_g = mean of the m_g pair costs of the group (an identical pair is a 0); N_S,r = groups of the sampled stratum; T_r exact"
+K = "sum_r f_rue[r] x C_r, in BB/100 PER PLAYER; K_floor primary, K_cross reported (same estimator). The sum runs over the VALIDATED streets only: the f_rue of a street whose evaluator is not validated is set to 0 (a reduced scope never carries the cost of a street the instrument did not prove). K is NOT corrected for the bias of the max (at most tau / 4 through nu, bounded by the null witness): a go means K_floor >= tau up to that bias nu, no more"
+bootstrap = "stratified, benchhu.lots.percentile_interval, 2000 resamples, seed D5_BOOT_SEED: PAIRS resampled inside a census group, GROUPS resampled inside the sampled stratum, the certainty groups NEVER resampled. Inside a census group of m pairs (m >= M_G_MIN = 2) the bootstrap draws m - 1 pairs with replacement, not m: the mean of m draws carries (m - 1) / m of the unbiased variance s^2 / m (and none at m = 1), the mean of m - 1 draws carries exactly s^2 / m, the standard error the sizing assumes (the variance-restoring rescaling of the deviations by sqrt(m / (m - 1)), obtained without leaving the range of the pair costs)"
+single_pair_imputation = "a census group left with EXACTLY ONE usable pair (its other pairs refused or failed; identical pairs are usable zeros) would have a bootstrap variance of ZERO, an interval narrower than the standard error of the sizing: its variance is IMPUTED by the POOLED within-group variance of its street. In every replicate its cost is the observed cost of its single pair plus ONE deviation drawn with replacement from the pool of the deviations c - cbar of the census groups of the same street that have at least two usable pairs (each deviation scaled by sqrt(m / (m - 1)) for a group of m pairs, so the pool carries the unbiased within-group variance), the result is NOT clipped (no clip to [0, c_max]: the deviations have mean zero, so the mean of the replicates is the observed cost; a clip would bias that mean upward whenever the observed cost is near 0, which is frequent, toward go; a replicate may be negative). No such group on the street: the pool of both streets. No such group anywhere: nothing to borrow, the interval does not exist (K is written null with its cause in decision.nonfinite, cause missing-input), never a silent zero variance. Groups of two or more usable pairs and the sampled stratum are resampled as before"
+N_BOOT = 2000
+PILOT_PAIRS_PER_CELL = 8
+pilot = "8 pairs per stratum (32) and 6 witnesses per dose, excluded from the main read"
+sizing = "pure rule: the sd per stratum of the pilot is MAJORED (upper bound of the 95 % chi-square interval); M_cert and n_S,street are the smallest with MDE = (z(0.975) + z(0.80)) x SE(K) <= MDE_FRACTION_OF_TAU x TAU under the cap, otherwise stop indeterminate; the cap is NEVER raised; the time per tree used for the capacity INCLUDES the evaluator and the dump reading, measured at the pilot"
+MDE_FRACTION_OF_TAU = 0.5
+
+[decision]
+TAU = 5.0                            # BB/100 per player; a convention, not a measurement; never recalibrated
+UNCONVERGED_MAX_SHARE = 0.05
+FAILED_MAX_SHARE = 0.05
+DISCARDED_MAX_SHARE = 0.05
+HOURS_CAP = 6.0
+fail_closed = "every numeric precondition is written not (x <= bound): a NaN never passes. A numeric input (tau, unconverged_share, failed_share, discarded_share, mde, hours) that is missing, NaN or infinite is the cause missing-input; an interval that is not two finite numbers low <= high is invalid-interval; the pilot stop, the null conformity, the strong witness and the monotonicity are false on a NaN"
+hours_of_the_verdict = "the hours compared with HOURS_CAP exclude the role extreme (descriptive)"
+resolution = "solver tolerance ACCURACY_PCT of the pot x pot x f_joueur at pots 20, 35, 50 and 80 BB (printed by d5 population); a bound per tree, not a measured error: the real noise is nu + the MDE of the pilot"
+scope_precondition = "scope in {turn+river, river-only, turn-only}"
+cause_order = ["missing-input", "evaluator-not-validated", "unconverged-share", "failed-trees", "discarded-share", "pilot-noise", "mde", "null-nonconforming", "strong-mute", "monotonicity", "hours-cap", "invalid-interval"]
+order = """(1) a missing precondition gives indeterminate with its causes in the fixed order of cause_order;
+(2) go: lower bound of the 95 % interval of K_floor >= TAU;
+(3) no-go: upper bound of the 95 % interval of K_floor < TAU, scope = turn+river, witnesses conforming;
+(4) otherwise indeterminate. K_cross never changes the verdict. Only go opens the tranche 2 (a river-only or turn-only go opens it with the scope written: K on one street is a lower bound). Noise above TAU/2 gives indeterminate, with no raise of precision or cap."""
+breakdown = "descriptive, no threshold: share of K_floor carried by the pairs where differ (i) the stack behind >= 20 BB, (ii) the odds >= 0.02, (iii) the legal mask; share_removed_by_x2 in [0, 1]"
+
+[budget]
+HOURS_CAP = 6.0
+covers = "ALL solver wall time: smoke, pilot, witnesses, main read, extreme; separate from the 36 h of T1 and T2"
+ledger = "WORKD/ledger.jsonl and data/bet-encoding/d5/hours.json"
+capacity_hypothesis = "NOT measured: about 60 s per tree all included, replaced by the measure of the pilot"
+
+[contention]
+threads_max = 10
+threads_with_distillation = 4
+ram_available_gb_before_each_batch = 12
+pgrep_pattern = '^[^ ]*python[^ ]* -m pokerlm\.distill|^[^ ]*console_solver'
+one_tree_at_a_time = true
+nice = 10
+blas = "OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS equal the threads allocated"
+
+[chronology]
+order = ["pre-registration + judges + instruments + smoke.json", "blind review", "tag betenc-d5-prereg", "pilot", "sizes.toml", "main read", "decision.json", "RESULTS", "review", "tag betenc-d5-v1"]
+smoke_before_tag = true
+no_tree_of_the_population_before_the_tag = "the pilot included; only the synthetic smoke precedes the tag"
+
+[post_reading]
+# RC10
+rule = """No constant, rule or threshold changes after the tag betenc-d5-prereg. A needed change goes through
+data/bet-encoding/d5/AMENDMENT-<n>.md (date, reason, state of the readings), committed BEFORE the main read. A defect found AFTER the main read:
+the PRE-CORRECTION verdict stands; the correction is reported beside it (two verdicts written in RESULTS) or the run STOPS for a decision of the owner;
+never a silent application, never a re-read to obtain another verdict."""
+
+[verdict_sentences]
+scope_declared = "Scope declared by the smoke before the tag: turn+river (the solver accepted the five-card river root; all five smoke checks pass on both streets)."
+go = """GO. On turn and river facing a first bet (pot 20-80 BB, learned corpus), with identical ranges, the lower bound of the 95 % interval of K_floor is at least TAU:
+two raw amounts of the same tier call for equilibrium responses whose difference is worth at least that much per player, up to the bias nu of the maximum (at most tau / 4, bounded by the null witness; K_floor is not corrected for it), on the scope written here. K_floor is a floor on the range side and, measured on one street only, a lower bound. The tranche 2 is opened for that scope."""
+no_go = """NO-GO. On turn and river facing a first bet (pot 20-80 BB, learned corpus), the upper bound of the 95 % interval of K_floor is below TAU, with conforming witnesses:
+what an encoding that separated the colliding amounts could recover at those nodes is below the threshold (K_floor is not corrected for the bias nu of the maximum, at most tau / 4, which can only overstate it). This closes the tranche 2 for S2 only; preflop, flop, decisions facing a raise and other pots were not measured."""
+indeterminate = """INDETERMINATE. The measurement does not decide, for the causes listed. This is NOT a finding that the colliding amounts do not matter and NOT a finding that they do:
+the interval of K_floor straddles TAU, or a precondition (instrument validity, noise, convergence, budget) was not met."""
+
+[publication]
+non_publication = "No raw output of the solver, no dump, no resolved tree and no weight in git: only numeric summaries per pair and fingerprints. Compact per-tree records live outside the repository. Hands are never published (pairs.json carries raw histories in BB without cards)."
+negative_result = "A negative or inconclusive result is publishable as it stands; no threshold is recalibrated after reading."
+sealed_set = "The sealed set T is never read: no frozen.toml, no calibration.toml, no test split, no generate for the sealed tier."
+
+[work_directory]
+variable = "POKERLM_BETENC_WORK"
+default = "~/.local/share/pokerlm-betenc"   # through expanduser; no personal path in any committed file
+holds = ["resolved trees", "compact records (nodes/)", "logs", "ledger.jsonl"]
+
+[amendments]
+procedure = "AMENDMENT-<n>.md committed before the main read: date, reason, state of the readings; reserved seeds 20270116-20270119"
+
+[implementation]
+# Rules completed by the implementation, BEFORE the tag (the prose twin, section 18, carries the reasons).
+pilot_draw = "per street: the 8 biggest census groups (1 pair each) and the first 8 sampled groups by hash rank (D5_GROUP_SEED), 1 pair each; the main draw skips the couples already drawn"
+witness_roots = "groups ranked by sha256(D5_WITNESS_SEED|dose|gid); null (bet paid, null_partner), intermediate (0.33, 0.50) of the pot, strong (0.33, 1.00); a wrong gap or a bet reaching the stack is replaced by the next group"
+sizing_m_cert_grid = [40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 400]
+sizing_n_s_grid = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
+sizing_m_g_min = 2
+sizing_se = "SE(K)^2 = sum_r f_r^2 [ sum_census n_g^2 sd_c^2 / m_g + N_S^2 sd_s^2 / n_S ] / T_r^2, sds majored by the upper bound of the 95 % chi-square interval; no finite-population correction"
+sizing_capacity = "NON-IDENTICAL pairs = CAPACITY_MARGIN x (HOURS_CAP - hours used - the 36 remaining witness trees) / measured time per tree / 2. The identical share is NOT read off the pilot (its 32 pairs are the biggest census groups and the first sampled ones, not a sample of the plan): sizing.choose counts, for each candidate, the EXPECTED non-identical pairs of the survey plan itself, sum over the census groups of m_g (1 - p_g) plus n_S (1 - mean p_g of the sampled groups of the street), p_g = probability that two members drawn without replacement have the same raw history (exact, computed by stratum from the population)"
+CAPACITY_MARGIN = 0.8
+evaluator_validity_per_street = "every accuracy-stopped tree: |recomputed - logged| <= EXPLOITABILITY_GAP_MAX_PCT and recomputed <= EXPLOITABILITY_VALUE_MAX_PCT; a street with no such tree is not validated"
+accuracy_stopped = "the last logged exploitability <= ACCURACY_PCT: the solver loop (PCfrSolver.cpp, checkpoints every PRINT_INTERVAL iterations from 10 to 190) leaves at the first checkpoint whose exploitability is at most the accuracy, so a tree that ran to I_MAX always logs iteration 190 ABOVE the accuracy and is not stopped by the accuracy; the iteration number is never used"
+unconverged = "logged exploitability > NON_CONVERGED_PCT, or no logged exploitability at all"
+resumable = "results.jsonl in the work directory, one line per pair id; DONE markers pilot.DONE and main.DONE"
+run_order = "main: the 18 remaining witnesses (6 per dose) FIRST, then the main read, then the descriptive extreme run, then the documents: if the cap falls, it is main pairs that are missing, never witnesses (main.DONE says done or cap)"
+extreme_run = "d5 main ends with the 12 groups of extreme_plan (role extreme), played only if used hours + 2 x pairs left x measured seconds per tree (main pairs, else pilot pairs) <= HOURS_CAP; otherwise skipped and the status says why (WORK/extreme.json, hours.json); never in the verdict, its hours excluded from the hours of the verdict. A tree of the extreme run that breaks a convention (ConventionStop) is recorded as a FAILED extreme pair (failure begins convention-stop:), extreme.json says partial with the reason, the run goes on and the documents are written: a STOP of the extreme run never invalidates the verdict and never prevents the outputs"
+indeterminate_path = "a run that ends BEFORE its main read is a verdict, never an exception: d5 decide with pilot.json stop (pilot-noise), sizes.toml saying stop (cause mde, through decide_d5 mde_stop) or no usable main pair writes decision.json through decide_d5 (K_floor and K_cross null, cause missing-input); a value that is not finite is written null with its cause in decision.nonfinite, never as a NaN. COMPLETE MAIN READ: when sizes.toml carries a plan, decision.json is written only on a main read that d5 main ended (main.DONE = done) and whose planned pairs (the main plan of those sizes, the pilot couples excluded) ALL have a result; otherwise K_floor and K_cross are null (cause missing-input, in decision.nonfinite), never a verdict on a truncated read (a STOP of exit 4 or a crash leaves a partial results.jsonl). main.DONE = cap stays the cause hours-cap. A pilot with no usable null witness (nu_pilot null) is missing-input, not pilot-noise; a pilot with no measured time per tree gives a capacity of 0 pairs (sizes.toml says stop, cause mde), never an exception"
+run_outputs = "pairs.json, nodes-manifest.json and hours.json are written by d5 main (and d5 decide) from WORK/results.jsonl, the population and the ledger, byte-for-byte reproducible (d5 report --check regenerates and refuses any drift); the weight of a pair is its mass (n_g / entries of its census group; n_g x N_S,r / sampled groups with an entry on the street), 0 for the extreme pairs; the pairs of the pilot are not listed, every tree (pilot, witnesses, main, extreme) is in nodes-manifest.json"
+commands = ["d5 population", "d5 pairs", "d5 smoke", "d5 pilot", "d5 sizes", "d5 main", "d5 extreme", "d5 decide", "d5 report"]
+

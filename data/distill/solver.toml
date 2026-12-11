@@ -1,0 +1,40 @@
+# Pin of the equilibrium solver, filled and committed BEFORE any target generation (the pre-registration commit
+# carried a placeholder). The solver is built locally and is never redistributed or linked; this repository holds
+# only the adapter. The pinned build carries a two-line local patch (AMENDMENT-1); the patch itself is not kept here.
+
+[solver]
+name = "TexasSolver"
+repository = "bupticybee/TexasSolver (public repository of the author, on the GitHub forge)"
+license = "AGPL-3.0"
+console_branch = "console"
+commit = "02c8021ee1307c18aa1e76b772c6ae1451601bc6"
+commit_date = "2026-11-06T11:34:18+08:00"
+
+[patch]
+# Local, never redistributed. 1) the raise limit of the console tool 4 -> 2 (the stake counts for 1: 2 = the stake plus
+# one raise); 2) the silent drop of the range weights <= 0.005 removed (only weights <= 0 are skipped), so that the
+# pre-registered RANGE_FLOOR = 1e-3 x max applies as written.
+amendment = "AMENDMENT-1"
+sha256 = "d065c81ee6a0797e0c7d433cb4b989be905c2f98064c0358ecab1a45fe954318"
+range_floor_patched = true            # false would mean the fallback floor of 5e-3 x max (not taken)
+
+[build]
+binary_sha256 = "0286e5cbd6528ff0ac507fe3550d2942a576cc96e4fd57f3294abb77648d2554"
+target = "console_solver"
+generator = "Unix Makefiles"
+cmake_build_type = "Release"
+cxx_flags_release = "-O3 -DNDEBUG"
+compiler = "g++ 13.3.0"
+cmake = "3.28.3"
+command = "cmake --build build --target console_solver -j 10"
+
+[run]
+accuracy_pot_fraction = 0.005
+max_iterations = 200
+print_interval = 10
+threads = 10
+nice = 10
+ulimit_virtual_kb = 12000000
+unit_scale = 100                      # the solver rounds amounts to integers: 1 unit = 0.01 BB
+allin_threshold = 1.5
+use_isomorphism = false               # exact combos with weights: the isomorphism is disabled (correct, slower)

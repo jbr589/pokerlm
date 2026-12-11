@@ -1,0 +1,139 @@
+{
+  "checkpoint_sha256": "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d",
+  "command": "python -m pokerlm.benchhu diag d2",
+  "hands": 2000,
+  "hero_share": {
+    "flop": 0.07674969542599594,
+    "preflop": 0.4677257200947916,
+    "river": 0.18143899972501482,
+    "turn": 0.15544563056428023
+  },
+  "hero_share_of_action_loss": {
+    "flop": 0.47208674944803913,
+    "preflop": 0.46772608084234363,
+    "river": 0.4845302121557513,
+    "turn": 0.4817594532439326
+  },
+  "lines": 3970,
+  "listing": "data/weight-edit/splits/val-hands.txt",
+  "misaligned_lines": 0,
+  "note": "next-token cross-entropy at temperature 1 over the full vocabulary, no legality mask; both seat lines of every hand; the hero of a line is the position in its header; `other` = hole cards, board cards, street tags and results",
+  "streets": {
+    "flop": {
+      "hero_of_actions": 0.47208674944803913,
+      "loss_nats": {
+        "adversary": 4780.195527708403,
+        "hero": 4274.692794777267,
+        "other": 46641.65576216204
+      },
+      "loss_total_nats": 55696.54408464771,
+      "shares": {
+        "adversary": 0.08582571156378128,
+        "hero": 0.07674969542599594,
+        "other": 0.8374245930102228
+      },
+      "tokens": {
+        "adversary": 4742,
+        "hero": 4742,
+        "other": 15752
+      }
+    },
+    "header": {
+      "hero_of_actions": null,
+      "loss_nats": {
+        "adversary": 0.0,
+        "hero": 0.0,
+        "other": 34132.1268962613
+      },
+      "loss_total_nats": 34132.1268962613,
+      "shares": {
+        "adversary": 0.0,
+        "hero": 0.0,
+        "other": 1.0
+      },
+      "tokens": {
+        "adversary": 0,
+        "hero": 0,
+        "other": 31760
+      }
+    },
+    "preflop": {
+      "hero_of_actions": 0.46772608084234363,
+      "loss_nats": {
+        "adversary": 4732.122598360207,
+        "hero": 4158.267157818285,
+        "other": 0.006856980927076872
+      },
+      "loss_total_nats": 8890.396613159419,
+      "shares": {
+        "adversary": 0.5322735086256779,
+        "hero": 0.4677257200947916,
+        "other": 7.712795306485294e-07
+      },
+      "tokens": {
+        "adversary": 4540,
+        "hero": 4545,
+        "other": 3970
+      }
+    },
+    "river": {
+      "hero_of_actions": 0.4845302121557513,
+      "loss_nats": {
+        "adversary": 2139.6403436120067,
+        "hero": 2011.2146513242008,
+        "other": 6933.9429502263865
+      },
+      "loss_total_nats": 11084.797945162594,
+      "shares": {
+        "adversary": 0.1930247492283561,
+        "hero": 0.18143899972501482,
+        "other": 0.625536251046629
+      },
+      "tokens": {
+        "adversary": 1967,
+        "hero": 1967,
+        "other": 3520
+      }
+    },
+    "showdown": {
+      "hero_of_actions": null,
+      "loss_nats": {
+        "adversary": 0.0,
+        "hero": 0.0,
+        "other": 870.7313181496156
+      },
+      "loss_total_nats": 870.7313181496156,
+      "shares": {
+        "adversary": 0.0,
+        "hero": 0.0,
+        "other": 1.0
+      },
+      "tokens": {
+        "adversary": 0,
+        "hero": 0,
+        "other": 11910
+      }
+    },
+    "turn": {
+      "hero_of_actions": 0.4817594532439326,
+      "loss_nats": {
+        "adversary": 2571.9061153048083,
+        "hero": 2390.8590164543407,
+        "other": 10417.911750410705
+      },
+      "loss_total_nats": 15380.676882169853,
+      "shares": {
+        "adversary": 0.1672167054160215,
+        "hero": 0.15544563056428023,
+        "other": 0.6773376640196983
+      },
+      "tokens": {
+        "adversary": 3017,
+        "hero": 3017,
+        "other": 5292
+      }
+    }
+  },
+  "temperature": 1.0,
+  "version": 1
+}

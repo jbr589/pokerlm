@@ -1,0 +1,15 @@
+{
+  "p90_seconds": 50.26481983330014,
+  "reason": "",
+  "requested_threads": 10,
+  "reserved_t_hours": 5.612904881385182,
+  "status": "ok",
+  "threads": 10,
+  "threads_reduced": false,
+  "tier": 1000,
+  "tier_hours": {
+    "1000": 22.381807275772253,
+    "10000": 148.0438568590226,
+    "3000": 50.30670718316122
+  }
+}

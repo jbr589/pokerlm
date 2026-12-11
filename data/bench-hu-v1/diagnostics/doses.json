@@ -1,0 +1,43 @@
+{
+  "bracket": [
+    0.0,
+    30.0
+  ],
+  "checkpoint_sha256": "264d9a1c127c6c79ad8c6edff7511643cb3f4a6dbc99cc2b13c0f38ad84c8b7d",
+  "command": "python -m pokerlm.benchhu doses",
+  "delta1": 0.46875,
+  "delta2": 3.75,
+  "histories": [
+    40.0,
+    60.0,
+    120.0
+  ],
+  "p_fold": {
+    "middle": {
+      "delta0": 0.44133204662290004,
+      "delta1": 0.5101853893573894,
+      "delta2": 0.8778990436653352
+    },
+    "premium": {
+      "delta0": 0.07078802016241431,
+      "delta1": 0.10046992496653684,
+      "delta2": 0.5430695197928328
+    },
+    "weak": {
+      "delta0": 0.9324123683138614,
+      "delta1": 0.9548717897580804,
+      "delta2": 0.9980354635931752
+    }
+  },
+  "roots": 3978,
+  "rule": "bisection of the mean P(fold) of the middle stratum of lot D, never on the pilot, the follow-up or the test",
+  "stratum": "middle",
+  "targets": [
+    0.5,
+    0.85
+  ],
+  "temperature": 0.8,
+  "tolerance": 0.05,
+  "version": 1,
+  "weak_roots": 2118
+}
